@@ -13,6 +13,8 @@ on the private Hostinger launchpad.
 - The published port binds only to `127.0.0.1` on the host.
 - No Docker socket, home directory, repository, or secret file is mounted.
 - The first deployment uses the simulated provider and requires no credentials.
+- A dedicated named volume stores only the persistent public-demo daily budget,
+  so restarting the container cannot replenish that safety ceiling.
 
 ## Local start
 
@@ -33,7 +35,7 @@ the service public.
 docker compose --file docker/compose.yaml down
 ```
 
-Named data volumes are intentionally absent from the current hackathon slice
-because the broker uses an in-memory ledger per running demonstration process.
-Durable ledger storage must be added explicitly with a migration and recovery
-test before TaskFence makes persistence claims.
+The action ledger remains in memory for the current hackathon demonstration.
+Only the abuse-control budget is durable. Durable action-ledger storage must be
+added explicitly with a migration and recovery test before TaskFence makes
+broader persistence claims.

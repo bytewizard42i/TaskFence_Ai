@@ -3,19 +3,40 @@ import {
   type PurchaseDemoRunControlAction,
 } from "@taskfence/core";
 import { PurchaseDemoRunService } from "../demo/purchase-run-service";
+import type { PublicDemoProtectionConfiguration } from "../public-demo/configuration";
+import { PublicDemoSecurityEventPublisher } from "../public-demo/security-events";
 import {
   createCorsHeaders,
   requestOriginIsAllowed,
 } from "./cors";
+import {
+  readBoundedJsonRequestBody,
+  TaskFenceRequestBodyError,
+} from "./read-bounded-json-body";
 
 export async function handlePurchaseDemoControlRequest(input: {
   request: Request;
   runId: string;
   allowedWebOrigin: string;
   purchaseDemoRunService: PurchaseDemoRunService;
+  publicDemoProtectionConfiguration: PublicDemoProtectionConfiguration;
+  securityEventPublisher: PublicDemoSecurityEventPublisher;
 }): Promise<Response> {
   const corsHeaders = createCorsHeaders(input.request, input.allowedWebOrigin);
-  if (!requestOriginIsAllowed(input.request, input.allowedWebOrigin)) {
+  if (
+    !requestOriginIsAllowed(
+      input.request,
+      input.allowedWebOrigin,
+      input.publicDemoProtectionConfiguration.requireExactBrowserOrigin,
+    )
+  ) {
+    input.securityEventPublisher.publish({
+      eventType: "invalid-browser-origin",
+      severity: "warning",
+      occurredAt: new Date(),
+      summary:
+        "A request attempted to call the public lifecycle route without the exact approved browser origin.",
+    });
     return Response.json(
       { error: "This browser origin is not allowed to control the TaskFence broker." },
       { status: 403, headers: corsHeaders },
@@ -24,11 +45,37 @@ export async function handlePurchaseDemoControlRequest(input: {
 
   let candidateRequest: unknown;
   try {
-    candidateRequest = await input.request.json();
-  } catch {
+    candidateRequest = await readBoundedJsonRequestBody(
+      input.request,
+      input.publicDemoProtectionConfiguration.maximumRequestBodyBytes,
+    );
+  } catch (requestBodyError) {
+    if (
+      requestBodyError instanceof TaskFenceRequestBodyError &&
+      requestBodyError.httpStatus === 413
+    ) {
+      input.securityEventPublisher.publish({
+        eventType: "oversized-request-body",
+        severity: "warning",
+        occurredAt: new Date(),
+        summary:
+          "A public lifecycle request exceeded the configured TaskFence body-size ceiling.",
+      });
+    }
     return Response.json(
-      { error: "The request body must contain valid JSON." },
-      { status: 400, headers: corsHeaders },
+      {
+        error:
+          requestBodyError instanceof TaskFenceRequestBodyError
+            ? requestBodyError.message
+            : "The lifecycle request body could not be read safely.",
+      },
+      {
+        status:
+          requestBodyError instanceof TaskFenceRequestBodyError
+            ? requestBodyError.httpStatus
+            : 400,
+        headers: corsHeaders,
+      },
     );
   }
 

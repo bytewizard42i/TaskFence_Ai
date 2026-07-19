@@ -1,35 +1,127 @@
 import { purchaseDemoRunRequestSchema } from "@taskfence/core";
 import { PurchaseDemoRunService } from "../demo/purchase-run-service";
+import { readPublicDemoClientIdentifier } from "../public-demo/client-identifier";
+import type { PublicDemoProtectionConfiguration } from "../public-demo/configuration";
+import { PublicDemoSecurityEventPublisher } from "../public-demo/security-events";
+import {
+  PublicDemoRequestGate,
+  type PublicDemoAdmissionLease,
+} from "../public-demo/request-gate";
 import {
   createCorsHeaders,
   requestOriginIsAllowed,
 } from "./cors";
+import {
+  readBoundedJsonRequestBody,
+  TaskFenceRequestBodyError,
+} from "./read-bounded-json-body";
+
+function createAdmittedRequestHeaders(input: {
+  corsHeaders: Headers;
+  admissionLease: PublicDemoAdmissionLease;
+}): Headers {
+  const responseHeaders = new Headers(input.corsHeaders);
+  responseHeaders.set("RateLimit-Limit", String(input.admissionLease.requestLimit));
+  responseHeaders.set(
+    "RateLimit-Remaining",
+    String(input.admissionLease.remainingClientRequests),
+  );
+  responseHeaders.set(
+    "RateLimit-Reset",
+    String(input.admissionLease.clientWindowResetAfterSeconds),
+  );
+  return responseHeaders;
+}
 
 export async function handlePurchaseDemoRunRequest(input: {
   request: Request;
   allowedWebOrigin: string;
   purchaseDemoRunService: PurchaseDemoRunService;
+  publicDemoProtectionConfiguration: PublicDemoProtectionConfiguration;
+  publicDemoRequestGate: PublicDemoRequestGate;
+  securityEventPublisher: PublicDemoSecurityEventPublisher;
 }): Promise<Response> {
   const corsHeaders = createCorsHeaders(input.request, input.allowedWebOrigin);
-  if (!requestOriginIsAllowed(input.request, input.allowedWebOrigin)) {
+  if (
+    !requestOriginIsAllowed(
+      input.request,
+      input.allowedWebOrigin,
+      input.publicDemoProtectionConfiguration.requireExactBrowserOrigin,
+    )
+  ) {
+    input.securityEventPublisher.publish({
+      eventType: "invalid-browser-origin",
+      severity: "warning",
+      occurredAt: new Date(),
+      summary:
+        "A request attempted to call the public purchase route without the exact approved browser origin.",
+    });
     return Response.json(
       { error: "This browser origin is not allowed to call the TaskFence broker." },
       { status: 403, headers: corsHeaders },
     );
   }
 
+  const admission = input.publicDemoRequestGate.tryAcquire(
+    readPublicDemoClientIdentifier(input.request),
+  );
+  if (!admission.allowed) {
+    const rejectionHeaders = new Headers(corsHeaders);
+    rejectionHeaders.set("Retry-After", String(admission.retryAfterSeconds));
+    return Response.json(
+      {
+        error: admission.humanReason,
+        reasonCode: admission.reasonCode,
+      },
+      { status: admission.httpStatus, headers: rejectionHeaders },
+    );
+  }
+
+  const responseHeaders = createAdmittedRequestHeaders({
+    corsHeaders,
+    admissionLease: admission,
+  });
+
   let candidateRequest: unknown;
   try {
-    candidateRequest = await input.request.json();
-  } catch {
+    candidateRequest = await readBoundedJsonRequestBody(
+      input.request,
+      input.publicDemoProtectionConfiguration.maximumRequestBodyBytes,
+    );
+  } catch (requestBodyError) {
+    admission.release();
+    if (
+      requestBodyError instanceof TaskFenceRequestBodyError &&
+      requestBodyError.httpStatus === 413
+    ) {
+      input.securityEventPublisher.publish({
+        eventType: "oversized-request-body",
+        severity: "warning",
+        occurredAt: new Date(),
+        summary:
+          "A public purchase request exceeded the configured TaskFence body-size ceiling.",
+      });
+    }
     return Response.json(
-      { error: "The request body must contain valid JSON." },
-      { status: 400, headers: corsHeaders },
+      {
+        error:
+          requestBodyError instanceof TaskFenceRequestBodyError
+            ? requestBodyError.message
+            : "The request body could not be read safely.",
+      },
+      {
+        status:
+          requestBodyError instanceof TaskFenceRequestBodyError
+            ? requestBodyError.httpStatus
+            : 400,
+        headers: responseHeaders,
+      },
     );
   }
 
   const parsedRequest = purchaseDemoRunRequestSchema.safeParse(candidateRequest);
   if (!parsedRequest.success) {
+    admission.release();
     return Response.json(
       {
         error: "The purchase demo request failed schema validation.",
@@ -38,14 +130,18 @@ export async function handlePurchaseDemoRunRequest(input: {
           message: issue.message,
         })),
       },
-      { status: 400, headers: corsHeaders },
+      { status: 400, headers: responseHeaders },
     );
   }
 
-  const runResponse =
-    await input.purchaseDemoRunService.executePurchaseDemoRun(parsedRequest.data);
-  return Response.json(runResponse, {
-    status: runResponse.status === "failed" ? 500 : 200,
-    headers: corsHeaders,
-  });
+  try {
+    const runResponse =
+      await input.purchaseDemoRunService.executePurchaseDemoRun(parsedRequest.data);
+    return Response.json(runResponse, {
+      status: runResponse.status === "failed" ? 500 : 200,
+      headers: responseHeaders,
+    });
+  } finally {
+    admission.release();
+  }
 }

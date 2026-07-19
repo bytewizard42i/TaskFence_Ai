@@ -23,6 +23,9 @@ services:
     ports:
       - "127.0.0.1:${TASKFENCE_HOST_PORT:-3100}:3100"
 
+    volumes:
+      - taskfence-broker-data:/data
+
     read_only: true
     tmpfs:
       - /tmp:rw,noexec,nosuid,nodev,size=64m
@@ -39,3 +42,7 @@ services:
       options:
         max-size: 10m
         max-file: "3"
+
+volumes:
+  taskfence-broker-data:
+    name: taskfence-ai-broker-data

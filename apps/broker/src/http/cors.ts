@@ -17,9 +17,13 @@ export function readAllowedWebOrigin(): string {
 export function requestOriginIsAllowed(
   request: Request,
   allowedWebOrigin: string,
+  requireExactBrowserOrigin = false,
 ): boolean {
   const requestOrigin = request.headers.get("origin");
-  return requestOrigin === null || requestOrigin === allowedWebOrigin;
+  if (requestOrigin === null) {
+    return !requireExactBrowserOrigin;
+  }
+  return requestOrigin === allowedWebOrigin;
 }
 
 export function createCorsHeaders(

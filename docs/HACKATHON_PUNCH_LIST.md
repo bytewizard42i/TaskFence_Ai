@@ -14,7 +14,7 @@ TaskFence Ai is no longer an idea or a cosmetic prototype. The repository now
 contains a working enforcement kernel, atomic local authority ledger, signed
 receipts, output filtering, replay resistance, a real OpenAI Agents SDK adapter,
 a Stripe sandbox adapter, a Bun broker, an MCP entry point, a cinematic Next.js
-interface, and 78 passing tests.
+interface, a secured private Hostinger runtime, and 95 passing tests.
 
 The project is technically strong enough to compete for the **Developer Tools**
 track. The winning story is clear: an agent may reason freely, but it cannot
@@ -34,7 +34,7 @@ My candid status rating:
 | Protocol and enforcement kernel | Strong | Real deterministic evaluation, atomic reservations, lifecycle controls, receipts, attenuation, output gating, and reconstruction |
 | Local end-to-end proof | Strong | Fresh deterministic HTTP smoke test passed; prior OpenAI and Stripe sandbox live proofs are documented |
 | Product design | Strong but unfinished | The local interface is distinctive; narration pacing and the final proof artifact still need polish |
-| Public judge experience | Blocked | TaskFence.me is live, but production is behind the latest commit and cannot reach the local Bun broker |
+| Public judge experience | Blocked | TaskFence.me is live and the broker is privately healthy on Hostinger, but the protected HTTPS tunnel and Vercel wiring are not complete |
 | Submission package | Incomplete | Video, final judge instructions, evidence record, access sharing, and final form review remain |
 
 The correct strategy is to finish one flawless flagship shopping story. Do not
@@ -53,7 +53,7 @@ green.
 - [x] `bun install --frozen-lockfile` succeeds.
 - [x] TypeScript checks succeed for core, broker, and web workspaces.
 - [x] Production builds succeed for core, broker, and web workspaces.
-- [x] All 78 tests pass with 485 assertions.
+- [x] All 95 tests pass with 536 assertions.
 - [x] No live credentials are tracked; local environment files remain ignored.
 
 ### Protocol and broker
@@ -102,6 +102,12 @@ credentialed proof must be run once after the public gateway is connected.
 - [x] `https://taskfence.me` and `https://www.taskfence.me` resolve through
   Vercel and return HTTP 200.
 - [x] The Vercel project recognizes both custom domains.
+- [x] A secured Ubuntu 24.04 Hostinger VPS is running key-only SSH, UFW,
+  fail2ban, automatic security updates, Docker, and Compose.
+- [x] The non-root broker container is healthy on host loopback only, with a
+  read-only root filesystem, all capabilities removed, and no provider secrets.
+- [x] The deterministic container smoke test allows the bounded action, denies
+  the deliberate overreach before provider access, and verifies the receipt.
 - [ ] The production deployment is reproducibly tied to the latest clean commit.
 - [ ] The latest gold seal, instruction banners, movable Clara companion,
   controlled breach toggle, and recent interaction work are verified in
@@ -148,20 +154,30 @@ the same claim.
 
 ### P0.2 Connect the public website to the real gateway
 
-- [ ] Choose and document the production broker runtime.
-- [ ] Recommended fastest safe path: deploy the existing Bun broker as a
-  long-lived HTTPS service, preserve the SQLite lifecycle semantics, and keep
-  Vercel as the public Next.js frontend.
-- [ ] Restrict CORS to `https://taskfence.me` and the exact approved preview
-  origin used for testing.
+- [x] Choose and document the production broker runtime: Bun in a hardened
+  Docker container on the Hostinger VPS, connected privately to Vercel through
+  a protected HTTPS tunnel.
+- [x] Deploy the existing Bun broker as a long-lived private service, preserve
+  the SQLite lifecycle semantics, and keep Vercel as the public Next.js
+  frontend.
+- [ ] Add the protected HTTPS tunnel and edge controls before describing the
+  private broker as a public HTTPS service.
+- [x] Restrict the production public route to the exact configured browser
+  origin and reject absent origins.
 - [ ] Set `NEXT_PUBLIC_TASKFENCE_BROKER_URL` to the hosted HTTPS broker.
 - [ ] Store OpenAI and Stripe sandbox credentials only in encrypted server-side
   environment settings.
 - [ ] Force `TASKFENCE_SHOPPING_PROVIDER=stripe-sandbox` only in the controlled
   RealDeal demonstration environment.
 - [ ] Retain the existing hard rejection of live Stripe keys.
-- [ ] Add request throttling, a total demonstration budget, fixed task presets,
+- [x] Add request throttling, a persistent total demonstration budget, fixed task presets,
   strict payload limits, timeouts, and an emergency disable switch.
+- [x] Add reduced security-event pub-sub, a durable alert outbox, repeated
+  anomaly detection, and a persistent automatic circuit breaker.
+- [ ] Connect the signed security-alert webhook to a private n8n email workflow
+  and verify email delivery end to end.
+- [x] Perform a deliberate isolated warning and shutdown drill against the final
+  container image without attaching external Ai or payment credentials.
 - [ ] Prevent arbitrary prompts and arbitrary payment amounts from reaching the
   public model/provider path.
 - [ ] Add structured server logs that omit prompts, secrets, nonces, full
@@ -304,8 +320,9 @@ without local services.
   tests, build, and secret scanning.
 - [ ] Add explicit accessibility checks for keyboard control, focus order,
   reduced motion, contrast, captions, and screen-reader labels.
-- [ ] Add rate-limit and abuse tests for the public broker.
-- [ ] Add a one-command Docker package for the local broker.
+- [x] Add rate-limit, bounded-body, persistent-budget, anomaly, alert-delivery,
+  retry, and automatic-shutdown tests for the public broker.
+- [x] Add a hardened Docker Compose package for the local broker.
 - [ ] Add an installable Codex plugin or polished MCP quickstart.
 - [ ] Add one concise architecture diagram to the judge packet.
 - [ ] Add a replay or receipt-tamper bonus button if it does not complicate the

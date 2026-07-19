@@ -156,9 +156,9 @@ TaskFence is designed as a standalone product. DIDzM patterns strengthen its aut
 | **Enforcement** | Policy compilation, action evaluation, reservations, revocation | Bun, TypeScript, Zod |
 | **Integration** | MCP, Codex hooks, provider adapters, Stripe sandbox | MCP TypeScript SDK, OpenAI and Stripe SDKs |
 | **Evidence** | Fence state, idempotency, usage, signed receipts | `jose` installed for the receipt phase; SQLite, Neon, and Drizzle deferred |
-| **Delivery** | Public demo and optional local package | Vercel, Docker Compose, GitHub Actions, GHCR |
+| **Delivery** | Public interface plus isolated enforcement gateway | Vercel, Hostinger VPS, Docker Compose, Cloudflare Tunnel, GitHub Actions, GHCR |
 
-John opened the build-start gate on 2026-07-18. Exact direct versions are pinned in `package.json`, the resolved graph is recorded in `bun.lock`, and rejected compatibility choices remain documented. The Stripe Node.js SDK is now active only inside the broker's sandbox gateway. Neon, Drizzle, Tailwind, shadcn/ui, and Docker remain deferred until their implementation phases demand them.
+John opened the build-start gate on 2026-07-18. Exact direct versions are pinned in `package.json`, the resolved graph is recorded in `bun.lock`, and rejected compatibility choices remain documented. The Stripe Node.js SDK is active only inside the broker's sandbox gateway. The broker now has a non-root, read-only Docker package and a private Hostinger VPS runtime. Neon, Drizzle, Tailwind, and shadcn/ui remain deferred until their implementation phases demand them.
 
 For the full topology and deployment boundary, read the [Proposed Architecture](docs/PROPOSED_ARCHITECTURE.md).
 
@@ -254,6 +254,7 @@ The useful agent experience remains intact. The authority to cause external effe
 | [Hackathon Punch List](docs/HACKATHON_PUNCH_LIST.md) | Current readiness audit, submission-critical priorities, cut list, owner handoffs, and deadline schedule | **Active execution checklist** |
 | [Dear Judges](docs/dear-judges/README.md) | Judge-facing index, primary Codex task identifier, evidence map, testing promise, and truth standard | **Submission packet in progress** |
 | [How Do We Control the Ai?](docs/HOW_DO_WE_CONTROL_THE_AI.md) | Plain-English explanation of capability containment, deterministic enforcement, fail-closed denial, and the guarantee boundary | **Active security explainer** |
+| [Public Demo Safety and Alerting](docs/PUBLIC_DEMO_SAFETY_AND_ALERTING.md) | Bot controls, persistent daily budget, anomaly pub-sub, signed n8n alerts, automatic shutdown, and operator recovery | **Implemented broker controls; n8n email wiring pending** |
 | [Proposed Architecture](docs/PROPOSED_ARCHITECTURE.md) | Runtime, service boundaries, data model, integrations, deployment, and technical decisions | **Active proposal** |
 | [DIDzM Safeguards Integration](docs/DIDZM_SAFEGUARDS_INTEGRATION.md) | Provenance-backed flow and safeguards adapted from HelixCTW, RWAz, DIDz, and DIDzM | **Active reference** |
 | [Demo Tasks and Observer UI](docs/DEMO_TASKS_AND_UI_SPEC.md) | Four prescribed tasks, dropdown parameters, local-agent boundary, timeline, explainer, and one-sided activity window | **Active product specification** |
@@ -278,11 +279,11 @@ The [Master Plan](docs/MASTER_PLAN.md) governs the build. When another planning 
 | --- | --- | --- |
 | **0. Substrate** | Consolidate prior research, architecture, safeguards, decisions, and hackathon boundary | **Complete baseline** |
 | **1. Protocol kernel** | Fence schema, compiler, deterministic evaluator, lifecycle, attenuation, revocation, and receipts | **In progress, schema phase complete, output gate and direct-child attenuation green** |
-| **2. Local enforcement** | Bun broker, SQLite state, swappable DemoLand adapters, race-safe accounting, signed receipts, reconstruction, Agent Stage, and test harness | **In progress, Buy an Item end-to-end and 76 tests green** |
+| **2. Local enforcement** | Bun broker, SQLite state, swappable DemoLand adapters, race-safe accounting, signed receipts, reconstruction, Agent Stage, and test harness | **In progress, Buy an Item end-to-end and 95 tests green** |
 | **3. Live Ai agent** | OpenAI agent with prescribed tasks routed through the broker | **Local path complete, three consecutive live runs verified; public broker pending** |
 | **4. Public experience** | Vercel demo, Fence builder, decision timeline, receipt viewer, and Stripe sandbox | **In progress, thumbnails deployed; credentialed Stripe sandbox proof complete, public broker pending** |
-| **5. Developer package** | MCP server, Codex hooks, Docker Compose, adapters, examples, and quickstart | Planned |
-| **6. Hardening** | Adversarial tests, privacy tests, reconstruction drills, observability, CI, and release evidence | Planned |
+| **5. Developer package** | MCP server, Codex hooks, Docker Compose, adapters, examples, and quickstart | **In progress, secure broker container and Compose package implemented** |
+| **6. Hardening** | Adversarial tests, privacy tests, reconstruction drills, abuse controls, alerting, observability, CI, and release evidence | **In progress, persistent safety circuit and signed alert outbox implemented** |
 | **7. Launch** | Devpost submission, public repository, TaskFence.me, documentation, and Apache-2.0 release | Planned |
 
 Detailed sequencing, stop conditions, and acceptance tests live in the [Master Plan](docs/MASTER_PLAN.md).
@@ -408,6 +409,9 @@ These links record the authoritative sources evaluated for TaskFence. The exact 
 - [Docker Desktop WSL 2 backend](https://docs.docker.com/desktop/features/wsl/)
 - [Docker Desktop WSL 2 best practices](https://docs.docker.com/desktop/features/wsl/best-practices/)
 - [Docker Compose](https://docs.docker.com/compose/)
+- [Hostinger VPS documentation](https://www.hostinger.com/support/vps/)
+- [n8n self-hosting and workflow documentation](https://docs.n8n.io/)
+- [n8n security audit](https://docs.n8n.io/hosting/securing/security-audit/)
 - [GitHub Container Registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry)
 - [GitHub Actions](https://docs.github.com/en/actions)
 - [`oven-sh/setup-bun` for GitHub Actions](https://github.com/oven-sh/setup-bun)

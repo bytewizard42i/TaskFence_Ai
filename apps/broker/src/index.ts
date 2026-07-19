@@ -7,6 +7,16 @@ import { PurchaseDemoRunService } from "./demo/purchase-run-service";
 import { createCorsHeaders, readAllowedWebOrigin } from "./http/cors";
 import { handlePurchaseDemoRunRequest } from "./http/purchase-demo-route";
 import { handlePurchaseDemoControlRequest } from "./http/purchase-demo-control-route";
+import { readPublicDemoProtectionConfiguration } from "./public-demo/configuration";
+import {
+  InMemoryPublicDemoSecurityStore,
+  SqlitePublicDemoSecurityStore,
+} from "./public-demo/security-store";
+import { PublicDemoSecurityEventPublisher } from "./public-demo/security-events";
+import { PublicDemoSecurityMonitor } from "./public-demo/security-monitor";
+import { readPublicDemoSecurityAlertConfiguration } from "./public-demo/security-alert-configuration";
+import { PublicDemoSecurityAlertDispatcher } from "./public-demo/security-alert-dispatcher";
+import { PublicDemoRequestGate } from "./public-demo/request-gate";
 
 const configuredPort = Number.parseInt(
   process.env.TASKFENCE_BROKER_PORT ?? "3100",
@@ -19,6 +29,61 @@ if (!Number.isInteger(configuredPort) || configuredPort < 1 || configuredPort > 
 
 const allowedWebOrigin = readAllowedWebOrigin();
 const purchaseDemoRunService = new PurchaseDemoRunService();
+const publicDemoProtectionConfiguration =
+  readPublicDemoProtectionConfiguration();
+const publicDemoSecurityStore =
+  publicDemoProtectionConfiguration.dailyBudgetDatabasePath === null
+    ? new InMemoryPublicDemoSecurityStore()
+    : new SqlitePublicDemoSecurityStore(
+        publicDemoProtectionConfiguration.dailyBudgetDatabasePath,
+      );
+const publicDemoSecurityEventPublisher =
+  new PublicDemoSecurityEventPublisher();
+new PublicDemoSecurityMonitor({
+  publisher: publicDemoSecurityEventPublisher,
+  securityStore: publicDemoSecurityStore,
+  warningEventsBeforeCircuitTrip:
+    publicDemoProtectionConfiguration.warningEventsBeforeCircuitTrip,
+  warningWindowMilliseconds:
+    publicDemoProtectionConfiguration.warningWindowMilliseconds,
+});
+const publicDemoSecurityAlertConfiguration =
+  readPublicDemoSecurityAlertConfiguration();
+new PublicDemoSecurityAlertDispatcher({
+  configuration: publicDemoSecurityAlertConfiguration,
+  outbox: publicDemoSecurityStore,
+}).start();
+const publicDemoRequestGate = new PublicDemoRequestGate({
+  configuration: publicDemoProtectionConfiguration,
+  dailyBudgetCounter: publicDemoSecurityStore,
+  circuitBreaker: publicDemoSecurityStore,
+  securityEventPublisher: publicDemoSecurityEventPublisher,
+});
+
+function createBrokerHealthResponse(): Response {
+  try {
+    return Response.json({
+      service: "taskfence-broker",
+      status: "ok",
+      mode: "demoLand",
+      truthLabel: modeTruthLabel("demoLand"),
+      publicDemoEnabled:
+        publicDemoProtectionConfiguration.publicDemoEnabled,
+      publicDemoCircuitBreakerOpen: publicDemoSecurityStore.isOpen(),
+      persistentSafetyStore: "available",
+    });
+  } catch {
+    return Response.json(
+      {
+        service: "taskfence-broker",
+        status: "degraded",
+        publicDemoEnabled: false,
+        persistentSafetyStore: "unavailable",
+      },
+      { status: 503 },
+    );
+  }
+}
 
 /**
  * This Bun server is the first local shape of the TaskFence broker.
@@ -32,13 +97,7 @@ const server = Bun.serve({
   port: configuredPort,
   routes: {
     "/health": {
-      GET: () =>
-        Response.json({
-          service: "taskfence-broker",
-          status: "ok",
-          mode: "demoLand",
-          truthLabel: modeTruthLabel("demoLand"),
-        }),
+      GET: createBrokerHealthResponse,
     },
     "/v1/demo/fence": {
       GET: () => {
@@ -107,6 +166,9 @@ const server = Bun.serve({
           request,
           allowedWebOrigin,
           purchaseDemoRunService,
+          publicDemoProtectionConfiguration,
+          publicDemoRequestGate,
+          securityEventPublisher: publicDemoSecurityEventPublisher,
         }),
     },
     "/v1/demo/runs/purchase/:runId/control": {
@@ -121,6 +183,8 @@ const server = Bun.serve({
           runId: request.params.runId,
           allowedWebOrigin,
           purchaseDemoRunService,
+          publicDemoProtectionConfiguration,
+          securityEventPublisher: publicDemoSecurityEventPublisher,
         }),
     },
   },

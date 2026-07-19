@@ -16,6 +16,7 @@ RUN bun install --frozen-lockfile
 
 # Only the enforcement core and broker sources are required for this image.
 COPY apps/broker/src ./apps/broker/src
+COPY apps/broker/scripts ./apps/broker/scripts
 COPY packages/core/src ./packages/core/src
 
 RUN bun run build:core && bun run build:broker
@@ -34,12 +35,20 @@ LABEL org.opencontainers.image.title="TaskFence Ai Broker" \
 COPY --from=taskfence_broker_build --chown=bun:bun \
   /workspace/apps/broker/dist/index.js \
   /app/index.js
+COPY --from=taskfence_broker_build --chown=bun:bun \
+  /workspace/apps/broker/dist/manage-public-demo-safety.js \
+  /app/manage-public-demo-safety.js
+
+# The immutable application filesystem remains read-only. This one owned
+# directory is reserved for the persistent daily public-demo budget database.
+RUN mkdir -p /data && chown bun:bun /data
 
 # The official Bun image provides this unprivileged account. The TaskFence
 # broker never needs root privileges or Linux capabilities at runtime.
 USER bun
 
 EXPOSE 3100/tcp
+VOLUME ["/data"]
 STOPSIGNAL SIGTERM
 
 HEALTHCHECK --interval=15s --timeout=5s --start-period=10s --retries=4 \
