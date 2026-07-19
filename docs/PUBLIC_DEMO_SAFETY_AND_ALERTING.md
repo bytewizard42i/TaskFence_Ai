@@ -122,6 +122,14 @@ request, response body, caught error, client address, prompt, provider result,
 nonce, credential, or receipt. Logging failures are swallowed downstream of
 enforcement so an unavailable log sink cannot change a policy decision.
 
+The structured logger was deployed in side-by-side release
+`safe-logging-20260719-7880c7a` as image
+`taskfence-ai-broker:7880c7a`. A controlled live check sent a harmless marker
+inside a request while the public switch remained off. The route returned HTTP
+503, the log recorded only its fixed operational fields, and the request marker
+did not appear in Docker logs. The broker and n8n remained healthy, private,
+and bound only to VPS localhost.
+
 The webhook payload contains only its schema version, source, event identifier,
 event type, severity, occurrence time, and a fixed plain-English summary.
 
