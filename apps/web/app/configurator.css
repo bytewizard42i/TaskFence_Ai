@@ -9,8 +9,6 @@
 }
 
 .configuration-intro {
-  position: sticky;
-  top: 40px;
   padding-top: 16px;
 }
 
@@ -47,7 +45,8 @@
 
 .compact-clara-welcome-stage {
   width: min(240px, 56vw);
-  margin: 22px auto 0;
+  margin-inline: auto;
+  padding-block: 22px;
 }
 
 .compact-clara-welcome-stage .agent-state-stage.configuration {
