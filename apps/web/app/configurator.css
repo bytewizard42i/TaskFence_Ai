@@ -723,6 +723,10 @@
     padding-top: 12px;
   }
 
+  .compact-clara-welcome-stage {
+    width: min(100%, 520px);
+  }
+
   .parameter-grid {
     grid-template-columns: 1fr;
   }
