@@ -38,6 +38,9 @@ COPY --from=taskfence_broker_build --chown=bun:bun \
 COPY --from=taskfence_broker_build --chown=bun:bun \
   /workspace/apps/broker/dist/manage-public-demo-safety.js \
   /app/manage-public-demo-safety.js
+COPY --from=taskfence_broker_build --chown=bun:bun \
+  /workspace/apps/broker/dist/enqueue-security-alert-drill.js \
+  /app/enqueue-security-alert-drill.js
 
 # The immutable application filesystem remains read-only. This one owned
 # directory is reserved for the persistent daily public-demo budget database.

@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "bun build ./src/index.ts ./src/mcp.ts --outdir ./dist --target bun && bun build ./scripts/manage-public-demo-safety.ts --outfile ./dist/manage-public-demo-safety.js --target bun",
+    "build": "bun build ./src/index.ts ./src/mcp.ts --outdir ./dist --target bun && bun build ./scripts/manage-public-demo-safety.ts --outfile ./dist/manage-public-demo-safety.js --target bun && bun build ./scripts/enqueue-security-alert-drill.ts --outfile ./dist/enqueue-security-alert-drill.js --target bun",
     "typecheck": "tsc --project tsconfig.json",
     "dev": "bun run src/index.ts",
     "start": "bun run src/index.ts",
@@ -12,7 +12,8 @@
     "verify:openai": "bun run scripts/verify-openai-purchase-mission.ts",
     "verify:stripe": "bun run scripts/verify-stripe-sandbox.ts",
     "safety:status": "bun run scripts/manage-public-demo-safety.ts status",
-    "safety:reset": "bun run scripts/manage-public-demo-safety.ts reset"
+    "safety:reset": "bun run scripts/manage-public-demo-safety.ts reset",
+    "safety:test-alert": "bun run scripts/enqueue-security-alert-drill.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.29.0",

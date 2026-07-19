@@ -39,15 +39,15 @@ services:
       N8N_COMPRESSION_NODE_MAX_DECOMPRESSED_SIZE_BYTES: "268435456"
       N8N_COMPRESSION_NODE_MAX_ZIP_ENTRIES: "1000"
 
-      # Minimize telemetry and retained execution data. Failed executions stay
-      # available briefly for diagnosis, while successful alert bodies are not
-      # stored in the execution history.
+      # Minimize telemetry while retaining the already-reduced alert records
+      # for a seven-day audit window. The broker's persistent SQLite outbox,
+      # not n8n workflow state, owns retry and duplicate suppression.
       N8N_DIAGNOSTICS_ENABLED: "false"
       N8N_PERSONALIZATION_ENABLED: "false"
       N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
       N8N_TEMPLATES_ENABLED: "false"
       N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
-      EXECUTIONS_DATA_SAVE_ON_SUCCESS: "none"
+      EXECUTIONS_DATA_SAVE_ON_SUCCESS: "all"
       EXECUTIONS_DATA_SAVE_ON_ERROR: "all"
       EXECUTIONS_DATA_SAVE_MANUAL_EXECUTIONS: "false"
       EXECUTIONS_DATA_PRUNE: "true"

@@ -174,16 +174,21 @@ the same claim.
   strict payload limits, timeouts, and an emergency disable switch.
 - [x] Add reduced security-event pub-sub, a durable alert outbox, repeated
   anomaly detection, and a persistent automatic circuit breaker.
-- [ ] Connect the signed security-alert webhook to a private n8n email workflow
+- [x] Connect the signed security-alert webhook to a private n8n email workflow
   and verify email delivery end to end.
   - [x] Deploy pinned n8n 2.30.5 beside the broker on the private Docker
     network, with its editor bound only to VPS localhost.
   - [x] Import the inactive TaskFence workflow that verifies the byte-exact
-    HMAC body, validates the reduced disclosure shape, and deduplicates only
-    after Gmail accepts delivery.
-  - [ ] Attach and authorize John's Gmail OAuth credential.
-  - [ ] Activate the workflow and prove invalid signature rejection, one valid
-    email, duplicate acknowledgement, and broker outbox completion.
+    HMAC body and validates the reduced disclosure shape.
+  - [x] Attach and authorize John's Gmail OAuth credential with only the
+    compose-and-send permission selected.
+  - [x] Activate the workflow, prove explicit HTTP 401 invalid-signature
+    rejection, and deliver a controlled valid alert to the approved Proton
+    recipient.
+  - [x] Replace the disproven n8n static-data deduplication claim with the
+    broker's atomic SQLite outbox as the authoritative replay boundary.
+  - [x] Wire the broker subscriber to n8n and prove outbox completion after one
+    successful email delivery.
 - [x] Perform a deliberate isolated warning and shutdown drill against the final
   container image without attaching external Ai or payment credentials.
 - [ ] Prevent arbitrary prompts and arbitrary payment amounts from reaching the

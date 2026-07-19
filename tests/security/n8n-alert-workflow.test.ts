@@ -40,6 +40,28 @@ describe("TaskFence n8n security-alert workflow artifact", () => {
     );
   });
 
+  test("returns an explicit unauthorized response without reaching Gmail when verification fails", () => {
+    const verificationNode = requireWorkflowNode(
+      "Verify Signature and Disclosure Shape",
+    );
+    expect(verificationNode.onError).toBe("continueErrorOutput");
+
+    const verificationConnections =
+      workflowDefinition.connections["Verify Signature and Disclosure Shape"]
+        ?.main;
+    expect(verificationConnections?.[0]?.[0]?.node).toBe(
+      "Send Reduced Alert Through Gmail",
+    );
+    expect(verificationConnections?.[1]?.[0]?.node).toBe(
+      "Reject Unverified Alert",
+    );
+
+    const rejectionNode = requireWorkflowNode("Reject Unverified Alert");
+    expect(rejectionNode.type).toBe("n8n-nodes-base.respondToWebhook");
+    expect(rejectionNode.parameters.options.responseCode).toBe(401);
+    expect(rejectionNode.parameters.responseBody).toContain("invalid_alert");
+  });
+
   test("contains no exported credential or recipient address", () => {
     const serializedWorkflow = JSON.stringify(workflowDefinition);
     expect(serializedWorkflow).not.toContain('"credentials"');
@@ -51,21 +73,32 @@ describe("TaskFence n8n security-alert workflow artifact", () => {
     );
   });
 
-  test("acknowledges a new event only after Gmail and durable deduplication", () => {
-    const duplicateDecisionConnections =
-      workflowDefinition.connections["Already Delivered?"]?.main;
-    expect(duplicateDecisionConnections?.[0]?.[0]?.node).toBe(
-      "Acknowledge Previously Delivered Alert",
+  test("retains reduced successful executions for a seven-day audit trail", () => {
+    expect(workflowDefinition.settings.saveDataSuccessExecution).toBe("all");
+  });
+
+  test("leaves retry and duplicate suppression to the broker outbox", () => {
+    expect(JSON.stringify(workflowDefinition)).not.toContain(
+      "$getWorkflowStaticData",
     );
-    expect(duplicateDecisionConnections?.[1]?.[0]?.node).toBe(
+    expect(JSON.stringify(workflowDefinition)).not.toContain(
+      "isAlreadyDelivered",
+    );
+  });
+
+  test("acknowledges a verified event only after Gmail delivery", () => {
+    const verificationConnections =
+      workflowDefinition.connections["Verify Signature and Disclosure Shape"]
+        ?.main;
+    expect(verificationConnections?.[0]?.[0]?.node).toBe(
       "Send Reduced Alert Through Gmail",
     );
     expect(
       workflowDefinition.connections["Send Reduced Alert Through Gmail"]?.main[0]?.[0]
         ?.node,
-    ).toBe("Record Delivered Event Identifier");
+    ).toBe("Build Accepted Alert Response");
     expect(
-      workflowDefinition.connections["Record Delivered Event Identifier"]?.main[0]?.[0]
+      workflowDefinition.connections["Build Accepted Alert Response"]?.main[0]?.[0]
         ?.node,
     ).toBe("Acknowledge Accepted Alert");
   });

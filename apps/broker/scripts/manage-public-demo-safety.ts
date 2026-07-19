@@ -47,6 +47,13 @@ function showSafetyStatus(database: Database): void {
       WHERE delivery_state = 'pending'
     `)
     .get()?.record_count ?? 0;
+  const deliveredAlertCount = database
+    .query<CountRow, []>(`
+      SELECT COUNT(*) AS record_count
+      FROM public_demo_security_alert_outbox
+      WHERE delivery_state = 'delivered'
+    `)
+    .get()?.record_count ?? 0;
 
   console.info(
     JSON.stringify(
@@ -58,6 +65,7 @@ function showSafetyStatus(database: Database): void {
         currentUtcDay,
         currentDayAdmittedRequestCount: currentDayRequestCount,
         pendingSecurityAlertCount: pendingAlertCount,
+        deliveredSecurityAlertCount: deliveredAlertCount,
       },
       null,
       2,

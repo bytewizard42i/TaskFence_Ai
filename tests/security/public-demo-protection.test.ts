@@ -377,7 +377,9 @@ describe("TaskFence security alert subscriber", () => {
 
     let deliveredBody = "";
     let deliveredSignature = "";
+    let deliveryAttemptCount = 0;
     const fetchImplementation: typeof fetch = async (_url, requestInit) => {
+      deliveryAttemptCount += 1;
       deliveredBody = String(requestInit?.body ?? "");
       deliveredSignature = String(
         new Headers(requestInit?.headers).get("X-TaskFence-Signature") ?? "",
@@ -398,6 +400,7 @@ describe("TaskFence security alert subscriber", () => {
     });
 
     await dispatcher.dispatchPendingAlerts();
+    await dispatcher.dispatchPendingAlerts();
 
     const expectedSignature = createHmac("sha256", webhookHmacSecret)
       .update(deliveredBody)
@@ -406,9 +409,38 @@ describe("TaskFence security alert subscriber", () => {
     expect(deliveredBody).toContain("security-event-delivery-test");
     expect(deliveredBody).not.toContain("clientAddress");
     expect(deliveredBody).not.toContain("OPENAI_API_KEY");
+    expect(deliveryAttemptCount).toBe(1);
     expect(
       securityStore.readPending("2026-07-19T12:02:00.000Z", 10),
     ).toHaveLength(0);
+  });
+
+  test("keeps one atomic outbox record when the same security event is enqueued twice", () => {
+    const temporaryDirectory = mkdtempSync(
+      join(tmpdir(), "taskfence-alert-idempotency-"),
+    );
+    const securityStore = new SqlitePublicDemoSecurityStore(
+      join(temporaryDirectory, "security.sqlite"),
+    );
+    const repeatedSecurityEvent = {
+      eventId: "security-event-idempotency-test",
+      eventType: "circuit-breaker-opened" as const,
+      severity: "critical" as const,
+      occurredAt: "2026-07-19T12:00:00.000Z",
+      summary: "Atomic outbox idempotency test.",
+    };
+
+    try {
+      securityStore.enqueue(repeatedSecurityEvent);
+      securityStore.enqueue(repeatedSecurityEvent);
+
+      expect(
+        securityStore.readPending("2026-07-19T12:01:00.000Z", 10),
+      ).toHaveLength(1);
+    } finally {
+      securityStore.close();
+      rmSync(temporaryDirectory, { recursive: true, force: true });
+    }
   });
 
   test("retains a failed webhook event and schedules exponential backoff", async () => {

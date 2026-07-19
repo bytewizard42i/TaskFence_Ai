@@ -7,11 +7,14 @@ reachable only through `127.0.0.1` on that server. The public website is not yet
 connected to it. The production public-demo switch defaults off.
 
 The broker-side safety controls in this document are implemented and tested.
-A pinned n8n 2.30.5 container and the inactive verified-alert workflow are now
+A pinned n8n 2.30.5 container and the active verified-alert workflow are
 deployed privately on the same VPS Docker network. The n8n editor binds only to
-VPS localhost. Gmail OAuth is not attached and the workflow is not active, so
-no email-delivery claim should be made until the complete workflow passes its
-end-to-end test.
+VPS localhost. Gmail OAuth is attached with compose-and-send consent, invalid
+signatures return HTTP 401, and a controlled signed alert reached the approved
+Proton recipient. The broker-to-n8n connection is active, and the final
+controlled drill proved that the durable outbox marks an alert delivered only
+after the Gmail workflow acknowledges it. The public route remains disabled
+until the separate edge-control gate passes.
 
 ## Plain-English behavior
 
@@ -54,10 +57,24 @@ provider runs, and unaffected by the temporary drill.
 On July 19, 2026, the private n8n alerting runtime was deployed without
 restarting the broker. The server verification showed both containers healthy,
 the broker on `127.0.0.1:3100`, n8n on `127.0.0.1:5678`, and exactly one
-inactive workflow named `TaskFence Ai - Verified Security Alert Email`. The
-deployed n8n image identifier was
+workflow named `TaskFence Ai - Verified Security Alert Email`. The deployed n8n
+image identifier was
 `sha256:450853cd21a2ce36587c4c860eb26927c1ceba9496bf55f4c213b5d3a6dc8c6f`.
-No Gmail credential was attached.
+The first live drill exposed and corrected an empty-HTTP-200 rejection path.
+The corrected workflow returned HTTP 401 with the generic code `invalid_alert`
+for a deliberately invalid signature, then returned HTTP 202 after delivering
+a valid reduced test alert through Gmail.
+
+The same drill disproved the original assumption that n8n workflow static data
+could provide durable rapid-replay deduplication. n8n documents that facility as
+experimental and potentially unreliable under high-frequency execution. The
+workflow therefore does not claim to own idempotency. TaskFence's atomic SQLite
+outbox, keyed by event identifier, is the authoritative replay and retry layer.
+
+The final broker-originated drill queued event
+`17f86d4f-65a1-41ea-aa64-c28a31b76275`. The outbox reported one pending event,
+then zero pending and one delivered after n8n completed the Gmail step. The
+public-demo circuit remained closed throughout the drill.
 
 ## Enforced limits
 
@@ -95,7 +112,7 @@ event type, severity, occurrence time, and a fixed plain-English summary.
 
 When configured, TaskFence sends JSON to the approved webhook with:
 
-- `X-TaskFence-Event-Id`, for n8n idempotency
+- `X-TaskFence-Event-Id`, for broker idempotency and operator correlation
 - `X-TaskFence-Signature: sha256=<hex digest>`, an HMAC-SHA256 signature of the
   exact request body
 
@@ -104,20 +121,24 @@ The n8n workflow must:
 1. receive the webhook only on its private Docker network or through protected
    HTTPS;
 2. recompute and compare the HMAC before reading event fields;
-3. reject duplicates by event identifier;
-4. send a concise email with severity, event type, time, and summary;
-5. return a successful status only after the workflow accepts responsibility
+3. send a concise email with severity, event type, time, and summary;
+4. return a successful status only after the workflow accepts responsibility
    for delivery.
 
 The tracked workflow implements these rules but deliberately ships inactive.
 It reads the Webhook node's raw binary body, recomputes HMAC-SHA256 with Node's
 built-in `crypto` module, compares equal-length digests with
-`timingSafeEqual`, rejects unexpected payload properties, and records an event
-identifier as delivered only after the Gmail node succeeds. The recipient,
-encryption key, HMAC secret, and Gmail OAuth credential remain outside Git.
+`timingSafeEqual`, rejects unexpected payload properties, and acknowledges the
+event only after the Gmail node succeeds. The recipient, encryption key, HMAC
+secret, and Gmail OAuth credential remain outside Git.
 
 TaskFence retries failed webhook delivery with exponential backoff. Delivered
 events remain evidence in SQLite; a failed webhook never closes the circuit.
+The dispatcher serializes delivery and an event identifier can occupy only one
+outbox row. A transport failure after Gmail accepts a message but before the
+broker receives n8n's acknowledgment is inherently ambiguous and can cause a
+duplicate alert on retry. Every message includes the stable event identifier so
+the operator can correlate that edge case. Containment never depends on email.
 
 ## Operator commands
 
@@ -126,6 +147,25 @@ From a source checkout with the safety database path configured:
 ```bash
 bun run --cwd apps/broker safety:status
 ```
+
+The alert drill refuses to queue an email unless the operator supplies its
+exact confirmation phrase:
+
+```bash
+bun run --cwd apps/broker safety:test-alert -- \
+  I_UNDERSTAND_THIS_SENDS_A_REAL_TEST_ALERT
+```
+
+Inside the deployed broker container, run the bundled artifact explicitly:
+
+```bash
+docker exec taskfence-ai-broker bun \
+  /app/enqueue-security-alert-drill.js \
+  I_UNDERSTAND_THIS_SENDS_A_REAL_TEST_ALERT
+```
+
+The command queues one reduced event labelled as a controlled drill. It does
+not enable the public route, trip the circuit breaker, or include client data.
 
 The reset command refuses to act unless the exact confirmation phrase is
 present:
@@ -144,7 +184,6 @@ and resetting a trip so continuing attack traffic cannot immediately retrip it.
 - Cloudflare Tunnel, with no public VPS application port
 - Cloudflare Turnstile, verified server-side and single-use
 - edge bot protection and rate limiting
-- the private n8n email workflow and one deliberate alert test
 - an internal daily ceiling chosen from measured OpenAI run cost
 - one emergency-drill recording that proves circuit trip, email, refusal, and
   deliberate reset

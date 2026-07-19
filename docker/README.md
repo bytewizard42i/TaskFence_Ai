@@ -60,7 +60,11 @@ docker compose \
 Import
 `docker/n8n/taskfence-security-alert-workflow.json`, attach John's approved
 Gmail OAuth credential to the Gmail node, and activate the workflow only after
-the invalid-signature and valid-signature tests pass.
+the invalid-signature and valid-signature tests pass. The broker's atomic
+SQLite outbox owns event idempotency and retry state. n8n verifies the signed
+reduced payload, sends the email, and returns success only after Gmail accepts
+delivery; it does not use experimental workflow static data as a durable
+deduplication store.
 
 The broker host-only environment then uses:
 
@@ -68,6 +72,20 @@ The broker host-only environment then uses:
 TASKFENCE_SECURITY_ALERT_WEBHOOK_URL=http://n8n:5678/webhook/taskfence-security-alerts
 TASKFENCE_SECURITY_ALERT_WEBHOOK_HMAC_SECRET=<same-random-secret-as-n8n>
 ```
+
+After both containers are healthy, an operator can prove the complete durable
+outbox path with one clearly labelled email drill:
+
+```bash
+docker exec taskfence-ai-broker bun \
+  /app/enqueue-security-alert-drill.js \
+  I_UNDERSTAND_THIS_SENDS_A_REAL_TEST_ALERT
+docker exec taskfence-ai-broker bun \
+  /app/manage-public-demo-safety.js status
+```
+
+The second command must show zero pending alerts and an increased delivered
+count. The drill never enables the public-demo route or changes circuit state.
 
 Reach the private n8n editor from John's workstation with an SSH tunnel:
 
