@@ -2,6 +2,8 @@
 node_modules/
 dist/
 build/
+.next/
+*.tsbuildinfo
 coverage/
 
 # Local configuration and secrets
@@ -15,8 +17,15 @@ coverage/
 .taskfence/
 *.log
 
+# Local video working files
+media/videos/
+
 # Editors and operating systems
 .DS_Store
 Thumbs.db
+*:Zone.Identifier
 .idea/
 .vscode/
+.vercel
+.env*
+!.env.example

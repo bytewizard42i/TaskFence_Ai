@@ -1,6 +1,6 @@
 # TaskFence Ai Project Decisions
 
-This file records decisions that should remain stable while TaskFence Ai is designed and built.
+This file records decisions that should remain stable while TaskFence Ai is designed and built. The active implementation sequence and status live in `MASTER_PLAN.md`.
 
 ## Identity
 
@@ -22,7 +22,7 @@ This file records decisions that should remain stable while TaskFence Ai is desi
 
 ## Ecosystem terminology
 
-`DIDzM` means either `DIDzMonolith` or the broader `DIDz` ecosystem, depending on context. TaskFence Ai is a DIDzM product that uses AgenticDID for agent authority and `midnight-modules/scoped-grant v2` for privacy-preserving bounded delegation.
+`DIDzM` means either `DIDzMonolith` or the broader `DIDz` ecosystem, depending on context. TaskFence Ai is informed by DIDzM and remains integration-ready, but the standalone iteration must run without Midnight, HelixCTW, AgenticDID, or another DIDzM service. AgenticDID and `midnight-modules/scoped-grant` are optional future proof and authority providers, not hackathon runtime dependencies.
 
 ## License and release intent
 
@@ -43,8 +43,22 @@ Current Codex documentation confirms `PreToolUse`, `PermissionRequest`, and `Pos
 
 1. Hooks should provide early interception, user feedback, and defense in depth.
 2. The authoritative TaskFence decision must also be enforced at the capability or tool-execution boundary, such as a TaskFence MCP broker or controlled tool proxy.
-3. Midnight proofs and DID-rooted grants should attest authority and policy state, while local enforcement must fail closed when a decision cannot be verified.
-4. The phrase `permissionDecision` should not be treated as a confirmed Codex API name until an official schema establishes it. The currently documented Codex event is `PermissionRequest`.
+3. The standalone local grant provider is authoritative in v1. Optional Midnight proofs and DID-rooted grants may attest authority later, while local enforcement must fail closed when any required decision cannot be verified.
+4. Current official Codex hook documentation confirms `permissionDecision` for supported `PreToolUse` calls. Hosted and specialized tool paths can bypass that hook path, so hooks never replace the broker.
+5. Enforcement covers both the requested action and the result returned to the agent. A provider response must pass the Fence's output-disclosure policy before it is served.
+6. Audit records store normalized hashes, decisions, reasons, counters, and proof references. They do not store raw prompts, secrets, credentials, or unrestricted provider results by default.
+
+## DIDzM safeguards adopted for the standalone protocol
+
+- Identity, credentials, authority, lifecycle status, and resource identity remain separate concepts.
+- Human intent compiles into the smallest scoped, capped, expiring, revocable Fence.
+- Delegated child Fences can only attenuate every authority dimension, never broaden it.
+- Revoking a parent invalidates every dependent child, session, reservation, and approval.
+- Every action is bound to a purpose, agent, tool, resource, counterparty, context nonce, expiry, and policy version as applicable.
+- Replayed or duplicated action requests cannot execute twice.
+- Fence state uses explicit lifecycle statuses: draft, active, suspended, revoked, expired, and exhausted.
+- Receipts are append-only, hash-linked, signed, and sufficient to reconstruct derived views without retaining sensitive prompt content.
+- Product and submission claims use explicit evidence labels: `REAL`, `SIMULATED`, `STUB`, `PLANNED`, or `EXPERIMENTAL`.
 
 ## Hackathon evidence rule
 

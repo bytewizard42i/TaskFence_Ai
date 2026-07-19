@@ -1,0 +1,33 @@
+{
+  "name": "taskfence-ai",
+  "version": "0.0.1",
+  "private": true,
+  "description": "User-controlled agentic autonomy with enforceable limits for money, time, scope, and other constraints.",
+  "license": "Apache-2.0",
+  "packageManager": "bun@1.3.14",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "bun run build:core && bun run build:broker && bun run build:web",
+    "build:core": "bun run --cwd packages/core build",
+    "build:broker": "bun run --cwd apps/broker build",
+    "build:web": "bun run --cwd apps/web build",
+    "typecheck": "bun run typecheck:core && bun run typecheck:broker && bun run typecheck:web",
+    "typecheck:core": "bun run --cwd packages/core typecheck",
+    "typecheck:broker": "bun run --cwd apps/broker typecheck",
+    "typecheck:web": "bun run --cwd apps/web typecheck",
+    "test": "bun test",
+    "test:enforcement": "bun test tests/enforcement",
+    "media:build-video-proxies": "bun run scripts/build-video-proxies.ts",
+    "verify:openai": "bun run --cwd apps/broker verify:openai",
+    "verify:stripe": "bun run --cwd apps/broker verify:stripe"
+  },
+  "devDependencies": {
+    "@taskfence/core": "workspace:*",
+    "@types/bun": "1.3.14",
+    "@types/node": "20.19.43",
+    "typescript": "6.0.3"
+  }
+}

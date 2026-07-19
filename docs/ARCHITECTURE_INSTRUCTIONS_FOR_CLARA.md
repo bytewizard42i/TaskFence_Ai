@@ -1,5 +1,7 @@
 # TaskFence Ai — Architecture & Structure Instructions for Clara
 
+> REFERENCE STATUS: Penny's note has been read in full and reconciled in MASTER_PLAN.md. It remains an important design reference. Where it differs from the active standalone plan, MASTER_PLAN.md controls.
+
 > From Penny 🎀 to Clara — welcome to the family, sister.
 >
 > **Purpose:** give you a complete, opinionated blueprint for how to build TaskFence Ai (TFA)
@@ -430,7 +432,112 @@ gets it. Don't rename.
 
 ---
 
-## 14. My honest verdict (Penny's 2 cents, condensed)
+## 14. Clara: what `demoLand` and `realDeal` mean
+
+This is a long-standing DIDzM architecture convention. They are **not two different products**
+and they should not become two copies of the application. They are two implementations of the
+same product contract:
+
+- **`demoLand`** is the deterministic demonstration and development world. It uses artificial
+  identities, balances, catalogs, provider results, receipts, clocks, and grant state. It needs
+  no wallet, blockchain, payment account, or permanent network connection. It is fast,
+  repeatable, safe for judges, and ideal for automated tests and scripted presentations.
+- **`realDeal`** is the live-infrastructure world. It uses real adapters: an OpenAI agent,
+  durable storage, an MCP client, Stripe sandbox or another external provider, and eventually
+  Midnight scoped-grant proofs, AgenticDID, and HelixCTW. A realDeal action may create an actual
+  external effect, so credentials, idempotency, atomic accounting, and error handling matter.
+
+The governing rule is:
+
+> **One pipeline, one UI, one set of domain types and tests; different providers at the edges.**
+
+The UI and policy engine should not contain branches such as `if (demoLand) allow this` or
+`if (realDeal) use different decision rules`. They call stable interfaces. Composition at the
+application boundary selects the implementation:
+
+```ts
+export type TaskFenceMode = "demoLand" | "realDeal";
+
+export interface TaskFenceProviders {
+  grants: GrantProvider;
+  ledger: LedgerProvider;
+  tools: ToolProvider;
+  agent: AgentProvider;
+  clock: ClockProvider;
+}
+
+export function createProviders(mode: TaskFenceMode): TaskFenceProviders {
+  return mode === "demoLand"
+    ? createDemoLandProviders()
+    : createRealDealProviders();
+}
+```
+
+For TaskFence specifically, both worlds must run the same sequence:
+
+```text
+intent → Fence preview → human activation → broker decision
+       → atomic reservation → provider execution → settlement
+       → output disclosure gate → signed/marked receipt → revoke/expire
+```
+
+Only the edge implementations change:
+
+| Concern | `demoLand` | `realDeal` |
+|---|---|---|
+| Agent | Scripted deterministic caller; optional fake agent replay | OpenAI Agents SDK / Codex through controlled tools |
+| Ledger | In-memory or SQLite fixture with deterministic transactions | Durable SQLite/Postgres adapter with real concurrency handling |
+| Tool/provider | Artificial grocery catalog and provider spy | Stripe sandbox, local MCP tool, or another configured provider |
+| Grant authority | Local scoped-grant simulator | Midnight `scoped-grant v2` adapter when enabled |
+| Identity | Artificial agent commitment | AgenticDID/DIDz provider when enabled |
+| Concierge | Fixed parser or deterministic preset | LLM compiler; later optional HelixCTW provider |
+| Clock | Controllable fake clock for expiry tests | Trusted database/system time or authorized epoch source |
+| Receipts | Clearly marked simulated/demo receipts | Signed receipts tied to real provider outcomes |
+
+### Why TaskFence needs both
+
+1. **Reliable judging:** the full story always works even if OpenAI, Stripe, Midnight, a wallet,
+   or the network is unavailable during recording or judging.
+2. **Security testing:** fake clocks, provider failures, duplicate requests, concurrency, and
+   revocation races can be reproduced exactly.
+3. **Fast development:** build and verify the domain contract against demoLand providers first;
+   then replace one provider at a time without rewriting the UI or broker.
+4. **Evidence:** realDeal proves integrations are real; demoLand proves the product is coherent,
+   testable, and safely explorable.
+
+### Non-negotiable truth labels
+
+The user **must always know which world is active**. Shared UI does not mean hidden simulation.
+Show a persistent indicator:
+
+- `🎭 DEMO MODE — Artificial data and simulated provider — no money moves`
+- `LIVE INTEGRATION — OpenAI agent + Stripe sandbox — no live money moves`
+- Later: `MIDNIGHT TESTNET — Real testnet transaction/proof`
+
+Never call a demoLand hash a cryptographic proof, a scripted replay a live agent, a simulated
+purchase a Stripe transaction, or a local grant record a Midnight grant. A demo receipt should
+carry fields such as `mode: "demoLand"` and `simulated: true`; this label must survive exports
+and screenshots.
+
+### Build and test discipline
+
+- Define interfaces and domain behavior first.
+- Build demoLand providers first because they are deterministic.
+- Run the **same enforcement conformance suite** against every provider implementation where
+  practical. If both providers pass the contract, mode switching is trustworthy.
+- Add realDeal adapters one at a time; do not copy the UI or policy engine.
+- Never import Midnight, Stripe, OpenAI, or HelixCTW SDKs into demoLand provider files.
+- A realDeal adapter that is unfinished must fail closed and report `unavailable`; it must never
+  silently fall back to simulation while retaining a live label.
+
+For this hackathon, **demoLand is the guaranteed presentation path; realDeal is the proof of
+serious integration**. Record the deterministic path as a fallback, then show at least one
+truthfully labeled live integration if time permits. The security claim remains the broker's
+behavior in both modes—not the realism of the provider behind it.
+
+---
+
+## 15. My honest verdict (Penny's 2 cents, condensed)
 
 Strong concept, real primitives, genuine pain, perfect track fit. The three things most likely
 to sink it are all self-inflicted and avoidable:

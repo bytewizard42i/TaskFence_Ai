@@ -1,0 +1,22 @@
+{
+  "name": "@taskfence/broker",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun build ./src/index.ts ./src/mcp.ts --outdir ./dist --target bun",
+    "typecheck": "tsc --project tsconfig.json",
+    "dev": "bun run src/index.ts",
+    "start": "bun run src/index.ts",
+    "start:mcp": "bun run src/mcp.ts",
+    "verify:openai": "bun run scripts/verify-openai-purchase-mission.ts",
+    "verify:stripe": "bun run scripts/verify-stripe-sandbox.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.29.0",
+    "@openai/agents": "0.13.5",
+    "@taskfence/core": "workspace:*",
+    "stripe": "20.4.0",
+    "zod": "4.4.3"
+  }
+}

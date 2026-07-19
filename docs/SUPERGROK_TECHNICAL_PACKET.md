@@ -1,5 +1,7 @@
 # TaskFence Ai Technical Packet for SuperGrok
 
+> ARCHIVAL STATUS: Historical research packet prepared before the active standalone architecture was consolidated. It is retained intact for provenance and prior technical findings. It is not an implementation specification. Use MASTER_PLAN.md, PROPOSED_ARCHITECTURE.md, and DIDZM_SAFEGUARDS_INTEGRATION.md for the current build.
+
 - **Prepared:** 2026-07-18
 - **Product:** TaskFence Ai
 - **Protocol:** TaskFence Protocol
