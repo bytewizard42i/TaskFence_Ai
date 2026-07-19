@@ -95,10 +95,12 @@ export function TaskConfigurator({
     <main className="configurator-shell">
       <section className="configuration-intro">
         <div className="configuration-intro-copy">
+          <p className="hero-kicker">User Controlled Agentic Autonomy</p>
           <h1>
             Give your local Ai agent a task.
             <span>You choose the limits.</span>
           </h1>
+          <p className="hero-tagline">Help, Always Within Bounds</p>
           <p className="lede">
             Pick a consequential task, set every permitted parameter, then watch
             TaskFence allow useful work and stop the overreach before execution.
