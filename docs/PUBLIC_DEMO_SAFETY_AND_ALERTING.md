@@ -74,7 +74,8 @@ outbox, keyed by event identifier, is the authoritative replay and retry layer.
 The final broker-originated drill queued event
 `17f86d4f-65a1-41ea-aa64-c28a31b76275`. The outbox reported one pending event,
 then zero pending and one delivered after n8n completed the Gmail step. The
-public-demo circuit remained closed throughout the drill.
+public-demo circuit remained closed throughout the drill. John independently
+confirmed that the resulting test email arrived at the approved recipient.
 
 ## Enforced limits
 
