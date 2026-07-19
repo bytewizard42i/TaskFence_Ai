@@ -1,6 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  prepareTaskFenceNarrationForSpeech,
+  TASKFENCE_VOICE_GUIDE_IS_ENABLED_BY_DEFAULT,
+} from "../lib/taskfence-voice-guide-configuration";
 
 const DEFAULT_HOVER_NARRATION_DELAY_MILLISECONDS = 700;
 const BRITISH_ENGLISH_LANGUAGE_TAGS = ["en-gb", "en-uk"];
@@ -48,7 +52,9 @@ function selectPreferredBritishVoice(
  * summary, but the voice rendering itself is labeled as a browser capability.
  */
 export function useBritishVoiceGuide() {
-  const [voiceGuideIsEnabled, setVoiceGuideIsEnabled] = useState(false);
+  const [voiceGuideIsEnabled, setVoiceGuideIsEnabled] = useState(
+    TASKFENCE_VOICE_GUIDE_IS_ENABLED_BY_DEFAULT,
+  );
   const [speechSynthesisIsAvailable, setSpeechSynthesisIsAvailable] =
     useState(false);
   const [voiceGuideIsSpeaking, setVoiceGuideIsSpeaking] = useState(false);
@@ -129,9 +135,9 @@ export function useBritishVoiceGuide() {
 
   const speakImmediately = useCallback(
     (text: string, allowWhenEnabling = false) => {
-      const normalizedText = text.trim();
+      const speechReadyText = prepareTaskFenceNarrationForSpeech(text);
       if (
-        normalizedText.length === 0 ||
+        speechReadyText.length === 0 ||
         !("speechSynthesis" in window) ||
         (!voiceGuideIsEnabled && !allowWhenEnabling)
       ) {
@@ -144,7 +150,7 @@ export function useBritishVoiceGuide() {
       }
       window.speechSynthesis.cancel();
       activeNarrationSourceReference.current = "direct";
-      const utterance = new SpeechSynthesisUtterance(normalizedText);
+      const utterance = new SpeechSynthesisUtterance(speechReadyText);
       utterance.lang = "en-GB";
       utterance.rate = TASKFENCE_SPEECH_RATE;
       utterance.pitch = TASKFENCE_SPEECH_PITCH;
@@ -177,14 +183,14 @@ export function useBritishVoiceGuide() {
 
       pendingNarrationTimerReference.current = window.setTimeout(() => {
         pendingNarrationTimerReference.current = null;
-        const normalizedText = text.trim();
-        if (normalizedText.length === 0 || !("speechSynthesis" in window)) {
+        const speechReadyText = prepareTaskFenceNarrationForSpeech(text);
+        if (speechReadyText.length === 0 || !("speechSynthesis" in window)) {
           return;
         }
 
         window.speechSynthesis.cancel();
         activeNarrationSourceReference.current = "scheduled-hover";
-        const utterance = new SpeechSynthesisUtterance(normalizedText);
+        const utterance = new SpeechSynthesisUtterance(speechReadyText);
         utterance.lang = "en-GB";
         utterance.rate = TASKFENCE_SPEECH_RATE;
         utterance.pitch = TASKFENCE_SPEECH_PITCH;
@@ -211,9 +217,9 @@ export function useBritishVoiceGuide() {
 
   const queueNarration = useCallback(
     (text: string) => {
-      const normalizedText = text.trim();
+      const speechReadyText = prepareTaskFenceNarrationForSpeech(text);
       if (
-        normalizedText.length === 0 ||
+        speechReadyText.length === 0 ||
         !voiceGuideIsEnabled ||
         !("speechSynthesis" in window)
       ) {
@@ -230,7 +236,7 @@ export function useBritishVoiceGuide() {
        * already explaining the final timeline event. The browser queues this
        * outcome behind it, preserving the user's requested narration order.
        */
-      const utterance = new SpeechSynthesisUtterance(normalizedText);
+      const utterance = new SpeechSynthesisUtterance(speechReadyText);
       utterance.lang = "en-GB";
       utterance.rate = TASKFENCE_SPEECH_RATE;
       utterance.pitch = TASKFENCE_SPEECH_PITCH;
