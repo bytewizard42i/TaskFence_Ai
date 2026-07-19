@@ -102,9 +102,9 @@ a:focus-visible {
 
 .brand-seal-image {
   display: block;
-  width: 64px;
-  height: 64px;
-  flex: 0 0 64px;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
   overflow: hidden;
   border: 1px solid rgba(255, 222, 118, 0.72);
   border-radius: 50%;
@@ -345,9 +345,9 @@ h2 {
   }
 
   .brand-seal-image {
-    width: 52px;
-    height: 52px;
-    flex-basis: 52px;
+    width: 26px;
+    height: 26px;
+    flex-basis: 26px;
   }
 
   .header-local-agent {

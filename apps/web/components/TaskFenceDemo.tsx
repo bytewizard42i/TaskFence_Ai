@@ -42,7 +42,7 @@ type ReconsiderationAgentStageStateIdentifier =
 export function TaskFenceDemo() {
   const voiceGuide = useBritishVoiceGuide();
   const boundaryAlertSound = useBoundaryAlertSound();
-  const voiceGuideWasEnabledReference = useRef(false);
+  const welcomeSequenceHasBeenInitiatedReference = useRef(false);
   const narratedTerminalOutcomeReference = useRef<string | null>(null);
   const [selectedTaskPreset, setSelectedTaskPreset] = useState(taskPresets[0]!);
   const [parameterSelections, setParameterSelections] =
@@ -76,7 +76,7 @@ export function TaskFenceDemo() {
   const [
     configurationAgentStageStateIdentifier,
     setConfigurationAgentStageStateIdentifier,
-  ] = useState<TaskFenceAgentVideoStateIdentifier>("welcome");
+  ] = useState<TaskFenceAgentVideoStateIdentifier>("idle");
   const [
     reconsiderationAgentStageStateIdentifier,
     setReconsiderationAgentStageStateIdentifier,
@@ -208,34 +208,6 @@ export function TaskFenceDemo() {
       selectedTaskPreset.name,
     ],
   );
-
-  useEffect(() => {
-    const voiceGuideWasJustEnabled =
-      voiceGuide.voiceGuideIsEnabled &&
-      !voiceGuideWasEnabledReference.current;
-    voiceGuideWasEnabledReference.current = voiceGuide.voiceGuideIsEnabled;
-
-    if (!voiceGuideWasJustEnabled || activeScreen !== "configure") {
-      return;
-    }
-
-    if (configurationAgentStageStateIdentifier === "welcome") {
-      voiceGuide.speakImmediately(
-        getTaskFenceAgentStatePresentation("welcome").browserNarration,
-      );
-      return;
-    }
-
-    // Browsers require a user gesture before synthesized speech can begin.
-    // Replaying the authored welcome state after the user enables Ai Voice
-    // keeps its greeting attached to the corresponding welcome video.
-    setConfigurationAgentStageStateIdentifier("welcome");
-  }, [
-    activeScreen,
-    configurationAgentStageStateIdentifier,
-    voiceGuide.speakImmediately,
-    voiceGuide.voiceGuideIsEnabled,
-  ]);
 
   useEffect(() => {
     if (
@@ -469,8 +441,20 @@ export function TaskFenceDemo() {
       "overambitious-action-proposed",
     );
     setLifecycleAgentStageStateOverride(null);
-    setConfigurationAgentStageStateIdentifier("welcome");
+    // The authored welcome sequence is limited to one hover-triggered playback
+    // per page visit. Returning from a completed run therefore restores the
+    // waiting state instead of replaying the welcome automatically.
+    setConfigurationAgentStageStateIdentifier("idle");
     setActiveScreen("configure");
+  }
+
+  function initiateWelcomeSequenceOnce(): void {
+    if (welcomeSequenceHasBeenInitiatedReference.current) {
+      return;
+    }
+
+    welcomeSequenceHasBeenInitiatedReference.current = true;
+    setConfigurationAgentStageStateIdentifier("welcome");
   }
 
   function declineReconsideration(): void {
@@ -666,6 +650,7 @@ export function TaskFenceDemo() {
             }
             onAgentStagePlaybackStarted={narrateAgentStagePlayback}
             onAgentStagePlaybackEnded={handleAgentStagePlaybackEnded}
+            onClaraVisualizationFirstHover={initiateWelcomeSequenceOnce}
             turnstileSiteKey={configuredTurnstileSiteKey}
             turnstileToken={turnstileToken}
             turnstileResetSequence={turnstileResetSequence}
