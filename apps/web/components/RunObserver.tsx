@@ -12,9 +12,6 @@ import {
 } from "./ReconsiderationIntercept";
 import { AuthorityCard } from "./AuthorityCard";
 import { buildPlainLanguageFencePreview } from "../lib/demo-ui";
-import type { TaskFenceAgentVideoStateIdentifier } from "../lib/taskfence-agent-state-presentation";
-import { MovableClaraCompanion } from "./MovableClaraCompanion";
-import { TaskFenceAgentStage } from "./TaskFenceAgentStage";
 import {
   RunTerminalOutcomePanel,
 } from "./RunTerminalOutcomePanel";
@@ -50,15 +47,6 @@ interface RunObserverProps {
   onDeclineReconsideration: () => void;
   onReviewReplacementFence: () => void;
   onKeepOriginalFence: () => void;
-  agentStageStateIdentifier: TaskFenceAgentVideoStateIdentifier;
-  agentStageNextLikelyStateIdentifier: TaskFenceAgentVideoStateIdentifier | null;
-  agentStageAuthoritativeEventIdentifier: string;
-  onAgentStagePlaybackStarted: (
-    startedStateIdentifier: TaskFenceAgentVideoStateIdentifier,
-  ) => void;
-  onAgentStagePlaybackEnded: (
-    completedStateIdentifier: TaskFenceAgentVideoStateIdentifier,
-  ) => void;
   terminalOutcome: RunTerminalOutcome | null;
 }
 
@@ -81,11 +69,6 @@ export function RunObserver({
   onDeclineReconsideration,
   onReviewReplacementFence,
   onKeepOriginalFence,
-  agentStageStateIdentifier,
-  agentStageNextLikelyStateIdentifier,
-  agentStageAuthoritativeEventIdentifier,
-  onAgentStagePlaybackStarted,
-  onAgentStagePlaybackEnded,
   terminalOutcome,
 }: RunObserverProps) {
   const currentEvent = events[Math.min(currentEventIndex, events.length - 1)];
@@ -162,22 +145,6 @@ export function RunObserver({
           {runStatus.toUpperCase()}
         </div>
       </section>
-
-      <TaskFenceAgentStage
-        authoritativeStateIdentifier={agentStageStateIdentifier}
-        authoritativeEventIdentifier={agentStageAuthoritativeEventIdentifier}
-        nextLikelyStateIdentifier={agentStageNextLikelyStateIdentifier}
-        presentationMode="observer"
-        onStatePlaybackStarted={onAgentStagePlaybackStarted}
-        onStatePlaybackEnded={onAgentStagePlaybackEnded}
-      />
-
-      <MovableClaraCompanion
-        agentStageStateIdentifier={agentStageStateIdentifier}
-        agentStageAuthoritativeEventIdentifier={
-          agentStageAuthoritativeEventIdentifier
-        }
-      />
 
       <AuthorityCard
         taskPreset={taskPreset}

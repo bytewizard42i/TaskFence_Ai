@@ -14,6 +14,12 @@ import { TaskFenceAgentStage } from "./TaskFenceAgentStage";
 interface MovableClaraCompanionProps {
   agentStageStateIdentifier: TaskFenceAgentVideoStateIdentifier;
   agentStageAuthoritativeEventIdentifier: string;
+  onAgentStagePlaybackStarted: (
+    startedStateIdentifier: TaskFenceAgentVideoStateIdentifier,
+  ) => void;
+  onAgentStagePlaybackEnded: (
+    completedStateIdentifier: TaskFenceAgentVideoStateIdentifier,
+  ) => void;
 }
 
 interface ClaraCompanionPosition {
@@ -63,6 +69,8 @@ function clampCoordinate(
 export function MovableClaraCompanion({
   agentStageStateIdentifier,
   agentStageAuthoritativeEventIdentifier,
+  onAgentStagePlaybackStarted,
+  onAgentStagePlaybackEnded,
 }: MovableClaraCompanionProps) {
   const popoutContainerReference = useRef<HTMLElement | null>(null);
   const activeDragReference = useRef<ActiveClaraCompanionDrag | null>(null);
@@ -386,6 +394,8 @@ export function MovableClaraCompanion({
             }
             nextLikelyStateIdentifier={null}
             presentationMode="activity"
+            onStatePlaybackStarted={onAgentStagePlaybackStarted}
+            onStatePlaybackEnded={onAgentStagePlaybackEnded}
           />
         </div>
       )}

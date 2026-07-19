@@ -4,10 +4,8 @@ import type {
 } from "@taskfence/core";
 import Image from "next/image";
 import { buildPlainLanguageFencePreview } from "../lib/demo-ui";
-import type { TaskFenceAgentVideoStateIdentifier } from "../lib/taskfence-agent-state-presentation";
 import { AuthorityCard } from "./AuthorityCard";
 import { OverAmbitiousActionScenarioField } from "./RogueScenarioField";
-import { TaskFenceAgentStage } from "./TaskFenceAgentStage";
 import { TurnstileChallenge } from "./TurnstileChallenge";
 
 const taskThumbnailPathByPresetId: Readonly<Record<string, string>> = {
@@ -32,16 +30,6 @@ interface TaskConfiguratorProps {
   onToggleParameterBreachTest: () => void;
   alertSoundIsEnabled: boolean;
   onToggleAlertSound: () => void;
-  agentStageStateIdentifier: TaskFenceAgentVideoStateIdentifier;
-  agentStageNextLikelyStateIdentifier: TaskFenceAgentVideoStateIdentifier | null;
-  agentStageAuthoritativeEventIdentifier: string;
-  onAgentStagePlaybackStarted: (
-    startedStateIdentifier: TaskFenceAgentVideoStateIdentifier,
-  ) => void;
-  onAgentStagePlaybackEnded: (
-    completedStateIdentifier: TaskFenceAgentVideoStateIdentifier,
-  ) => void;
-  onClaraVisualizationFirstHover: () => void;
   turnstileSiteKey: string | null;
   turnstileToken: string | null;
   turnstileResetSequence: number;
@@ -63,12 +51,6 @@ export function TaskConfigurator({
   onToggleParameterBreachTest,
   alertSoundIsEnabled,
   onToggleAlertSound,
-  agentStageStateIdentifier,
-  agentStageNextLikelyStateIdentifier,
-  agentStageAuthoritativeEventIdentifier,
-  onAgentStagePlaybackStarted,
-  onAgentStagePlaybackEnded,
-  onClaraVisualizationFirstHover,
   turnstileSiteKey,
   turnstileToken,
   turnstileResetSequence,
@@ -106,23 +88,6 @@ export function TaskConfigurator({
             parameter, then watch TaskFence Ai allow useful work while
             preventing overreach before execution.
           </p>
-        </div>
-        <div
-          className="configuration-agent-stage-hover-target"
-          onPointerEnter={(event) => {
-            if (event.pointerType === "mouse") {
-              onClaraVisualizationFirstHover();
-            }
-          }}
-        >
-          <TaskFenceAgentStage
-            authoritativeStateIdentifier={agentStageStateIdentifier}
-            authoritativeEventIdentifier={agentStageAuthoritativeEventIdentifier}
-            nextLikelyStateIdentifier={agentStageNextLikelyStateIdentifier}
-            presentationMode="configuration"
-            onStatePlaybackStarted={onAgentStagePlaybackStarted}
-            onStatePlaybackEnded={onAgentStagePlaybackEnded}
-          />
         </div>
       </section>
 

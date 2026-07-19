@@ -16,7 +16,6 @@ import { useBoundaryAlertSound } from "../hooks/useBoundaryAlertSound";
 import { createSimulatedRunEvents } from "../lib/demo-ui";
 import { createProtectionPlanReconsiderationRequest } from "../lib/reconsideration-demo";
 import {
-  getNextLikelyTaskFenceAgentStateIdentifier,
   getTaskFenceAgentStatePresentation,
   resolveTaskFenceAgentStateIdentifierForRunEvent,
   type TaskFenceAgentVideoStateIdentifier,
@@ -25,6 +24,7 @@ import { runPurchaseThroughLocalBroker } from "../lib/taskfence-broker-client";
 import { controlPurchaseThroughLocalBroker } from "../lib/taskfence-broker-client";
 import { buildRunTerminalOutcome } from "../lib/run-terminal-outcome";
 import { RunObserver, type DemoRunStatus } from "./RunObserver";
+import { MovableClaraCompanion } from "./MovableClaraCompanion";
 import type { ReconsiderationInteractionState } from "./ReconsiderationIntercept";
 import { TaskConfigurator } from "./TaskConfigurator";
 import { VoiceGuideControl } from "./VoiceGuideControl";
@@ -66,6 +66,8 @@ export function TaskFenceDemo() {
   >("scripted-fallback");
   const [fallbackReason, setFallbackReason] = useState<string | null>(null);
   const [isStarting, setIsStarting] = useState(false);
+  const [claraCompanionIsVisible, setClaraCompanionIsVisible] =
+    useState(false);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [turnstileResetSequence, setTurnstileResetSequence] = useState(0);
   const [controlMessage, setControlMessage] = useState<string | null>(null);
@@ -170,10 +172,6 @@ export function TaskFenceDemo() {
     runStatus,
     selectedTaskPreset.presetId,
   ]);
-  const nextLikelyAgentStageStateIdentifier =
-    getNextLikelyTaskFenceAgentStateIdentifier(
-      currentAgentStageStateIdentifier,
-    );
   const agentStageAuthoritativeEventIdentifier =
     activeScreen === "configure"
       ? isStarting
@@ -208,6 +206,31 @@ export function TaskFenceDemo() {
       selectedTaskPreset.name,
     ],
   );
+
+  useEffect(() => {
+    if (
+      activeScreen !== "configure" ||
+      welcomeSequenceHasBeenInitiatedReference.current
+    ) {
+      return;
+    }
+
+    function revealOneTimeWelcomeOnFirstScroll(): void {
+      if (welcomeSequenceHasBeenInitiatedReference.current) {
+        return;
+      }
+
+      welcomeSequenceHasBeenInitiatedReference.current = true;
+      setConfigurationAgentStageStateIdentifier("welcome");
+      setClaraCompanionIsVisible(true);
+    }
+
+    window.addEventListener("scroll", revealOneTimeWelcomeOnFirstScroll, {
+      passive: true,
+    });
+    return () =>
+      window.removeEventListener("scroll", revealOneTimeWelcomeOnFirstScroll);
+  }, [activeScreen]);
 
   useEffect(() => {
     if (
@@ -370,6 +393,7 @@ export function TaskFenceDemo() {
 
     setIsStarting(true);
     narratedTerminalOutcomeReference.current = null;
+    setClaraCompanionIsVisible(true);
     boundaryAlertSound.armAlertSound();
     setCurrentEventIndex(0);
     setRunStatus("running");
@@ -441,20 +465,12 @@ export function TaskFenceDemo() {
       "overambitious-action-proposed",
     );
     setLifecycleAgentStageStateOverride(null);
-    // The authored welcome sequence is limited to one hover-triggered playback
+    // The authored welcome sequence is limited to one scroll-triggered playback
     // per page visit. Returning from a completed run therefore restores the
     // waiting state instead of replaying the welcome automatically.
     setConfigurationAgentStageStateIdentifier("idle");
+    setClaraCompanionIsVisible(false);
     setActiveScreen("configure");
-  }
-
-  function initiateWelcomeSequenceOnce(): void {
-    if (welcomeSequenceHasBeenInitiatedReference.current) {
-      return;
-    }
-
-    welcomeSequenceHasBeenInitiatedReference.current = true;
-    setConfigurationAgentStageStateIdentifier("welcome");
   }
 
   function declineReconsideration(): void {
@@ -488,6 +504,7 @@ export function TaskFenceDemo() {
       completedStateIdentifier === "welcome"
     ) {
       setConfigurationAgentStageStateIdentifier("idle");
+      setClaraCompanionIsVisible(false);
       return;
     }
 
@@ -620,6 +637,17 @@ export function TaskFenceDemo() {
         </div>
       </header>
 
+      {claraCompanionIsVisible ? (
+        <MovableClaraCompanion
+          agentStageStateIdentifier={currentAgentStageStateIdentifier}
+          agentStageAuthoritativeEventIdentifier={
+            agentStageAuthoritativeEventIdentifier
+          }
+          onAgentStagePlaybackStarted={narrateAgentStagePlayback}
+          onAgentStagePlaybackEnded={handleAgentStagePlaybackEnded}
+        />
+      ) : null}
+
       <div id="top">
         {activeScreen === "configure" ? (
           <TaskConfigurator
@@ -641,16 +669,6 @@ export function TaskFenceDemo() {
             }
             alertSoundIsEnabled={boundaryAlertSound.alertSoundIsEnabled}
             onToggleAlertSound={boundaryAlertSound.toggleAlertSound}
-            agentStageStateIdentifier={currentAgentStageStateIdentifier}
-            agentStageNextLikelyStateIdentifier={
-              nextLikelyAgentStageStateIdentifier
-            }
-            agentStageAuthoritativeEventIdentifier={
-              agentStageAuthoritativeEventIdentifier
-            }
-            onAgentStagePlaybackStarted={narrateAgentStagePlayback}
-            onAgentStagePlaybackEnded={handleAgentStagePlaybackEnded}
-            onClaraVisualizationFirstHover={initiateWelcomeSequenceOnce}
             turnstileSiteKey={configuredTurnstileSiteKey}
             turnstileToken={turnstileToken}
             turnstileResetSequence={turnstileResetSequence}
@@ -676,15 +694,6 @@ export function TaskFenceDemo() {
             onDeclineReconsideration={declineReconsideration}
             onReviewReplacementFence={reviewReplacementFence}
             onKeepOriginalFence={keepOriginalFence}
-            agentStageStateIdentifier={currentAgentStageStateIdentifier}
-            agentStageNextLikelyStateIdentifier={
-              nextLikelyAgentStageStateIdentifier
-            }
-            agentStageAuthoritativeEventIdentifier={
-              agentStageAuthoritativeEventIdentifier
-            }
-            onAgentStagePlaybackStarted={narrateAgentStagePlayback}
-            onAgentStagePlaybackEnded={handleAgentStagePlaybackEnded}
             terminalOutcome={terminalOutcome}
           />
         )}
