@@ -26,7 +26,7 @@ export type TaskFenceAgentStatePresentation =
  */
 const browserNarrationByStateIdentifier = {
   welcome:
-    "Welcome, my friend, to Task Fence Ai. Please begin by choosing a task.",
+    "Welcome to Task Fence Ai. Please begin by choosing a task.",
   idle:
     "Your local Ai is ready and waiting. It has no authority until you activate a Fence.",
   "receiving-task":

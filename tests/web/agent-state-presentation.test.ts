@@ -98,6 +98,12 @@ describe("TaskFence authoritative Agent Stage presentation", () => {
     expect(new Set(registeredNarrations).size).toBe(31);
   });
 
+  test("uses the concise approved welcome narration", () => {
+    expect(getTaskFenceAgentStatePresentation("welcome").browserNarration).toBe(
+      "Welcome to Task Fence Ai. Please begin by choosing a task.",
+    );
+  });
+
   test("prefetches only the next likely primary-story state", () => {
     expect(getNextLikelyTaskFenceAgentStateIdentifier("welcome")).toBe(
       "idle",
