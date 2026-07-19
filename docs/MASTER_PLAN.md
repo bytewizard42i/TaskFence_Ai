@@ -532,7 +532,7 @@ Current evidence:
 Status: IN PROGRESS
 
 The responsive configuration and observer shell is deployed at `TaskFence.me`
-from clean pushed commit `2fddda8d3165cbfbd2e0889aa5d6017464a53a01`.
+from clean pushed commit `c3dfcec1c9d30fe75d197a235ce98d1dc3c1f0aa`.
 It includes four typed prescribed-task presets, dynamic dropdown boundaries, a
 plain-language Fence preview, a layman explainer, a one-sided local-agent
 activity stream, and Pause, Resume, Revoke, and New Task controls. Buy an Item

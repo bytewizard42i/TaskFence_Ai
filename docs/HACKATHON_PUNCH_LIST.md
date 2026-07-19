@@ -47,7 +47,7 @@ green.
 
 - [x] Canonical repository is `/home/js/DIDzMonolith/taskFence_Ai`.
 - [x] Private remote is `bytewizard42i/TaskFence_Ai`.
-- [x] Current verified deployment commit is `2fddda8`, `feat: add fail-closed Turnstile boundary`.
+- [x] Current verified deployment commit is `c3dfcec`, `feat: add unmistakable narrated run outcome`.
 - [x] Local branch and remote branch matched at the start of this audit.
 - [x] Apache License 2.0 exists in `LICENSE`.
 - [x] `bun install --frozen-lockfile` succeeds.
@@ -109,16 +109,16 @@ credentialed proof must be run once after the public gateway is connected.
 - [x] The deterministic container smoke test allows the bounded action, denies
   the deliberate overreach before provider access, and verifies the receipt.
 - [x] The production deployment is reproducibly tied to the latest clean pushed
-  commit, `2fddda8d3165cbfbd2e0889aa5d6017464a53a01`.
+  commit, `c3dfcec1c9d30fe75d197a235ce98d1dc3c1f0aa`.
 - [x] The latest gold seal, instruction banners, movable Clara companion,
   controlled breach toggle, and recent interaction work are verified in
   production.
 - [ ] The public browser can reach a hosted TaskFence broker over HTTPS.
 - [ ] A public run shows `REAL OPENAI AGENT` and `REAL SANDBOX API` evidence.
 
-The production deployment `dpl_3grNNeKenU84zR4hdKUiDjtY4ska` was promoted from
+The production deployment `dpl_9mF4WMZT13tnmG2HvENGJHx8PuVz` was promoted from
 the validated preview and reports clean Git commit
-`2fddda8d3165cbfbd2e0889aa5d6017464a53a01`. Both `https://taskfence.me` and
+`c3dfcec1c9d30fe75d197a235ce98d1dc3c1f0aa`. Both `https://taskfence.me` and
 `https://www.taskfence.me` return HTTP 200. Vercel reported no runtime error
 clusters after promotion. The page truthfully labels the temporary DemoLand bot
 check until the production Cloudflare Turnstile keys are installed.
