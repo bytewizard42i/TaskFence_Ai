@@ -34,7 +34,7 @@ My candid status rating:
 | Protocol and enforcement kernel | Strong | Real deterministic evaluation, atomic reservations, lifecycle controls, receipts, attenuation, output gating, and reconstruction |
 | Local end-to-end proof | Strong | Fresh deterministic HTTP smoke test passed; prior OpenAI and Stripe sandbox live proofs are documented |
 | Product design | Strong but unfinished | The local interface is distinctive and now ends with an unmistakable narrated outcome; narration pacing and the final signed proof artifact still need polish |
-| Public judge experience | Partially live | TaskFence.me serves the latest clean pushed commit; the broker is privately healthy on Hostinger, while the protected HTTPS tunnel and real-provider browser wiring remain incomplete |
+| Public judge experience | Partially live | TaskFence.me is active behind Cloudflare and serves the latest clean pushed commit; the broker is privately healthy on Hostinger, while the outbound-only HTTPS tunnel and real-provider browser wiring remain incomplete |
 | Submission package | Incomplete | Video, final judge instructions, evidence record, access sharing, and final form review remain |
 
 The correct strategy is to finish one flawless flagship shopping story. Do not
@@ -100,7 +100,12 @@ credentialed proof must be run once after the public gateway is connected.
 ### Public deployment
 
 - [x] `https://taskfence.me` and `https://www.taskfence.me` resolve through
-  Vercel and return HTTP 200.
+  Cloudflare to Vercel and return HTTP 200.
+- [x] Cloudflare is authoritative for TaskFence.me with the reviewed Vercel and
+  DMARC records preserved, free proxy protection active, and DNSSEC left off
+  until it can be deliberately enabled through Cloudflare.
+- [x] The production Managed Turnstile widget authorizes only `taskfence.me`
+  and `www.taskfence.me`; its public site key is stored in Vercel Production.
 - [x] The Vercel project recognizes both custom domains.
 - [x] A secured Ubuntu 24.04 Hostinger VPS is running key-only SSH, UFW,
   fail2ban, automatic security updates, Docker, and Compose.
@@ -121,7 +126,8 @@ the validated preview and reports clean Git commit
 `763729f229640e86d83e94575e2e7a679522c5c1`. Both `https://taskfence.me` and
 `https://www.taskfence.me` return HTTP 200. Vercel reported no runtime error
 clusters after promotion. The page truthfully labels the temporary DemoLand bot
-check until the production Cloudflare Turnstile keys are installed.
+check until a new production build consumes the installed public site key and
+the matching private secret is verified on the broker.
 
 ## Primary Codex build evidence
 
@@ -167,11 +173,13 @@ the same claim.
 - [ ] Add the protected HTTPS tunnel and edge controls before describing the
   private broker as a public HTTPS service.
   - [x] Implement fail-closed server-side Turnstile Siteverify validation for
-    the exact TaskFence hostname and `taskfence-demo-run` action.
+    the explicit TaskFence hostname allowlist and `taskfence-demo-run` action.
   - [x] Add the hosted browser widget boundary and single-use token handoff.
-  - [ ] Create the TaskFence Turnstile widget, store its secret only on the
-    broker, and set its public site key in Vercel.
-  - [ ] Add `taskfence.me` to Cloudflare, preserve the existing Vercel DNS
+  - [x] Create the Managed TaskFence Turnstile widget for the apex and `www`
+    hostnames and set its public site key in Vercel Production.
+  - [ ] Install the Turnstile secret only on the private broker and prove that
+    failed or wrong-host tokens cannot consume the provider budget.
+  - [x] Add `taskfence.me` to Cloudflare, preserve the existing Vercel DNS
     records, and deliberately change GoDaddy nameservers after review.
   - [ ] Create the outbound-only VPS tunnel and publish only the broker API
     hostname through it.

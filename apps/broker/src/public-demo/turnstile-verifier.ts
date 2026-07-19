@@ -42,7 +42,7 @@ export class PublicDemoTurnstileVerifier {
     }
     if (
       configuration.secretKey === null ||
-      configuration.expectedHostname === null
+      configuration.expectedHostnames === null
     ) {
       return { verified: false, reasonCode: "TURNSTILE_VERIFICATION_FAILED" };
     }
@@ -68,9 +68,14 @@ export class PublicDemoTurnstileVerifier {
 
       const candidateResult =
         (await siteverifyResponse.json()) as CloudflareSiteverifyResponse;
+      const verifiedHostname =
+        typeof candidateResult.hostname === "string"
+          ? candidateResult.hostname.toLowerCase()
+          : null;
       if (
         candidateResult.success !== true ||
-        candidateResult.hostname !== configuration.expectedHostname ||
+        verifiedHostname === null ||
+        !configuration.expectedHostnames.includes(verifiedHostname) ||
         candidateResult.action !== configuration.expectedAction
       ) {
         return { verified: false, reasonCode: "TURNSTILE_VERIFICATION_FAILED" };

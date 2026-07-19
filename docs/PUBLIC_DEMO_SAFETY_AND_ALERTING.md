@@ -6,6 +6,13 @@ The TaskFence broker container is running privately on the Hostinger VPS and is
 reachable only through `127.0.0.1` on that server. The public website is not yet
 connected to it. The production public-demo switch defaults off.
 
+Cloudflare is now authoritative for TaskFence.me, and the reviewed Vercel web
+records are proxied through the Free plan. A production Managed Turnstile
+widget accepts only `taskfence.me` and `www.taskfence.me`. Its browser-visible
+site key is stored in Vercel Production. The private secret is staged in John's
+owner-only WSL secrets folder and is not considered deployed until it is
+installed and verified inside the private broker runtime.
+
 The broker-side safety controls in this document are implemented and tested.
 A pinned n8n 2.30.5 container and the active verified-alert workflow are
 deployed privately on the same VPS Docker network. The n8n editor binds only to
@@ -207,9 +214,10 @@ and resetting a trip so continuing attack traffic cannot immediately retrip it.
 ## Defense layers still required before RealDeal is public
 
 - Cloudflare Tunnel, with no public VPS application port
-- a production Cloudflare Turnstile widget and keys; the browser component and
-  fail-closed Siteverify enforcement are implemented, including exact hostname
-  and action checks
+- installation of the production Turnstile secret on the private broker; the
+  widget, Vercel site key, browser component, and fail-closed Siteverify
+  enforcement are implemented, including explicit hostname-allowlist and
+  action checks
 - edge bot protection and rate limiting
 - an internal daily ceiling chosen from measured OpenAI run cost
 - one emergency-drill recording that proves circuit trip, email, refusal, and

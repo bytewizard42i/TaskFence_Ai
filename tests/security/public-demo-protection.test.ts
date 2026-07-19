@@ -48,7 +48,7 @@ const turnstileDisabledVerifier = new PublicDemoTurnstileVerifier({
   configuration: {
     verificationIsEnabled: false,
     secretKey: null,
-    expectedHostname: null,
+    expectedHostnames: null,
     expectedAction: TASKFENCE_TURNSTILE_ACTION,
   },
 });
@@ -144,6 +144,20 @@ describe("TaskFence public demo configuration", () => {
         publicDemoProtectionConfiguration: DEFAULT_TEST_CONFIGURATION,
       }),
     ).toThrow("must be configured together");
+
+    const completeTurnstileConfiguration =
+      readPublicDemoTurnstileConfiguration({
+        environment: {
+          TASKFENCE_TURNSTILE_SECRET_KEY: "server-secret-only",
+          TASKFENCE_TURNSTILE_EXPECTED_HOSTNAMES:
+            "taskfence.me, WWW.TASKFENCE.ME, taskfence.me",
+        },
+        publicDemoProtectionConfiguration: DEFAULT_TEST_CONFIGURATION,
+      });
+    expect(completeTurnstileConfiguration.expectedHostnames).toEqual([
+      "taskfence.me",
+      "www.taskfence.me",
+    ]);
   });
 });
 
@@ -154,7 +168,7 @@ describe("TaskFence Turnstile verification", () => {
       configuration: {
         verificationIsEnabled: true,
         secretKey: "private-turnstile-secret",
-        expectedHostname: "taskfence.me",
+        expectedHostnames: ["taskfence.me", "www.taskfence.me"],
         expectedAction: TASKFENCE_TURNSTILE_ACTION,
       },
       fetchImplementation: async (_url, requestInit) => {
@@ -181,12 +195,36 @@ describe("TaskFence Turnstile verification", () => {
     expect(siteverifyRequestBody?.idempotency_key).toBeString();
   });
 
+  test("accepts Cloudflare evidence from the explicit www hostname", async () => {
+    const verifier = new PublicDemoTurnstileVerifier({
+      configuration: {
+        verificationIsEnabled: true,
+        secretKey: "private-turnstile-secret",
+        expectedHostnames: ["taskfence.me", "www.taskfence.me"],
+        expectedAction: TASKFENCE_TURNSTILE_ACTION,
+      },
+      fetchImplementation: async () =>
+        Response.json({
+          success: true,
+          hostname: "www.taskfence.me",
+          action: TASKFENCE_TURNSTILE_ACTION,
+        }),
+    });
+
+    expect(
+      await verifier.verify({
+        token: "www-single-use-browser-token",
+        clientAddress: "203.0.113.61",
+      }),
+    ).toEqual({ verified: true });
+  });
+
   test("fails closed on missing tokens and mismatched Cloudflare evidence", async () => {
     const verifier = new PublicDemoTurnstileVerifier({
       configuration: {
         verificationIsEnabled: true,
         secretKey: "private-turnstile-secret",
-        expectedHostname: "taskfence.me",
+        expectedHostnames: ["taskfence.me", "www.taskfence.me"],
         expectedAction: TASKFENCE_TURNSTILE_ACTION,
       },
       fetchImplementation: async () =>
@@ -672,7 +710,7 @@ describe("TaskFence protected public route", () => {
       configuration: {
         verificationIsEnabled: true,
         secretKey: "private-turnstile-secret",
-        expectedHostname: "taskfence.me",
+        expectedHostnames: ["taskfence.me", "www.taskfence.me"],
         expectedAction: TASKFENCE_TURNSTILE_ACTION,
       },
       fetchImplementation: async () =>

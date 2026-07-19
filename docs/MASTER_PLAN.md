@@ -539,9 +539,12 @@ activity stream, and Pause, Resume, Revoke, and New Task controls. Buy an Item
 is wired to the real local OpenAI agent, TaskFence policy, SQLite ledger,
 provider spy, output gate, simulated shopping adapter, lifecycle transitions,
 and signed receipt verification whenever the local broker is reachable. The Bun
-broker is deployed privately in a hardened Hostinger container, but the public
-Vercel page still uses its explicit scripted fallback until the protected
-Cloudflare tunnel and Turnstile configuration are complete. The other three
+broker is deployed privately in a hardened Hostinger container. Cloudflare is
+now authoritative for TaskFence.me, and a Managed Turnstile widget restricts
+browser proofs to the apex and `www` hostnames. The public site key is stored in
+Vercel Production, while the private broker secret, outbound-only tunnel, and
+fresh production build remain to be deployed and verified. Until then, the
+public Vercel page still uses its explicit scripted fallback. The other three
 presets retain visibly labeled scripted event paths until their adapters are
 built. Final edge controls, public broker wiring, and clean-browser interaction
 verification remain.
