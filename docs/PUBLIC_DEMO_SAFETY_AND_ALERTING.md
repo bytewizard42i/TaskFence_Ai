@@ -211,14 +211,21 @@ On the container host, use the bundled administrative artifact through an
 explicit `bun` entry point. Keep the public-demo switch off while investigating
 and resetting a trip so continuing attack traffic cannot immediately retrip it.
 
-## Defense layers still required before RealDeal is public
+## Active public DemoLand defense layers
 
-- Cloudflare Tunnel, with no public VPS application port
-- installation of the production Turnstile secret on the private broker; the
-  widget, Vercel site key, browser component, and fail-closed Siteverify
-  enforcement are implemented, including explicit hostname-allowlist and
-  action checks
-- edge bot protection and rate limiting
+- a healthy outbound-only Cloudflare Tunnel, with no public VPS application
+  port and only `api.taskfence.me` routed to the private broker service
+- the production Turnstile secret installed only on the private broker, paired
+  with the Vercel site key, browser component, and fail-closed Siteverify
+  enforcement for the explicit hostname allowlist and action
+- an explicit CORS allowlist for `https://taskfence.me` and
+  `https://www.taskfence.me`; absent and unlisted origins fail closed
+- per-visitor throttling, concurrency control, a persistent global daily
+  ceiling, and the emergency circuit breaker
+
+## Defense work still required before RealDeal is public
+
+- final Cloudflare edge bot-protection and rate-limit review
 - an internal daily ceiling chosen from measured OpenAI run cost
 - one emergency-drill recording that proves circuit trip, email, refusal, and
   deliberate reset

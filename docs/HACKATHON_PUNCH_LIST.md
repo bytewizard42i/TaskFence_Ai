@@ -113,21 +113,27 @@ credentialed proof must be run once after the public gateway is connected.
   read-only root filesystem, all capabilities removed, and no provider secrets.
 - [x] The deterministic container smoke test allows the bounded action, denies
   the deliberate overreach before provider access, and verifies the receipt.
-- [x] The production deployment is reproducibly tied to the latest clean pushed
-  commit, `763729f229640e86d83e94575e2e7a679522c5c1`.
+- [x] The production frontend and broker are reproducibly tied to clean pushed
+  commit `1e90dcf`, with the outbound tunnel package from `bfcc3b1`.
 - [x] The latest gold seal, instruction banners, movable Clara companion,
   controlled breach toggle, and recent interaction work are verified in
   production.
-- [ ] The public browser can reach a hosted TaskFence broker over HTTPS.
+- [x] The public browser can reach the hosted TaskFence broker through
+  `https://api.taskfence.me`; the broker remains bound to VPS loopback and the
+  private Compose network.
 - [ ] A public run shows `REAL OPENAI AGENT` and `REAL SANDBOX API` evidence.
 
-The production deployment `dpl_sk9AkcTvLSo1f61s7CDGW2e5GakU` was promoted from
-the validated preview and reports clean Git commit
-`763729f229640e86d83e94575e2e7a679522c5c1`. Both `https://taskfence.me` and
-`https://www.taskfence.me` return HTTP 200. Vercel reported no runtime error
-clusters after promotion. The page truthfully labels the temporary DemoLand bot
-check until a new production build consumes the installed public site key and
-the matching private secret is verified on the broker.
+Production deployment `dpl_6nF4vgPsYtQJhGabnaJsoUKyDBpa` was built from clean
+pushed commit `1e90dcf` and aliased to `https://taskfence.me`. Both the apex and
+`www` sites return HTTP 200, and their production bundles contain the hosted
+broker URL, Turnstile loader, and exact `taskfence-demo-run` action. The private
+broker runs image `taskfence-ai-broker:1e90dcf` with zero restarts. Cloudflare
+reports Tunnel `31efbb41-836e-4d4f-9a6e-d304492ea30a` healthy, and
+`https://api.taskfence.me/health` returns HTTP 200. A live invalid-token request
+returned `TURNSTILE_VERIFICATION_FAILED` before admission, leaving the daily
+count at zero and the circuit breaker closed. The enabled public path remains
+truthfully limited to deterministic DemoLand and its simulated provider, so it
+cannot move money or consume OpenAI credits.
 
 ## Primary Codex build evidence
 
@@ -170,22 +176,23 @@ the same claim.
 - [x] Deploy the existing Bun broker as a long-lived private service, preserve
   the SQLite lifecycle semantics, and keep Vercel as the public Next.js
   frontend.
-- [ ] Add the protected HTTPS tunnel and edge controls before describing the
+- [x] Add the protected HTTPS tunnel and Turnstile edge control before describing the
   private broker as a public HTTPS service.
   - [x] Implement fail-closed server-side Turnstile Siteverify validation for
     the explicit TaskFence hostname allowlist and `taskfence-demo-run` action.
   - [x] Add the hosted browser widget boundary and single-use token handoff.
   - [x] Create the Managed TaskFence Turnstile widget for the apex and `www`
     hostnames and set its public site key in Vercel Production.
-  - [ ] Install the Turnstile secret only on the private broker and prove that
+  - [x] Install the Turnstile secret only on the private broker and prove that
     failed or wrong-host tokens cannot consume the provider budget.
   - [x] Add `taskfence.me` to Cloudflare, preserve the existing Vercel DNS
     records, and deliberately change GoDaddy nameservers after review.
-  - [ ] Create the outbound-only VPS tunnel and publish only the broker API
+  - [x] Create the outbound-only VPS tunnel and publish only the broker API
     hostname through it.
-- [x] Restrict the production public route to the exact configured browser
-  origin and reject absent origins.
-- [ ] Set `NEXT_PUBLIC_TASKFENCE_BROKER_URL` to the hosted HTTPS broker.
+- [x] Restrict the production public route to the explicit apex and `www`
+  browser-origin allowlist and reject absent or unlisted origins.
+- [x] Set `NEXT_PUBLIC_TASKFENCE_BROKER_URL` to
+  `https://api.taskfence.me` in Vercel Production.
 - [ ] Store OpenAI and Stripe sandbox credentials only in encrypted server-side
   environment settings.
 - [ ] Force `TASKFENCE_SHOPPING_PROVIDER=stripe-sandbox` only in the controlled

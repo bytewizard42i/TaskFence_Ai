@@ -532,22 +532,25 @@ Current evidence:
 Status: IN PROGRESS
 
 The responsive configuration and observer shell is deployed at `TaskFence.me`
-from clean pushed commit `763729f229640e86d83e94575e2e7a679522c5c1`.
+from clean pushed commit `1e90dcf`.
 It includes four typed prescribed-task presets, dynamic dropdown boundaries, a
 plain-language Fence preview, a layman explainer, a one-sided local-agent
 activity stream, and Pause, Resume, Revoke, and New Task controls. Buy an Item
 is wired to the real local OpenAI agent, TaskFence policy, SQLite ledger,
 provider spy, output gate, simulated shopping adapter, lifecycle transitions,
-and signed receipt verification whenever the local broker is reachable. The Bun
-broker is deployed privately in a hardened Hostinger container. Cloudflare is
-now authoritative for TaskFence.me, and a Managed Turnstile widget restricts
-browser proofs to the apex and `www` hostnames. The public site key is stored in
-Vercel Production, while the private broker secret, outbound-only tunnel, and
-fresh production build remain to be deployed and verified. Until then, the
-public Vercel page still uses its explicit scripted fallback. The other three
+and signed receipt verification whenever the broker is reachable. The Bun
+broker is deployed privately in hardened Hostinger image
+`taskfence-ai-broker:1e90dcf`. Cloudflare is authoritative for TaskFence.me,
+and its healthy outbound-only Tunnel exposes only `https://api.taskfence.me`
+without opening a public VPS application port. A Managed Turnstile widget
+restricts browser proofs to the apex and `www` hostnames; the public site key is
+stored in Vercel Production and the private secret exists only in the protected
+broker environment. The Vercel production bundle is wired to that HTTPS
+gateway. The public switch currently enables only deterministic DemoLand with
+the simulated provider, so it incurs no provider or model cost. The other three
 presets retain visibly labeled scripted event paths until their adapters are
-built. Final edge controls, public broker wiring, and clean-browser interaction
-verification remain.
+built. A clean-browser valid-token run, final edge rate-limit review, and the
+controlled RealDeal OpenAI plus Stripe sandbox activation remain.
 
 Views:
 
