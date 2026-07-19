@@ -14,7 +14,7 @@ TaskFence Ai is no longer an idea or a cosmetic prototype. The repository now
 contains a working enforcement kernel, atomic local authority ledger, signed
 receipts, output filtering, replay resistance, a real OpenAI Agents SDK adapter,
 a Stripe sandbox adapter, a Bun broker, an MCP entry point, a cinematic Next.js
-interface, a secured private Hostinger runtime, and 111 passing tests.
+interface, a secured private Hostinger runtime, and 112 passing tests.
 
 The project is technically strong enough to compete for the **Developer Tools**
 track. The winning story is clear: an agent may reason freely, but it cannot
@@ -53,7 +53,7 @@ green.
 - [x] `bun install --frozen-lockfile` succeeds.
 - [x] TypeScript checks succeed for core, broker, and web workspaces.
 - [x] Production builds succeed for core, broker, and web workspaces.
-- [x] All 111 tests pass with 576 assertions.
+- [x] All 112 tests pass with 580 assertions.
 - [x] No live credentials are tracked; local environment files remain ignored.
 
 ### Protocol and broker
@@ -204,7 +204,7 @@ the same claim.
     successful email delivery.
 - [x] Perform a deliberate isolated warning and shutdown drill against the final
   container image without attaching external Ai or payment credentials.
-- [ ] Prevent arbitrary prompts and arbitrary payment amounts from reaching the
+- [x] Prevent arbitrary prompts and arbitrary payment amounts from reaching the
   public model/provider path.
 - [ ] Add structured server logs that omit prompts, secrets, nonces, full
   provider results, and sensitive receipt fields.

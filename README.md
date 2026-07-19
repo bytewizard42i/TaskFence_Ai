@@ -279,7 +279,7 @@ The [Master Plan](docs/MASTER_PLAN.md) governs the build. When another planning 
 | --- | --- | --- |
 | **0. Substrate** | Consolidate prior research, architecture, safeguards, decisions, and hackathon boundary | **Complete baseline** |
 | **1. Protocol kernel** | Fence schema, compiler, deterministic evaluator, lifecycle, attenuation, revocation, and receipts | **In progress, schema phase complete, output gate and direct-child attenuation green** |
-| **2. Local enforcement** | Bun broker, SQLite state, swappable DemoLand adapters, race-safe accounting, signed receipts, reconstruction, Agent Stage, and test harness | **In progress, Buy an Item end-to-end and 111 tests green** |
+| **2. Local enforcement** | Bun broker, SQLite state, swappable DemoLand adapters, race-safe accounting, signed receipts, reconstruction, Agent Stage, and test harness | **In progress, Buy an Item end-to-end and 112 tests green** |
 | **3. Live Ai agent** | OpenAI agent with prescribed tasks routed through the broker | **Local path complete, three consecutive live runs verified; hosted broker private and public tunnel pending** |
 | **4. Public experience** | Vercel demo, Fence builder, decision timeline, receipt viewer, and Stripe sandbox | **Latest clean commit live on TaskFence.me; protected broker tunnel and real-provider browser wiring pending** |
 | **5. Developer package** | MCP server, Codex hooks, Docker Compose, adapters, examples, and quickstart | **In progress, secure broker container and Compose package implemented** |

@@ -79,7 +79,7 @@ export async function handlePurchaseDemoControlRequest(input: {
     );
   }
 
-  const parsedRequest = purchaseDemoRunControlRequestSchema.safeParse(
+  const parsedRequest = purchaseDemoRunControlRequestSchema.strict().safeParse(
     candidateRequest,
   );
   if (!parsedRequest.success) {

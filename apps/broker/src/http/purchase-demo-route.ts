@@ -1,4 +1,3 @@
-import { purchaseDemoRunRequestSchema } from "@taskfence/core";
 import { PurchaseDemoRunService } from "../demo/purchase-run-service";
 import {
   readPublicDemoClientAddress,
@@ -19,6 +18,7 @@ import {
   readBoundedJsonRequestBody,
   TaskFenceRequestBodyError,
 } from "./read-bounded-json-body";
+import { publicPurchaseDemoRequestEnvelopeSchema } from "./public-purchase-demo-request";
 
 function createAdmittedRequestHeaders(input: {
   corsHeaders: Headers;
@@ -116,7 +116,8 @@ export async function handlePurchaseDemoRunRequest(input: {
     );
   }
 
-  const parsedRequest = purchaseDemoRunRequestSchema.safeParse(candidateRequest);
+  const parsedRequest =
+    publicPurchaseDemoRequestEnvelopeSchema.safeParse(candidateRequest);
   if (!parsedRequest.success) {
     return Response.json(
       {
@@ -130,12 +131,7 @@ export async function handlePurchaseDemoRunRequest(input: {
     );
   }
 
-  const candidateTurnstileToken =
-    typeof candidateRequest === "object" &&
-    candidateRequest !== null &&
-    "turnstileToken" in candidateRequest
-      ? candidateRequest.turnstileToken
-      : null;
+  const candidateTurnstileToken = parsedRequest.data.turnstileToken ?? null;
   const turnstileDecision = await input.publicDemoTurnstileVerifier.verify({
     token: candidateTurnstileToken,
     clientAddress: readPublicDemoClientAddress(input.request),
@@ -177,8 +173,14 @@ export async function handlePurchaseDemoRunRequest(input: {
   });
 
   try {
+    const {
+      turnstileToken: _verifiedSingleUseTurnstileToken,
+      ...trustedPurchaseDemoRunRequest
+    } = parsedRequest.data;
     const runResponse =
-      await input.purchaseDemoRunService.executePurchaseDemoRun(parsedRequest.data);
+      await input.purchaseDemoRunService.executePurchaseDemoRun(
+        trustedPurchaseDemoRunRequest,
+      );
     return Response.json(runResponse, {
       status: runResponse.status === "failed" ? 500 : 200,
       headers: responseHeaders,
