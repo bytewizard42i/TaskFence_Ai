@@ -102,8 +102,9 @@ export function TaskConfigurator({
           </h1>
           <p className="hero-tagline">Help, Always Within Bounds</p>
           <p className="lede">
-            Pick a consequential task, set every permitted parameter, then watch
-            TaskFence allow useful work and stop the overreach before execution.
+            Pick a consequential task (aka, an intent), set every permitted
+            parameter, then watch TaskFence Ai allow useful work while
+            preventing overreach before execution.
           </p>
         </div>
         <div className="product-boundary-note">
