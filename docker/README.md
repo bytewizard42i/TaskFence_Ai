@@ -29,6 +29,36 @@ The broker remains private to the host until an approved HTTPS gateway or
 tunnel is connected. Do not change the port binding to `0.0.0.0` merely to make
 the service public.
 
+## Outbound-only Cloudflare Tunnel
+
+The optional third Compose layer runs the pinned Cloudflare connector on the
+same private Docker network as the broker. It publishes no VPS port. Cloudflare
+routes only the remotely configured `api.taskfence.me` hostname to
+`http://taskfence-broker:3100`, and the final unmatched ingress rule returns
+HTTP 404.
+
+Prepare the ignored token file directly on the approved VPS:
+
+```bash
+cp docker/taskfence-cloudflared.env.example docker/taskfence-cloudflared.env
+chmod 600 docker/taskfence-cloudflared.env
+```
+
+Store the remotely managed Tunnel token as `TUNNEL_TOKEN`. Then start the
+broker, private alert subscriber, and outbound connector together:
+
+```bash
+docker compose \
+  --file docker/compose.yaml \
+  --file docker/compose.alerting.yaml \
+  --file docker/compose.tunnel.yaml \
+  up --detach
+```
+
+`TUNNEL_TOKEN` is consumed from the environment and does not belong in the
+Compose command, repository, image, or process arguments. Keep the broker's
+host mapping on `127.0.0.1`; Cloudflare reaches it by Docker service name.
+
 ## Stop
 
 ```bash

@@ -1,0 +1,48 @@
+services:
+  taskfence-cloudflared:
+    # Pin the connector so a routine restart cannot silently introduce a new
+    # network boundary. Upgrade deliberately and repeat the public denial and
+    # health checks before changing this version.
+    image: cloudflare/cloudflared:2026.7.2
+    container_name: taskfence-ai-cloudflared
+    restart: unless-stopped
+
+    # This ignored host-only file contains only the remotely managed Tunnel
+    # token. The token is read from TUNNEL_TOKEN instead of appearing in the
+    # process command line or the tracked Compose package.
+    env_file:
+      - path: ./taskfence-cloudflared.env
+        required: true
+
+    command:
+      - tunnel
+      - --no-autoupdate
+      - --loglevel
+      - info
+      - --metrics
+      - 0.0.0.0:2000
+      - run
+
+    depends_on:
+      taskfence-broker:
+        condition: service_healthy
+
+    # cloudflared creates outbound connections to Cloudflare. No port is
+    # published on the VPS, and only the remotely configured hostname can
+    # reach the broker service through the private Compose network.
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=32m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 128
+    mem_limit: 256m
+    cpus: 0.5
+
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
