@@ -2,11 +2,11 @@
 
 > Internal execution checklist and current single-page status report.
 >
-> Audit snapshot: July 19, 2026 at approximately 9:00 AM Eastern
+> Audit snapshot refreshed: July 19, 2026 at approximately 2:45 PM Eastern
 >
 > Submission deadline: July 21, 2026 at 5:00 PM Pacific / 8:00 PM Eastern
 >
-> Time remaining at audit: approximately 59 hours
+> Time remaining at refreshed audit: approximately 53 hours
 
 ## Executive verdict
 
@@ -14,7 +14,7 @@ TaskFence Ai is no longer an idea or a cosmetic prototype. The repository now
 contains a working enforcement kernel, atomic local authority ledger, signed
 receipts, output filtering, replay resistance, a real OpenAI Agents SDK adapter,
 a Stripe sandbox adapter, a Bun broker, an MCP entry point, a cinematic Next.js
-interface, a secured private Hostinger runtime, and 95 passing tests.
+interface, a secured private Hostinger runtime, and 108 passing tests.
 
 The project is technically strong enough to compete for the **Developer Tools**
 track. The winning story is clear: an agent may reason freely, but it cannot
@@ -34,7 +34,7 @@ My candid status rating:
 | Protocol and enforcement kernel | Strong | Real deterministic evaluation, atomic reservations, lifecycle controls, receipts, attenuation, output gating, and reconstruction |
 | Local end-to-end proof | Strong | Fresh deterministic HTTP smoke test passed; prior OpenAI and Stripe sandbox live proofs are documented |
 | Product design | Strong but unfinished | The local interface is distinctive; narration pacing and the final proof artifact still need polish |
-| Public judge experience | Blocked | TaskFence.me is live and the broker is privately healthy on Hostinger, but the protected HTTPS tunnel and Vercel wiring are not complete |
+| Public judge experience | Partially live | TaskFence.me serves the latest clean pushed commit; the broker is privately healthy on Hostinger, while the protected HTTPS tunnel and real-provider browser wiring remain incomplete |
 | Submission package | Incomplete | Video, final judge instructions, evidence record, access sharing, and final form review remain |
 
 The correct strategy is to finish one flawless flagship shopping story. Do not
@@ -47,13 +47,13 @@ green.
 
 - [x] Canonical repository is `/home/js/DIDzMonolith/taskFence_Ai`.
 - [x] Private remote is `bytewizard42i/TaskFence_Ai`.
-- [x] Audit base commit is `d435f5c`, `Build TaskFence Ai hackathon prototype`.
+- [x] Current verified deployment commit is `2fddda8`, `feat: add fail-closed Turnstile boundary`.
 - [x] Local branch and remote branch matched at the start of this audit.
 - [x] Apache License 2.0 exists in `LICENSE`.
 - [x] `bun install --frozen-lockfile` succeeds.
 - [x] TypeScript checks succeed for core, broker, and web workspaces.
 - [x] Production builds succeed for core, broker, and web workspaces.
-- [x] All 95 tests pass with 536 assertions.
+- [x] All 108 tests pass.
 - [x] No live credentials are tracked; local environment files remain ignored.
 
 ### Protocol and broker
@@ -108,16 +108,20 @@ credentialed proof must be run once after the public gateway is connected.
   read-only root filesystem, all capabilities removed, and no provider secrets.
 - [x] The deterministic container smoke test allows the bounded action, denies
   the deliberate overreach before provider access, and verifies the receipt.
-- [ ] The production deployment is reproducibly tied to the latest clean commit.
-- [ ] The latest gold seal, instruction banners, movable Clara companion,
+- [x] The production deployment is reproducibly tied to the latest clean pushed
+  commit, `2fddda8d3165cbfbd2e0889aa5d6017464a53a01`.
+- [x] The latest gold seal, instruction banners, movable Clara companion,
   controlled breach toggle, and recent interaction work are verified in
   production.
 - [ ] The public browser can reach a hosted TaskFence broker over HTTPS.
 - [ ] A public run shows `REAL OPENAI AGENT` and `REAL SANDBOX API` evidence.
 
-The production deployment observed in this audit reports commit `4156c94` with
-dirty-source metadata. It predates the clean `d435f5c` checkpoint and is not the
-deployment we should give judges as final evidence.
+The production deployment `dpl_3grNNeKenU84zR4hdKUiDjtY4ska` was promoted from
+the validated preview and reports clean Git commit
+`2fddda8d3165cbfbd2e0889aa5d6017464a53a01`. Both `https://taskfence.me` and
+`https://www.taskfence.me` return HTTP 200. Vercel reported no runtime error
+clusters after promotion. The page truthfully labels the temporary DemoLand bot
+check until the production Cloudflare Turnstile keys are installed.
 
 ## Primary Codex build evidence
 
@@ -204,8 +208,8 @@ the same claim.
   public model/provider path.
 - [ ] Add structured server logs that omit prompts, secrets, nonces, full
   provider results, and sensitive receipt fields.
-- [ ] Redeploy the web application from a clean pushed commit.
-- [ ] Verify the production commit identifier and build metadata.
+- [x] Redeploy the web application from a clean pushed commit.
+- [x] Verify the production commit identifier and build metadata.
 
 Acceptance gate: a fresh private browser completes the Buy an Item flow through
 the hosted TaskFence broker, real GPT-5.6 agent, and Stripe sandbox, with no real

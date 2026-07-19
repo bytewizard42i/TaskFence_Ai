@@ -531,17 +531,20 @@ Current evidence:
 
 Status: IN PROGRESS
 
-The responsive configuration and observer shell is deployed at `TaskFence.me`.
+The responsive configuration and observer shell is deployed at `TaskFence.me`
+from clean pushed commit `2fddda8d3165cbfbd2e0889aa5d6017464a53a01`.
 It includes four typed prescribed-task presets, dynamic dropdown boundaries, a
 plain-language Fence preview, a layman explainer, a one-sided local-agent
 activity stream, and Pause, Resume, Revoke, and New Task controls. Buy an Item
 is wired to the real local OpenAI agent, TaskFence policy, SQLite ledger,
 provider spy, output gate, simulated shopping adapter, lifecycle transitions,
-and signed receipt verification whenever the local broker is reachable. The
-public Vercel page currently uses its explicit scripted fallback because the Bun
-broker has not yet been deployed. The other three presets retain visibly
-labeled scripted event paths until their adapters are built. Guest abuse
-controls, hosted broker deployment, and browser interaction verification remain.
+and signed receipt verification whenever the local broker is reachable. The Bun
+broker is deployed privately in a hardened Hostinger container, but the public
+Vercel page still uses its explicit scripted fallback until the protected
+Cloudflare tunnel and Turnstile configuration are complete. The other three
+presets retain visibly labeled scripted event paths until their adapters are
+built. Final edge controls, public broker wiring, and clean-browser interaction
+verification remain.
 
 Views:
 
