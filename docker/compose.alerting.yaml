@@ -19,6 +19,12 @@ services:
       N8N_PROTOCOL: "http"
       N8N_HOST: "n8n"
       N8N_WEBHOOK_URL: "http://n8n:5678/"
+
+      # OAuth setup returns John's browser to the n8n editor through the
+      # private SSH tunnel. This address is intentionally local-only: it keeps
+      # the administrative editor off the public internet while still giving
+      # Google an exact, browser-reachable OAuth callback URL.
+      N8N_EDITOR_BASE_URL: "http://127.0.0.1:5678/"
       GENERIC_TIMEZONE: "America/New_York"
       TZ: "America/New_York"
 
