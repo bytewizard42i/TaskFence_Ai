@@ -14,7 +14,7 @@ TaskFence Ai is no longer an idea or a cosmetic prototype. The repository now
 contains a working enforcement kernel, atomic local authority ledger, signed
 receipts, output filtering, replay resistance, a real OpenAI Agents SDK adapter,
 a Stripe sandbox adapter, a Bun broker, an MCP entry point, a cinematic Next.js
-interface, a secured private Hostinger runtime, and 108 passing tests.
+interface, a secured private Hostinger runtime, and 111 passing tests.
 
 The project is technically strong enough to compete for the **Developer Tools**
 track. The winning story is clear: an agent may reason freely, but it cannot
@@ -33,7 +33,7 @@ My candid status rating:
 | Product idea and differentiation | Strong | A clear, memorable capability-control layer for consequential Ai actions |
 | Protocol and enforcement kernel | Strong | Real deterministic evaluation, atomic reservations, lifecycle controls, receipts, attenuation, output gating, and reconstruction |
 | Local end-to-end proof | Strong | Fresh deterministic HTTP smoke test passed; prior OpenAI and Stripe sandbox live proofs are documented |
-| Product design | Strong but unfinished | The local interface is distinctive; narration pacing and the final proof artifact still need polish |
+| Product design | Strong but unfinished | The local interface is distinctive and now ends with an unmistakable narrated outcome; narration pacing and the final signed proof artifact still need polish |
 | Public judge experience | Partially live | TaskFence.me serves the latest clean pushed commit; the broker is privately healthy on Hostinger, while the protected HTTPS tunnel and real-provider browser wiring remain incomplete |
 | Submission package | Incomplete | Video, final judge instructions, evidence record, access sharing, and final form review remain |
 
@@ -53,7 +53,7 @@ green.
 - [x] `bun install --frozen-lockfile` succeeds.
 - [x] TypeScript checks succeed for core, broker, and web workspaces.
 - [x] Production builds succeed for core, broker, and web workspaces.
-- [x] All 108 tests pass.
+- [x] All 111 tests pass with 576 assertions.
 - [x] No live credentials are tracked; local environment files remain ignored.
 
 ### Protocol and broker
@@ -225,6 +225,8 @@ money movement and no client-visible secret.
 - [x] The dramatic containment and bounded reconsideration sequence exists.
 - [x] The movable, resizable Clara companion exists.
 - [x] Browser narration exists and visible controls say `Ai Voice`.
+- [x] The execution timeline ends with an unmistakable success or halted panel,
+  a verified reason, visible Ai commentary, and queued spoken commentary.
 - [ ] Increase only the words `Choose a task below`; keep the rest of that
   instruction at its current size.
 - [ ] Make event progression wait until narration finishes, while retaining a

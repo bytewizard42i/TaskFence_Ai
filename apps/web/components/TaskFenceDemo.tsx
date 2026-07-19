@@ -23,6 +23,7 @@ import {
 } from "../lib/taskfence-agent-state-presentation";
 import { runPurchaseThroughLocalBroker } from "../lib/taskfence-broker-client";
 import { controlPurchaseThroughLocalBroker } from "../lib/taskfence-broker-client";
+import { buildRunTerminalOutcome } from "../lib/run-terminal-outcome";
 import { RunObserver, type DemoRunStatus } from "./RunObserver";
 import type { ReconsiderationInteractionState } from "./ReconsiderationIntercept";
 import { TaskConfigurator } from "./TaskConfigurator";
@@ -42,6 +43,7 @@ export function TaskFenceDemo() {
   const voiceGuide = useBritishVoiceGuide();
   const boundaryAlertSound = useBoundaryAlertSound();
   const voiceGuideWasEnabledReference = useRef(false);
+  const narratedTerminalOutcomeReference = useRef<string | null>(null);
   const [selectedTaskPreset, setSelectedTaskPreset] = useState(taskPresets[0]!);
   const [parameterSelections, setParameterSelections] =
     useState<DemoTaskParameterSelections>(() =>
@@ -178,6 +180,34 @@ export function TaskFenceDemo() {
         ? "user-activated-fence"
         : "configuration-screen"
       : currentRunEvent?.eventId ?? "run-preparing";
+  const allRunEventsHaveBeenPresented =
+    runEvents.length > 0 && currentEventIndex >= runEvents.length - 1;
+  const terminalOutcome = useMemo(
+    () =>
+      buildRunTerminalOutcome({
+        runStatus,
+        allRunEventsHaveBeenPresented,
+        taskName: selectedTaskPreset.name,
+        runSource,
+        primaryDecisionKind:
+          runEvidence?.allowedActionDecision.kind ?? null,
+        primaryDecisionHumanReason:
+          runEvidence?.allowedActionDecision.humanReason ?? null,
+        finalEventExplanation:
+          runEvents[runEvents.length - 1]?.plainLanguageExplanation ?? null,
+        signedReceiptWasVerified: runEvidence?.receiptVerified === true,
+      }),
+    [
+      allRunEventsHaveBeenPresented,
+      runEvidence?.allowedActionDecision.humanReason,
+      runEvidence?.allowedActionDecision.kind,
+      runEvidence?.receiptVerified,
+      runEvents,
+      runSource,
+      runStatus,
+      selectedTaskPreset.name,
+    ],
+  );
 
   useEffect(() => {
     const voiceGuideWasJustEnabled =
@@ -204,6 +234,27 @@ export function TaskFenceDemo() {
     activeScreen,
     configurationAgentStageStateIdentifier,
     voiceGuide.speakImmediately,
+    voiceGuide.voiceGuideIsEnabled,
+  ]);
+
+  useEffect(() => {
+    if (
+      terminalOutcome === null ||
+      !voiceGuide.voiceGuideIsEnabled ||
+      narratedTerminalOutcomeReference.current === terminalOutcome.aiCommentary
+    ) {
+      return;
+    }
+
+    narratedTerminalOutcomeReference.current = terminalOutcome.aiCommentary;
+    const terminalNarrationTimer = window.setTimeout(() => {
+      voiceGuide.queueNarration(terminalOutcome.aiCommentary);
+    }, 500);
+
+    return () => window.clearTimeout(terminalNarrationTimer);
+  }, [
+    terminalOutcome,
+    voiceGuide.queueNarration,
     voiceGuide.voiceGuideIsEnabled,
   ]);
 
@@ -346,6 +397,7 @@ export function TaskFenceDemo() {
     }
 
     setIsStarting(true);
+    narratedTerminalOutcomeReference.current = null;
     boundaryAlertSound.armAlertSound();
     setCurrentEventIndex(0);
     setRunStatus("running");
@@ -401,6 +453,7 @@ export function TaskFenceDemo() {
 
   function resetDemo(): void {
     voiceGuide.cancelNarration();
+    narratedTerminalOutcomeReference.current = null;
     setCurrentEventIndex(0);
     setRunStatus("running");
     setTerminalRunStatus("complete");
@@ -647,6 +700,7 @@ export function TaskFenceDemo() {
             }
             onAgentStagePlaybackStarted={narrateAgentStagePlayback}
             onAgentStagePlaybackEnded={handleAgentStagePlaybackEnded}
+            terminalOutcome={terminalOutcome}
           />
         )}
       </div>

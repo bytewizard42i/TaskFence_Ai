@@ -15,6 +15,10 @@ import { buildPlainLanguageFencePreview } from "../lib/demo-ui";
 import type { TaskFenceAgentVideoStateIdentifier } from "../lib/taskfence-agent-state-presentation";
 import { MovableClaraCompanion } from "./MovableClaraCompanion";
 import { TaskFenceAgentStage } from "./TaskFenceAgentStage";
+import {
+  RunTerminalOutcomePanel,
+} from "./RunTerminalOutcomePanel";
+import type { RunTerminalOutcome } from "../lib/run-terminal-outcome";
 
 export type DemoRunStatus =
   | "running"
@@ -53,6 +57,7 @@ interface RunObserverProps {
   onAgentStagePlaybackEnded: (
     completedStateIdentifier: TaskFenceAgentVideoStateIdentifier,
   ) => void;
+  terminalOutcome: RunTerminalOutcome | null;
 }
 
 export function RunObserver({
@@ -79,6 +84,7 @@ export function RunObserver({
   agentStageAuthoritativeEventIdentifier,
   onAgentStagePlaybackStarted,
   onAgentStagePlaybackEnded,
+  terminalOutcome,
 }: RunObserverProps) {
   const currentEvent = events[Math.min(currentEventIndex, events.length - 1)];
   const visibleEvents = events.slice(0, currentEventIndex + 1);
@@ -222,6 +228,9 @@ export function RunObserver({
               </li>
             ) : null}
           </ol>
+          {terminalOutcome !== null ? (
+            <RunTerminalOutcomePanel outcome={terminalOutcome} />
+          ) : null}
         </article>
 
         <div className="observer-secondary-column">

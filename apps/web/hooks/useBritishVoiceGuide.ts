@@ -209,6 +209,54 @@ export function useBritishVoiceGuide() {
     [voiceGuideIsEnabled],
   );
 
+  const queueNarration = useCallback(
+    (text: string) => {
+      const normalizedText = text.trim();
+      if (
+        normalizedText.length === 0 ||
+        !voiceGuideIsEnabled ||
+        !("speechSynthesis" in window)
+      ) {
+        return;
+      }
+
+      if (pendingNarrationTimerReference.current !== null) {
+        window.clearTimeout(pendingNarrationTimerReference.current);
+        pendingNarrationTimerReference.current = null;
+      }
+
+      /*
+       * Unlike speakImmediately, this method does not cancel speech that is
+       * already explaining the final timeline event. The browser queues this
+       * outcome behind it, preserving the user's requested narration order.
+       */
+      const utterance = new SpeechSynthesisUtterance(normalizedText);
+      utterance.lang = "en-GB";
+      utterance.rate = TASKFENCE_SPEECH_RATE;
+      utterance.pitch = TASKFENCE_SPEECH_PITCH;
+      utterance.volume = 1;
+
+      if (selectedVoiceReference.current !== undefined) {
+        utterance.voice = selectedVoiceReference.current;
+      }
+
+      utterance.onstart = () => {
+        activeNarrationSourceReference.current = "direct";
+        setVoiceGuideIsSpeaking(true);
+      };
+      utterance.onend = () => {
+        activeNarrationSourceReference.current = null;
+        setVoiceGuideIsSpeaking(false);
+      };
+      utterance.onerror = () => {
+        activeNarrationSourceReference.current = null;
+        setVoiceGuideIsSpeaking(false);
+      };
+      window.speechSynthesis.speak(utterance);
+    },
+    [voiceGuideIsEnabled],
+  );
+
   const toggleVoiceGuide = useCallback(() => {
     if (!speechSynthesisIsAvailable) {
       return;
@@ -238,6 +286,7 @@ export function useBritishVoiceGuide() {
     speechSynthesisIsAvailable,
     selectedVoiceName,
     speakImmediately,
+    queueNarration,
     scheduleNarration,
     cancelScheduledNarration,
     cancelNarration,
