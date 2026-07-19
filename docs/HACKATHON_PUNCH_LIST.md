@@ -8,23 +8,41 @@
 >
 > Time remaining at refreshed audit: approximately 53 hours
 
+## July 19 interaction milestone
+
+- [x] John confirmed that the latest TaskFence Ai production interaction is
+  working after live browser testing.
+- [x] Clara's welcome presentation and Ai narration now complete together
+  without overlapping the execution timeline narration.
+- [x] The **New task** control at the bottom of the completed run now resets the
+  expired authority, restores the configuration screen, and smoothly returns
+  the user to Step 01 so another task can be selected.
+- [x] The public frontend is connected to `https://api.taskfence.me` through
+  Cloudflare, while the broker remains truthfully labeled `demoLand` until the
+  hosted OpenAI and Stripe sandbox adapters are deliberately activated.
+
+In plain English: a user can complete a run, understand the result, press
+**New task**, and immediately arrive back at the task choices without manually
+scrolling through the page.
+
 ## Executive verdict
 
 TaskFence Ai is no longer an idea or a cosmetic prototype. The repository now
 contains a working enforcement kernel, atomic local authority ledger, signed
 receipts, output filtering, replay resistance, a real OpenAI Agents SDK adapter,
 a Stripe sandbox adapter, a Bun broker, an MCP entry point, a cinematic Next.js
-interface, a secured private Hostinger runtime, and 117 passing tests.
+interface, a secured private Hostinger runtime, and 128 passing tests.
 
 The project is technically strong enough to compete for the **Developer Tools**
 track. The winning story is clear: an agent may reason freely, but it cannot
 create authority, exceed the user's Fence, or call a provider after TaskFence
 denies the action.
 
-The project is **not submission-ready yet**. The most important remaining gap is
-not another feature. The public website is not connected to a public TaskFence
-broker. The current production site therefore falls back to scripted events and
-does not let a judge exercise the real OpenAI-plus-Stripe sandbox path.
+The project is **not submission-ready yet**. The public website and secured
+TaskFence broker are connected through Cloudflare, but the hosted broker still
+runs the deliberately safe DemoLand composition. The most important remaining
+gap is activating and proving the real OpenAI-plus-Stripe sandbox path for the
+flagship shopping task.
 
 My candid status rating:
 
@@ -33,8 +51,8 @@ My candid status rating:
 | Product idea and differentiation | Strong | A clear, memorable capability-control layer for consequential Ai actions |
 | Protocol and enforcement kernel | Strong | Real deterministic evaluation, atomic reservations, lifecycle controls, receipts, attenuation, output gating, and reconstruction |
 | Local end-to-end proof | Strong | Fresh deterministic HTTP smoke test passed; prior OpenAI and Stripe sandbox live proofs are documented |
-| Product design | Strong but unfinished | The local interface is distinctive and now ends with an unmistakable narrated outcome; narration pacing and the final signed proof artifact still need polish |
-| Public judge experience | Partially live | TaskFence.me is active behind Cloudflare and serves the latest clean pushed commit; the broker is privately healthy on Hostinger, while the outbound-only HTTPS tunnel and real-provider browser wiring remain incomplete |
+| Product design | Strong but unfinished | The interface is distinctive, the welcome and timeline narration are synchronized, and every run ends with an unmistakable outcome; the final demonstration recording still needs polish |
+| Public judge experience | DemoLand live | TaskFence.me reaches the secured Hostinger broker through Cloudflare; real OpenAI and Stripe sandbox provider evidence remains the final activation step |
 | Submission package | Incomplete | Video, final judge instructions, evidence record, access sharing, and final form review remain |
 
 The correct strategy is to finish one flawless flagship shopping story. Do not
@@ -47,13 +65,14 @@ green.
 
 - [x] Canonical repository is `/home/js/DIDzMonolith/taskFence_Ai`.
 - [x] Private remote is `bytewizard42i/TaskFence_Ai`.
-- [x] Current verified deployment commit is `763729f`, `feat: add signed receipt proof artifact`.
+- [x] The current release is recorded in Git history and verified through the
+  production deployment history after each push.
 - [x] Local branch and remote branch matched at the start of this audit.
 - [x] Apache License 2.0 exists in `LICENSE`.
 - [x] `bun install --frozen-lockfile` succeeds.
 - [x] TypeScript checks succeed for core, broker, and web workspaces.
 - [x] Production builds succeed for core, broker, and web workspaces.
-- [x] All 117 tests pass with 597 assertions.
+- [x] All 128 tests pass with 614 assertions.
 - [x] No live credentials are tracked; local environment files remain ignored.
 
 ### Protocol and broker

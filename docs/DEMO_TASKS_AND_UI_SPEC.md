@@ -8,6 +8,11 @@
 
 The four typed presets, dynamic parameter dropdowns, plain-language Fence preview, animated observer timeline, layman explainer, one-sided local-agent activity stream, and Pause, Resume, Revoke, and New Task controls are built in the Next.js application.
 
+The **New Task** control is a complete authority reset and navigation action.
+It ends the observer presentation, restores the configuration interface, and
+smoothly returns the user to the Step 01 task gallery. It does not silently
+reuse terminal authority from the previous run.
+
 Buy an Item now calls the local broker and receives events from the real OpenAI
 agent adapter when `OPENAI_API_KEY` is configured. Every model proposal passes
 through the real TaskFence policy, SQLite ledger, simulated provider, output

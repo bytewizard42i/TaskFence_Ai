@@ -175,6 +175,7 @@
 }
 
 .configuration-step-boundary {
+  scroll-margin-top: 18px;
   padding: clamp(18px, 2.4vw, 28px);
   border: 2px solid rgba(255, 224, 92, 0.92);
   border-radius: 22px;

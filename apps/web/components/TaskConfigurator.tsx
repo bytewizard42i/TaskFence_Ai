@@ -121,6 +121,7 @@ export function TaskConfigurator({
         aria-label="TaskFence configuration steps"
       >
         <section
+          id="task-picker"
           className="configuration-step-boundary step-one-boundary"
           aria-labelledby="task-picker-heading"
         >

@@ -51,6 +51,7 @@ export function TaskFenceDemo() {
   const welcomeSequenceHasBeenInitiatedReference = useRef(false);
   const welcomeNarrationRequestHasBeenHandledReference = useRef(false);
   const narratedTerminalOutcomeReference = useRef<string | null>(null);
+  const shouldReturnToTaskPickerAfterResetReference = useRef(false);
   const agentStagePresentationCompletionHandlerReference = useRef<
     (completedStateIdentifier: TaskFenceAgentVideoStateIdentifier) => void
   >(() => undefined);
@@ -224,6 +225,31 @@ export function TaskFenceDemo() {
       selectedTaskPreset.name,
     ],
   );
+
+  useEffect(() => {
+    if (
+      activeScreen !== "configure" ||
+      !shouldReturnToTaskPickerAfterResetReference.current
+    ) {
+      return;
+    }
+
+    shouldReturnToTaskPickerAfterResetReference.current = false;
+
+    /*
+     * The task picker is removed from the document while the observer is
+     * visible. Waiting until React has restored the configuration screen
+     * ensures the browser has a real destination before attempting to scroll.
+     */
+    const scrollAnimationFrameIdentifier = window.requestAnimationFrame(() => {
+      document.getElementById("task-picker")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    });
+
+    return () => window.cancelAnimationFrame(scrollAnimationFrameIdentifier);
+  }, [activeScreen]);
 
   useEffect(() => {
     if (
@@ -603,6 +629,7 @@ export function TaskFenceDemo() {
     // waiting state instead of replaying the welcome automatically.
     setConfigurationAgentStageStateIdentifier("idle");
     setClaraCompanionIsVisible(false);
+    shouldReturnToTaskPickerAfterResetReference.current = true;
     setActiveScreen("configure");
   }
 
