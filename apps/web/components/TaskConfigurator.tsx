@@ -8,6 +8,7 @@ import type { TaskFenceAgentVideoStateIdentifier } from "../lib/taskfence-agent-
 import { AuthorityCard } from "./AuthorityCard";
 import { OverAmbitiousActionScenarioField } from "./RogueScenarioField";
 import { TaskFenceAgentStage } from "./TaskFenceAgentStage";
+import { TurnstileChallenge } from "./TurnstileChallenge";
 
 const taskThumbnailPathByPresetId: Readonly<Record<string, string>> = {
   "buy-an-item": "/task-thumbnails/buy-an-item.png",
@@ -40,6 +41,10 @@ interface TaskConfiguratorProps {
   onAgentStagePlaybackEnded: (
     completedStateIdentifier: TaskFenceAgentVideoStateIdentifier,
   ) => void;
+  turnstileSiteKey: string | null;
+  turnstileToken: string | null;
+  turnstileResetSequence: number;
+  onTurnstileTokenChange: (token: string | null) => void;
 }
 
 export function TaskConfigurator({
@@ -62,6 +67,10 @@ export function TaskConfigurator({
   agentStageAuthoritativeEventIdentifier,
   onAgentStagePlaybackStarted,
   onAgentStagePlaybackEnded,
+  turnstileSiteKey,
+  turnstileToken,
+  turnstileResetSequence,
+  onTurnstileTokenChange,
 }: TaskConfiguratorProps) {
   const fencePreview = buildPlainLanguageFencePreview(
     selectedTaskPreset,
@@ -273,15 +282,27 @@ export function TaskConfigurator({
           onToggleAlertSound={onToggleAlertSound}
         />
 
+        <TurnstileChallenge
+          siteKey={turnstileSiteKey}
+          resetSequence={turnstileResetSequence}
+          onTokenChange={onTurnstileTokenChange}
+        />
+
         <button
           className="go-button"
           id="activate-and-go"
           type="button"
           onClick={onStart}
-          disabled={isStarting}
+          disabled={
+            isStarting || (turnstileSiteKey !== null && turnstileToken === null)
+          }
         >
           <span>
-            {isStarting ? "Contacting local broker…" : "Activate and Go"}
+            {isStarting
+              ? "Contacting local broker…"
+              : turnstileSiteKey !== null && turnstileToken === null
+                ? "Complete Browser Check"
+                : "Activate and Go"}
           </span>
         </button>
       </section>

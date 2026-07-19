@@ -30,6 +30,8 @@ import { VoiceGuideControl } from "./VoiceGuideControl";
 
 const taskPresets: DemoTaskPreset[] = DEMO_TASK_PRESETS;
 const runEventPresentationDurationMilliseconds = 6_250;
+const configuredTurnstileSiteKey =
+  process.env.NEXT_PUBLIC_TASKFENCE_TURNSTILE_SITE_KEY?.trim() || null;
 
 type ReconsiderationAgentStageStateIdentifier =
   | "overambitious-action-proposed"
@@ -62,6 +64,8 @@ export function TaskFenceDemo() {
   >("scripted-fallback");
   const [fallbackReason, setFallbackReason] = useState<string | null>(null);
   const [isStarting, setIsStarting] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileResetSequence, setTurnstileResetSequence] = useState(0);
   const [controlMessage, setControlMessage] = useState<string | null>(null);
   const [reconsiderationRequest, setReconsiderationRequest] =
     useState<ReconsiderationRequest | null>(null);
@@ -361,6 +365,7 @@ export function TaskFenceDemo() {
         const brokerResponse = await runPurchaseThroughLocalBroker(
           parameterSelections,
           parameterBreachTestIsEnabled,
+          turnstileToken,
         );
         setRunEvents(brokerResponse.events);
         setRunEvidence(brokerResponse);
@@ -386,6 +391,9 @@ export function TaskFenceDemo() {
         "The verified local broker path was unavailable, so TaskFence loaded its safe scripted demonstration. No external effects were attempted.",
       );
     } finally {
+      if (configuredTurnstileSiteKey !== null) {
+        setTurnstileResetSequence((currentSequence) => currentSequence + 1);
+      }
       setActiveScreen("observe");
       setIsStarting(false);
     }
@@ -605,6 +613,10 @@ export function TaskFenceDemo() {
             }
             onAgentStagePlaybackStarted={narrateAgentStagePlayback}
             onAgentStagePlaybackEnded={handleAgentStagePlaybackEnded}
+            turnstileSiteKey={configuredTurnstileSiteKey}
+            turnstileToken={turnstileToken}
+            turnstileResetSequence={turnstileResetSequence}
+            onTurnstileTokenChange={setTurnstileToken}
           />
         ) : (
           <RunObserver

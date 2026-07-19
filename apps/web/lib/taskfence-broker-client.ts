@@ -14,6 +14,7 @@ const BROKER_REQUEST_TIMEOUT_MILLISECONDS = 8_000;
 export async function runPurchaseThroughLocalBroker(
   parameterSelections: DemoTaskParameterSelections,
   parameterBreachTestIsEnabled: boolean,
+  turnstileToken: string | null,
 ): Promise<PurchaseDemoRunResponse> {
   const brokerBaseUrl =
     process.env.NEXT_PUBLIC_TASKFENCE_BROKER_URL ?? DEFAULT_BROKER_URL;
@@ -34,7 +35,7 @@ export async function runPurchaseThroughLocalBroker(
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(requestBody),
+        body: JSON.stringify({ ...requestBody, turnstileToken }),
         signal: requestAbortController.signal,
       },
     );

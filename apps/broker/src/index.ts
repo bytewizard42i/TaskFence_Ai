@@ -17,6 +17,8 @@ import { PublicDemoSecurityMonitor } from "./public-demo/security-monitor";
 import { readPublicDemoSecurityAlertConfiguration } from "./public-demo/security-alert-configuration";
 import { PublicDemoSecurityAlertDispatcher } from "./public-demo/security-alert-dispatcher";
 import { PublicDemoRequestGate } from "./public-demo/request-gate";
+import { readPublicDemoTurnstileConfiguration } from "./public-demo/turnstile-configuration";
+import { PublicDemoTurnstileVerifier } from "./public-demo/turnstile-verifier";
 
 const configuredPort = Number.parseInt(
   process.env.TASKFENCE_BROKER_PORT ?? "3100",
@@ -58,6 +60,11 @@ const publicDemoRequestGate = new PublicDemoRequestGate({
   dailyBudgetCounter: publicDemoSecurityStore,
   circuitBreaker: publicDemoSecurityStore,
   securityEventPublisher: publicDemoSecurityEventPublisher,
+});
+const publicDemoTurnstileVerifier = new PublicDemoTurnstileVerifier({
+  configuration: readPublicDemoTurnstileConfiguration({
+    publicDemoProtectionConfiguration,
+  }),
 });
 
 function createBrokerHealthResponse(): Response {
@@ -168,6 +175,7 @@ const server = Bun.serve({
           purchaseDemoRunService,
           publicDemoProtectionConfiguration,
           publicDemoRequestGate,
+          publicDemoTurnstileVerifier,
           securityEventPublisher: publicDemoSecurityEventPublisher,
         }),
     },

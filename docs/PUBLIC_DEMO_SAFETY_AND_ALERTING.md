@@ -183,7 +183,9 @@ and resetting a trip so continuing attack traffic cannot immediately retrip it.
 ## Defense layers still required before RealDeal is public
 
 - Cloudflare Tunnel, with no public VPS application port
-- Cloudflare Turnstile, verified server-side and single-use
+- a production Cloudflare Turnstile widget and keys; the browser component and
+  fail-closed Siteverify enforcement are implemented, including exact hostname
+  and action checks
 - edge bot protection and rate limiting
 - an internal daily ceiling chosen from measured OpenAI run cost
 - one emergency-drill recording that proves circuit trip, email, refusal, and
@@ -195,3 +197,4 @@ References:
 - [Docker Compose services and health checks](https://docs.docker.com/reference/compose-file/services/)
 - [n8n documentation](https://docs.n8n.io/)
 - [n8n security audit](https://docs.n8n.io/hosting/securing/security-audit/)
+- [Cloudflare Turnstile server-side validation](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/)

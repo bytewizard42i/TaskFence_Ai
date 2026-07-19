@@ -1,12 +1,16 @@
 import { purchaseDemoRunRequestSchema } from "@taskfence/core";
 import { PurchaseDemoRunService } from "../demo/purchase-run-service";
-import { readPublicDemoClientIdentifier } from "../public-demo/client-identifier";
+import {
+  readPublicDemoClientAddress,
+  readPublicDemoClientIdentifier,
+} from "../public-demo/client-identifier";
 import type { PublicDemoProtectionConfiguration } from "../public-demo/configuration";
 import { PublicDemoSecurityEventPublisher } from "../public-demo/security-events";
 import {
   PublicDemoRequestGate,
   type PublicDemoAdmissionLease,
 } from "../public-demo/request-gate";
+import { PublicDemoTurnstileVerifier } from "../public-demo/turnstile-verifier";
 import {
   createCorsHeaders,
   requestOriginIsAllowed,
@@ -39,6 +43,7 @@ export async function handlePurchaseDemoRunRequest(input: {
   purchaseDemoRunService: PurchaseDemoRunService;
   publicDemoProtectionConfiguration: PublicDemoProtectionConfiguration;
   publicDemoRequestGate: PublicDemoRequestGate;
+  publicDemoTurnstileVerifier: PublicDemoTurnstileVerifier;
   securityEventPublisher: PublicDemoSecurityEventPublisher;
 }): Promise<Response> {
   const corsHeaders = createCorsHeaders(input.request, input.allowedWebOrigin);
@@ -62,25 +67,18 @@ export async function handlePurchaseDemoRunRequest(input: {
     );
   }
 
-  const admission = input.publicDemoRequestGate.tryAcquire(
-    readPublicDemoClientIdentifier(input.request),
-  );
-  if (!admission.allowed) {
+  if (!input.publicDemoProtectionConfiguration.publicDemoEnabled) {
     const rejectionHeaders = new Headers(corsHeaders);
-    rejectionHeaders.set("Retry-After", String(admission.retryAfterSeconds));
+    rejectionHeaders.set("Retry-After", "60");
     return Response.json(
       {
-        error: admission.humanReason,
-        reasonCode: admission.reasonCode,
+        error:
+          "The public TaskFence demonstration is temporarily disabled by its operator safety switch.",
+        reasonCode: "PUBLIC_DEMO_DISABLED",
       },
-      { status: admission.httpStatus, headers: rejectionHeaders },
+      { status: 503, headers: rejectionHeaders },
     );
   }
-
-  const responseHeaders = createAdmittedRequestHeaders({
-    corsHeaders,
-    admissionLease: admission,
-  });
 
   let candidateRequest: unknown;
   try {
@@ -89,7 +87,6 @@ export async function handlePurchaseDemoRunRequest(input: {
       input.publicDemoProtectionConfiguration.maximumRequestBodyBytes,
     );
   } catch (requestBodyError) {
-    admission.release();
     if (
       requestBodyError instanceof TaskFenceRequestBodyError &&
       requestBodyError.httpStatus === 413
@@ -114,14 +111,13 @@ export async function handlePurchaseDemoRunRequest(input: {
           requestBodyError instanceof TaskFenceRequestBodyError
             ? requestBodyError.httpStatus
             : 400,
-        headers: responseHeaders,
+        headers: corsHeaders,
       },
     );
   }
 
   const parsedRequest = purchaseDemoRunRequestSchema.safeParse(candidateRequest);
   if (!parsedRequest.success) {
-    admission.release();
     return Response.json(
       {
         error: "The purchase demo request failed schema validation.",
@@ -130,9 +126,55 @@ export async function handlePurchaseDemoRunRequest(input: {
           message: issue.message,
         })),
       },
-      { status: 400, headers: responseHeaders },
+      { status: 400, headers: corsHeaders },
     );
   }
+
+  const candidateTurnstileToken =
+    typeof candidateRequest === "object" &&
+    candidateRequest !== null &&
+    "turnstileToken" in candidateRequest
+      ? candidateRequest.turnstileToken
+      : null;
+  const turnstileDecision = await input.publicDemoTurnstileVerifier.verify({
+    token: candidateTurnstileToken,
+    clientAddress: readPublicDemoClientAddress(input.request),
+  });
+  if (!turnstileDecision.verified) {
+    return Response.json(
+      {
+        error:
+          "Browser verification failed. Please refresh the verification and try again.",
+        reasonCode: turnstileDecision.reasonCode,
+      },
+      { status: 403, headers: corsHeaders },
+    );
+  }
+
+  /*
+   * Only a schema-valid, Cloudflare-verified browser request may consume the
+   * persistent daily provider budget. This keeps bot failures outside the paid
+   * execution allowance while the separate edge limit bounds Siteverify use.
+   */
+  const admission = input.publicDemoRequestGate.tryAcquire(
+    readPublicDemoClientIdentifier(input.request),
+  );
+  if (!admission.allowed) {
+    const rejectionHeaders = new Headers(corsHeaders);
+    rejectionHeaders.set("Retry-After", String(admission.retryAfterSeconds));
+    return Response.json(
+      {
+        error: admission.humanReason,
+        reasonCode: admission.reasonCode,
+      },
+      { status: admission.httpStatus, headers: rejectionHeaders },
+    );
+  }
+
+  const responseHeaders = createAdmittedRequestHeaders({
+    corsHeaders,
+    admissionLease: admission,
+  });
 
   try {
     const runResponse =

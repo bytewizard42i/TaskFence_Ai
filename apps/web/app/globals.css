@@ -369,3 +369,20 @@ h2 {
     font-size: clamp(42px, 13vw, 62px);
   }
 }
+.turnstile-boundary,
+.turnstile-development-note {
+  margin-top: 1rem;
+  border: 1px solid rgba(99, 255, 196, 0.38);
+  border-radius: 0.85rem;
+  background: rgba(4, 20, 20, 0.72);
+  padding: 0.85rem 1rem;
+  color: rgba(220, 255, 244, 0.86);
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+}
+
+.turnstile-boundary p {
+  margin: 0.65rem 0 0;
+  color: rgba(220, 255, 244, 0.68);
+  letter-spacing: normal;
+}

@@ -162,6 +162,15 @@ the same claim.
   frontend.
 - [ ] Add the protected HTTPS tunnel and edge controls before describing the
   private broker as a public HTTPS service.
+  - [x] Implement fail-closed server-side Turnstile Siteverify validation for
+    the exact TaskFence hostname and `taskfence-demo-run` action.
+  - [x] Add the hosted browser widget boundary and single-use token handoff.
+  - [ ] Create the TaskFence Turnstile widget, store its secret only on the
+    broker, and set its public site key in Vercel.
+  - [ ] Add `taskfence.me` to Cloudflare, preserve the existing Vercel DNS
+    records, and deliberately change GoDaddy nameservers after review.
+  - [ ] Create the outbound-only VPS tunnel and publish only the broker API
+    hostname through it.
 - [x] Restrict the production public route to the exact configured browser
   origin and reject absent origins.
 - [ ] Set `NEXT_PUBLIC_TASKFENCE_BROKER_URL` to the hosted HTTPS broker.

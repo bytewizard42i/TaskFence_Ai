@@ -24,6 +24,11 @@ import {
   InMemoryPublicDemoSecurityStore,
   SqlitePublicDemoSecurityStore,
 } from "../../apps/broker/src/public-demo/security-store";
+import {
+  readPublicDemoTurnstileConfiguration,
+  TASKFENCE_TURNSTILE_ACTION,
+} from "../../apps/broker/src/public-demo/turnstile-configuration";
+import { PublicDemoTurnstileVerifier } from "../../apps/broker/src/public-demo/turnstile-verifier";
 
 const DEFAULT_TEST_CONFIGURATION: PublicDemoProtectionConfiguration = {
   publicDemoEnabled: true,
@@ -38,6 +43,15 @@ const DEFAULT_TEST_CONFIGURATION: PublicDemoProtectionConfiguration = {
   warningEventsBeforeCircuitTrip: 20,
   warningWindowMilliseconds: 600_000,
 };
+
+const turnstileDisabledVerifier = new PublicDemoTurnstileVerifier({
+  configuration: {
+    verificationIsEnabled: false,
+    secretKey: null,
+    expectedHostname: null,
+    expectedAction: TASKFENCE_TURNSTILE_ACTION,
+  },
+});
 
 const VALID_PURCHASE_REQUEST_BODY = {
   presetId: "buy-an-item",
@@ -104,6 +118,95 @@ describe("TaskFence public demo configuration", () => {
         TASKFENCE_PUBLIC_DEMO_ENABLED: "true",
       }),
     ).toThrow("TASKFENCE_PUBLIC_DEMO_BUDGET_DATABASE_PATH is required");
+  });
+
+  test("requires complete Turnstile configuration before production enablement", () => {
+    const enabledProductionProtectionConfiguration =
+      readPublicDemoProtectionConfiguration({
+        NODE_ENV: "production",
+        TASKFENCE_PUBLIC_DEMO_ENABLED: "true",
+        TASKFENCE_PUBLIC_DEMO_BUDGET_DATABASE_PATH:
+          "/data/public-demo-budget.sqlite",
+      });
+
+    expect(() =>
+      readPublicDemoTurnstileConfiguration({
+        environment: { NODE_ENV: "production" },
+        publicDemoProtectionConfiguration:
+          enabledProductionProtectionConfiguration,
+      }),
+    ).toThrow("Turnstile must be fully configured");
+    expect(() =>
+      readPublicDemoTurnstileConfiguration({
+        environment: {
+          TASKFENCE_TURNSTILE_SECRET_KEY: "server-secret-only",
+        },
+        publicDemoProtectionConfiguration: DEFAULT_TEST_CONFIGURATION,
+      }),
+    ).toThrow("must be configured together");
+  });
+});
+
+describe("TaskFence Turnstile verification", () => {
+  test("requires Cloudflare success for the exact hostname and action", async () => {
+    let siteverifyRequestBody: Record<string, unknown> | null = null;
+    const verifier = new PublicDemoTurnstileVerifier({
+      configuration: {
+        verificationIsEnabled: true,
+        secretKey: "private-turnstile-secret",
+        expectedHostname: "taskfence.me",
+        expectedAction: TASKFENCE_TURNSTILE_ACTION,
+      },
+      fetchImplementation: async (_url, requestInit) => {
+        siteverifyRequestBody = JSON.parse(String(requestInit?.body));
+        return Response.json({
+          success: true,
+          hostname: "taskfence.me",
+          action: TASKFENCE_TURNSTILE_ACTION,
+        });
+      },
+    });
+
+    expect(
+      await verifier.verify({
+        token: "single-use-browser-token",
+        clientAddress: "203.0.113.60",
+      }),
+    ).toEqual({ verified: true });
+    expect(siteverifyRequestBody).toMatchObject({
+      secret: "private-turnstile-secret",
+      response: "single-use-browser-token",
+      remoteip: "203.0.113.60",
+    });
+    expect(siteverifyRequestBody?.idempotency_key).toBeString();
+  });
+
+  test("fails closed on missing tokens and mismatched Cloudflare evidence", async () => {
+    const verifier = new PublicDemoTurnstileVerifier({
+      configuration: {
+        verificationIsEnabled: true,
+        secretKey: "private-turnstile-secret",
+        expectedHostname: "taskfence.me",
+        expectedAction: TASKFENCE_TURNSTILE_ACTION,
+      },
+      fetchImplementation: async () =>
+        Response.json({
+          success: true,
+          hostname: "attacker.example",
+          action: TASKFENCE_TURNSTILE_ACTION,
+        }),
+    });
+
+    expect(await verifier.verify({ token: null, clientAddress: null })).toEqual({
+      verified: false,
+      reasonCode: "TURNSTILE_VERIFICATION_FAILED",
+    });
+    expect(
+      await verifier.verify({ token: "wrong-site", clientAddress: null }),
+    ).toEqual({
+      verified: false,
+      reasonCode: "TURNSTILE_VERIFICATION_FAILED",
+    });
   });
 });
 
@@ -507,6 +610,7 @@ describe("TaskFence protected public route", () => {
         purchaseDemoRunService,
         publicDemoProtectionConfiguration: DEFAULT_TEST_CONFIGURATION,
         publicDemoRequestGate: gate,
+        publicDemoTurnstileVerifier: turnstileDisabledVerifier,
         securityEventPublisher: new PublicDemoSecurityEventPublisher(),
       });
 
@@ -536,6 +640,7 @@ describe("TaskFence protected public route", () => {
         purchaseDemoRunService,
         publicDemoProtectionConfiguration: DEFAULT_TEST_CONFIGURATION,
         publicDemoRequestGate: gate,
+        publicDemoTurnstileVerifier: turnstileDisabledVerifier,
         securityEventPublisher: new PublicDemoSecurityEventPublisher(),
       });
 
@@ -543,6 +648,58 @@ describe("TaskFence protected public route", () => {
       expect(response.headers.get("RateLimit-Limit")).toBe("2");
       expect(response.headers.get("RateLimit-Remaining")).toBe("1");
       expect(shoppingProvider.executionCount).toBe(1);
+    } finally {
+      purchaseDemoRunService.close();
+    }
+  });
+
+  test("rejects failed Turnstile evidence before provider execution", async () => {
+    const shoppingProvider = new SimulatedShoppingProvider();
+    const purchaseDemoRunService = new PurchaseDemoRunService({
+      shoppingProvider,
+    });
+    let persistentDailyBudgetConsumptionCount = 0;
+    const gate = new PublicDemoRequestGate({
+      configuration: DEFAULT_TEST_CONFIGURATION,
+      dailyBudgetCounter: {
+        tryConsume: () => {
+          persistentDailyBudgetConsumptionCount += 1;
+          return true;
+        },
+      },
+    });
+    const rejectingTurnstileVerifier = new PublicDemoTurnstileVerifier({
+      configuration: {
+        verificationIsEnabled: true,
+        secretKey: "private-turnstile-secret",
+        expectedHostname: "taskfence.me",
+        expectedAction: TASKFENCE_TURNSTILE_ACTION,
+      },
+      fetchImplementation: async () =>
+        Response.json({ success: false, "error-codes": ["invalid-input-response"] }),
+    });
+
+    try {
+      const response = await handlePurchaseDemoRunRequest({
+        request: createPublicDemoRequest({
+          origin: "https://taskfence.me",
+          clientAddress: "203.0.113.61",
+          body: JSON.stringify({
+            ...VALID_PURCHASE_REQUEST_BODY,
+            turnstileToken: "untrusted-token",
+          }),
+        }),
+        allowedWebOrigin: "https://taskfence.me",
+        purchaseDemoRunService,
+        publicDemoProtectionConfiguration: DEFAULT_TEST_CONFIGURATION,
+        publicDemoRequestGate: gate,
+        publicDemoTurnstileVerifier: rejectingTurnstileVerifier,
+        securityEventPublisher: new PublicDemoSecurityEventPublisher(),
+      });
+
+      expect(response.status).toBe(403);
+      expect(shoppingProvider.executionCount).toBe(0);
+      expect(persistentDailyBudgetConsumptionCount).toBe(0);
     } finally {
       purchaseDemoRunService.close();
     }
