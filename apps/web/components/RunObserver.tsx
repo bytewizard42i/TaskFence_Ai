@@ -19,6 +19,8 @@ import {
   RunTerminalOutcomePanel,
 } from "./RunTerminalOutcomePanel";
 import type { RunTerminalOutcome } from "../lib/run-terminal-outcome";
+import { createSignedReceiptProofModel } from "../lib/signed-receipt-proof-model";
+import { SignedReceiptProofCard } from "./SignedReceiptProofCard";
 
 export type DemoRunStatus =
   | "running"
@@ -108,6 +110,19 @@ export function RunObserver({
     taskPreset,
     parameterSelections,
   );
+  const signedReceiptProofModel =
+    runEvidence?.signedReceipt === undefined
+      ? null
+      : createSignedReceiptProofModel({
+          signedReceipt: runEvidence.signedReceipt,
+          receiptWasVerified: runEvidence.receiptVerified === true,
+          maximumAuthorityMinorUnits:
+            parameterSelections.maximumTotal ??
+            runEvidence.signedReceipt.receipt.cumulativeSpentAfterMinorUnits,
+          overreachDecision: runEvidence.overreachDecision,
+          deniedActionReachedProvider:
+            runEvidence.deniedActionReachedProvider,
+        });
 
   useEffect(() => {
     const activityStreamContainer = activityStreamContainerReference.current;
@@ -305,6 +320,13 @@ export function RunObserver({
           </article>
         </div>
       </section>
+
+      {signedReceiptProofModel !== null ? (
+        <SignedReceiptProofCard
+          proofModel={signedReceiptProofModel}
+          receiptWasVerified={runEvidence?.receiptVerified === true}
+        />
+      ) : null}
 
       <section className="run-controls" aria-label="TaskFence run controls">
         <div>

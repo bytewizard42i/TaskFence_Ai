@@ -14,7 +14,7 @@ TaskFence Ai is no longer an idea or a cosmetic prototype. The repository now
 contains a working enforcement kernel, atomic local authority ledger, signed
 receipts, output filtering, replay resistance, a real OpenAI Agents SDK adapter,
 a Stripe sandbox adapter, a Bun broker, an MCP entry point, a cinematic Next.js
-interface, a secured private Hostinger runtime, and 115 passing tests.
+interface, a secured private Hostinger runtime, and 117 passing tests.
 
 The project is technically strong enough to compete for the **Developer Tools**
 track. The winning story is clear: an agent may reason freely, but it cannot
@@ -53,7 +53,7 @@ green.
 - [x] `bun install --frozen-lockfile` succeeds.
 - [x] TypeScript checks succeed for core, broker, and web workspaces.
 - [x] Production builds succeed for core, broker, and web workspaces.
-- [x] All 115 tests pass with 591 assertions.
+- [x] All 117 tests pass with 597 assertions.
 - [x] No live credentials are tracked; local environment files remain ignored.
 
 ### Protocol and broker
@@ -243,13 +243,13 @@ finishes, and a first-time user understands where to click without coaching.
 
 ### P0.4 Make the receipt the final proof artifact
 
-- [ ] Replace the small receipt status row with a satisfying signed proof card.
-- [ ] Show the Fence ID, decision, provider truth label, amount consumed,
+- [x] Replace the small receipt status row with a satisfying signed proof card.
+- [x] Show the Fence ID, decision, provider truth label, amount consumed,
   authority remaining, denial proof, receipt hash, signature verification, and
   timestamp without exposing secrets or raw provider data.
-- [ ] Add a clear `Verified` moment after the receipt signature check.
-- [ ] Allow a judge to expand a safe evidence view or copy a sanitized receipt.
-- [ ] Visually distinguish presentation video from cryptographic evidence.
+- [x] Add a clear `Verified` moment after the receipt signature check.
+- [x] Allow a judge to expand a safe evidence view or copy a sanitized receipt.
+- [x] Visually distinguish presentation video from cryptographic evidence.
 - [ ] Add a receipt tamper demonstration only if it does not lengthen the main
   story.
 
