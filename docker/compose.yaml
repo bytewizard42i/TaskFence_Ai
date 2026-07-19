@@ -1,0 +1,41 @@
+name: taskfence-ai
+
+services:
+  taskfence-broker:
+    build:
+      context: ..
+      dockerfile: docker/broker/Dockerfile
+    image: taskfence-ai-broker:${TASKFENCE_IMAGE_TAG:-local}
+    container_name: taskfence-ai-broker
+    restart: unless-stopped
+
+    # This local file is deliberately ignored by Git. It is created directly
+    # on each approved host and is never copied into the container image.
+    env_file:
+      - path: ./taskfence-broker.env
+        required: false
+
+    environment:
+      TASKFENCE_BROKER_PORT: "3100"
+
+    # The broker is reachable only from the host itself. A separately secured
+    # HTTPS gateway or tunnel must opt in before browsers can reach it.
+    ports:
+      - "127.0.0.1:${TASKFENCE_HOST_PORT:-3100}:3100"
+
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 128
+    mem_limit: 1g
+    cpus: 1.0
+
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"

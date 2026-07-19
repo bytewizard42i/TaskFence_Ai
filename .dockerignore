@@ -1,0 +1,40 @@
+# Source control and local editor state never belong in an application image.
+.git
+.github
+.vscode
+.idea
+.vercel
+
+# Secrets must be supplied only when the container starts. Docker build context
+# is intentionally forbidden from receiving any environment file.
+.env
+.env.*
+*.env
+*.pem
+*.key
+
+# Dependencies and generated output are rebuilt deterministically in the image.
+node_modules
+**/node_modules
+dist
+**/dist
+.next
+**/.next
+coverage
+*.tsbuildinfo
+
+# The broker image does not need the website, project documentation, or media.
+# Bun's frozen monorepo lockfile needs the web workspace manifest to verify the
+# complete workspace graph, but the broker image does not need any web source.
+apps/web/*
+!apps/web/package.json
+assets
+demo
+docs
+media
+references
+scripts
+
+# Local runtime evidence remains outside the immutable image.
+.taskfence
+*.log
