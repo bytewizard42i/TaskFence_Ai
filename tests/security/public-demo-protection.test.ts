@@ -7,6 +7,11 @@ import { SimulatedShoppingProvider } from "@taskfence/core";
 import { PurchaseDemoRunService } from "../../apps/broker/src/demo/purchase-run-service";
 import { handlePurchaseDemoRunRequest } from "../../apps/broker/src/http/purchase-demo-route";
 import {
+  createCorsHeaders,
+  readAllowedWebOrigins,
+  requestOriginIsAllowed,
+} from "../../apps/broker/src/http/cors";
+import {
   readBoundedJsonRequestBody,
   TaskFenceRequestBodyError,
 } from "../../apps/broker/src/http/read-bounded-json-body";
@@ -89,6 +94,40 @@ function createPublicDemoRequest(input?: {
 }
 
 describe("TaskFence public demo configuration", () => {
+  test("accepts an explicit, deduplicated browser-origin allowlist", () => {
+    expect(
+      readAllowedWebOrigins({
+        TASKFENCE_ALLOWED_ORIGINS:
+          "https://taskfence.me, https://www.taskfence.me,https://taskfence.me",
+      }),
+    ).toEqual(["https://taskfence.me", "https://www.taskfence.me"]);
+  });
+
+  test("rejects path-bearing browser origins instead of widening CORS", () => {
+    expect(() =>
+      readAllowedWebOrigins({
+        TASKFENCE_ALLOWED_ORIGINS: "https://taskfence.me/demo",
+      }),
+    ).toThrow("exact origins");
+  });
+
+  test("echoes only an allowlisted request origin in CORS headers", () => {
+    const allowedWebOrigins = [
+      "https://taskfence.me",
+      "https://www.taskfence.me",
+    ];
+    const request = createPublicDemoRequest({
+      origin: "https://www.taskfence.me",
+    });
+
+    expect(requestOriginIsAllowed(request, allowedWebOrigins, true)).toBe(true);
+    expect(
+      createCorsHeaders(request, allowedWebOrigins).get(
+        "Access-Control-Allow-Origin",
+      ),
+    ).toBe("https://www.taskfence.me");
+  });
+
   test("fails closed in production until the public route is explicitly enabled", () => {
     const configuration = readPublicDemoProtectionConfiguration({
       NODE_ENV: "production",
@@ -644,7 +683,7 @@ describe("TaskFence protected public route", () => {
     try {
       const response = await handlePurchaseDemoRunRequest({
         request: createPublicDemoRequest({ clientAddress: "203.0.113.50" }),
-        allowedWebOrigin: "https://taskfence.me",
+        allowedWebOrigins: ["https://taskfence.me", "https://www.taskfence.me"],
         purchaseDemoRunService,
         publicDemoProtectionConfiguration: DEFAULT_TEST_CONFIGURATION,
         publicDemoRequestGate: gate,
@@ -674,7 +713,7 @@ describe("TaskFence protected public route", () => {
           origin: "https://taskfence.me",
           clientAddress: "203.0.113.51",
         }),
-        allowedWebOrigin: "https://taskfence.me",
+        allowedWebOrigins: ["https://taskfence.me", "https://www.taskfence.me"],
         purchaseDemoRunService,
         publicDemoProtectionConfiguration: DEFAULT_TEST_CONFIGURATION,
         publicDemoRequestGate: gate,
@@ -727,7 +766,7 @@ describe("TaskFence protected public route", () => {
             turnstileToken: "untrusted-token",
           }),
         }),
-        allowedWebOrigin: "https://taskfence.me",
+        allowedWebOrigins: ["https://taskfence.me", "https://www.taskfence.me"],
         purchaseDemoRunService,
         publicDemoProtectionConfiguration: DEFAULT_TEST_CONFIGURATION,
         publicDemoRequestGate: gate,
@@ -770,7 +809,7 @@ describe("TaskFence protected public route", () => {
             amountMinorUnits: "99999999",
           }),
         }),
-        allowedWebOrigin: "https://taskfence.me",
+        allowedWebOrigins: ["https://taskfence.me", "https://www.taskfence.me"],
         purchaseDemoRunService,
         publicDemoProtectionConfiguration: DEFAULT_TEST_CONFIGURATION,
         publicDemoRequestGate: gate,

@@ -4,7 +4,7 @@ import {
   modeTruthLabel,
 } from "@taskfence/core";
 import { PurchaseDemoRunService } from "./demo/purchase-run-service";
-import { createCorsHeaders, readAllowedWebOrigin } from "./http/cors";
+import { createCorsHeaders, readAllowedWebOrigins } from "./http/cors";
 import { handlePurchaseDemoRunRequest } from "./http/purchase-demo-route";
 import { handlePurchaseDemoControlRequest } from "./http/purchase-demo-control-route";
 import { readPublicDemoProtectionConfiguration } from "./public-demo/configuration";
@@ -30,7 +30,7 @@ if (!Number.isInteger(configuredPort) || configuredPort < 1 || configuredPort > 
   throw new Error("TASKFENCE_BROKER_PORT must be an integer from 1 through 65535.");
 }
 
-const allowedWebOrigin = readAllowedWebOrigin();
+const allowedWebOrigins = readAllowedWebOrigins();
 const purchaseDemoRunService = new PurchaseDemoRunService();
 const publicDemoProtectionConfiguration =
   readPublicDemoProtectionConfiguration();
@@ -168,7 +168,7 @@ const server = Bun.serve({
       OPTIONS: (request) =>
         new Response(null, {
           status: 204,
-          headers: createCorsHeaders(request, allowedWebOrigin),
+          headers: createCorsHeaders(request, allowedWebOrigins),
         }),
       POST: (request) =>
         safeStructuredLogger.observeHttpRequest({
@@ -176,7 +176,7 @@ const server = Bun.serve({
           handler: () =>
             handlePurchaseDemoRunRequest({
               request,
-              allowedWebOrigin,
+              allowedWebOrigins,
               purchaseDemoRunService,
               publicDemoProtectionConfiguration,
               publicDemoRequestGate,
@@ -189,7 +189,7 @@ const server = Bun.serve({
       OPTIONS: (request) =>
         new Response(null, {
           status: 204,
-          headers: createCorsHeaders(request, allowedWebOrigin),
+          headers: createCorsHeaders(request, allowedWebOrigins),
         }),
       POST: (request) =>
         safeStructuredLogger.observeHttpRequest({
@@ -198,7 +198,7 @@ const server = Bun.serve({
             handlePurchaseDemoControlRequest({
               request,
               runId: request.params.runId,
-              allowedWebOrigin,
+              allowedWebOrigins,
               purchaseDemoRunService,
               publicDemoProtectionConfiguration,
               securityEventPublisher: publicDemoSecurityEventPublisher,

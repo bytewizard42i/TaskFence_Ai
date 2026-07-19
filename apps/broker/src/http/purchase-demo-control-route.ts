@@ -17,16 +17,16 @@ import {
 export async function handlePurchaseDemoControlRequest(input: {
   request: Request;
   runId: string;
-  allowedWebOrigin: string;
+  allowedWebOrigins: readonly string[];
   purchaseDemoRunService: PurchaseDemoRunService;
   publicDemoProtectionConfiguration: PublicDemoProtectionConfiguration;
   securityEventPublisher: PublicDemoSecurityEventPublisher;
 }): Promise<Response> {
-  const corsHeaders = createCorsHeaders(input.request, input.allowedWebOrigin);
+  const corsHeaders = createCorsHeaders(input.request, input.allowedWebOrigins);
   if (
     !requestOriginIsAllowed(
       input.request,
-      input.allowedWebOrigin,
+      input.allowedWebOrigins,
       input.publicDemoProtectionConfiguration.requireExactBrowserOrigin,
     )
   ) {
