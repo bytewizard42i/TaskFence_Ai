@@ -4,7 +4,9 @@ import type {
 } from "@taskfence/core";
 import Image from "next/image";
 import { buildPlainLanguageFencePreview } from "../lib/demo-ui";
+import type { TaskFenceAgentVideoStateIdentifier } from "../lib/taskfence-agent-state-presentation";
 import { AuthorityCard } from "./AuthorityCard";
+import { CompactClaraWelcomeStage } from "./CompactClaraWelcomeStage";
 import { OverAmbitiousActionScenarioField } from "./RogueScenarioField";
 import { TurnstileChallenge } from "./TurnstileChallenge";
 
@@ -30,6 +32,15 @@ interface TaskConfiguratorProps {
   onToggleParameterBreachTest: () => void;
   alertSoundIsEnabled: boolean;
   onToggleAlertSound: () => void;
+  welcomeStageStateIdentifier: TaskFenceAgentVideoStateIdentifier;
+  welcomeStageAuthoritativeEventIdentifier: string;
+  onWelcomeStageFirstVisibleEntry: () => void;
+  onWelcomeStagePlaybackStarted: (
+    startedStateIdentifier: TaskFenceAgentVideoStateIdentifier,
+  ) => void;
+  onWelcomeStagePlaybackEnded: (
+    completedStateIdentifier: TaskFenceAgentVideoStateIdentifier,
+  ) => void;
   turnstileSiteKey: string | null;
   turnstileToken: string | null;
   turnstileResetSequence: number;
@@ -51,6 +62,11 @@ export function TaskConfigurator({
   onToggleParameterBreachTest,
   alertSoundIsEnabled,
   onToggleAlertSound,
+  welcomeStageStateIdentifier,
+  welcomeStageAuthoritativeEventIdentifier,
+  onWelcomeStageFirstVisibleEntry,
+  onWelcomeStagePlaybackStarted,
+  onWelcomeStagePlaybackEnded,
   turnstileSiteKey,
   turnstileToken,
   turnstileResetSequence,
@@ -89,6 +105,15 @@ export function TaskConfigurator({
             preventing overreach before execution.
           </p>
         </div>
+        <CompactClaraWelcomeStage
+          authoritativeStateIdentifier={welcomeStageStateIdentifier}
+          authoritativeEventIdentifier={
+            welcomeStageAuthoritativeEventIdentifier
+          }
+          onFirstVisibleEntry={onWelcomeStageFirstVisibleEntry}
+          onStatePlaybackStarted={onWelcomeStagePlaybackStarted}
+          onStatePlaybackEnded={onWelcomeStagePlaybackEnded}
+        />
       </section>
 
       <section

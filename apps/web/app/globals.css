@@ -100,28 +100,27 @@ a:focus-visible {
   letter-spacing: -0.025em;
 }
 
-.brand-seal-image {
+.brand-logo-image {
   display: block;
-  width: 32px;
-  height: 32px;
-  flex: 0 0 32px;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
   overflow: hidden;
-  border: 1px solid rgba(255, 222, 118, 0.72);
-  border-radius: 50%;
-  background: #030713;
+  padding: 2px;
+  border: 1px solid rgba(69, 220, 255, 0.32);
+  border-radius: 10px;
+  background: radial-gradient(circle at 50% 50%, rgba(15, 54, 70, 0.72), #030713 72%);
   box-shadow:
-    0 0 0 2px rgba(112, 69, 8, 0.72),
-    0 0 0 5px rgba(224, 170, 48, 0.13),
-    0 8px 24px rgba(191, 126, 15, 0.3),
-    0 0 28px rgba(255, 205, 74, 0.12);
+    0 0 0 1px rgba(255, 211, 64, 0.12),
+    0 0 20px rgba(0, 210, 255, 0.16),
+    0 8px 24px rgba(0, 0, 0, 0.32);
 }
 
-.brand-seal-image img {
+.brand-logo-image img {
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: inherit;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .brand-mark {
@@ -344,10 +343,10 @@ h2 {
     min-height: 72px;
   }
 
-  .brand-seal-image {
-    width: 26px;
-    height: 26px;
-    flex-basis: 26px;
+  .brand-logo-image {
+    width: 32px;
+    height: 32px;
+    flex-basis: 32px;
   }
 
   .header-local-agent {

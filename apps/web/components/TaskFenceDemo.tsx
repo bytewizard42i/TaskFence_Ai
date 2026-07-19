@@ -23,6 +23,10 @@ import {
 import { runPurchaseThroughLocalBroker } from "../lib/taskfence-broker-client";
 import { controlPurchaseThroughLocalBroker } from "../lib/taskfence-broker-client";
 import { buildRunTerminalOutcome } from "../lib/run-terminal-outcome";
+import {
+  runTimelineCanAdvanceAfterPresentation,
+  runTimelineHasCompletedEveryEvent,
+} from "../lib/run-timeline-sequencing";
 import { RunObserver, type DemoRunStatus } from "./RunObserver";
 import { MovableClaraCompanion } from "./MovableClaraCompanion";
 import type { ReconsiderationInteractionState } from "./ReconsiderationIntercept";
@@ -30,7 +34,8 @@ import { TaskConfigurator } from "./TaskConfigurator";
 import { VoiceGuideControl } from "./VoiceGuideControl";
 
 const taskPresets: DemoTaskPreset[] = DEMO_TASK_PRESETS;
-const runEventPresentationDurationMilliseconds = 6_250;
+const narrationFallbackPresentationDurationMilliseconds = 6_250;
+const completedTimelineStepDwellMilliseconds = 420;
 const configuredTurnstileSiteKey =
   process.env.NEXT_PUBLIC_TASKFENCE_TURNSTILE_SITE_KEY?.trim() || null;
 
@@ -44,6 +49,9 @@ export function TaskFenceDemo() {
   const boundaryAlertSound = useBoundaryAlertSound();
   const welcomeSequenceHasBeenInitiatedReference = useRef(false);
   const narratedTerminalOutcomeReference = useRef<string | null>(null);
+  const agentStagePresentationCompletionHandlerReference = useRef<
+    (completedStateIdentifier: TaskFenceAgentVideoStateIdentifier) => void
+  >(() => undefined);
   const [selectedTaskPreset, setSelectedTaskPreset] = useState(taskPresets[0]!);
   const [parameterSelections, setParameterSelections] =
     useState<DemoTaskParameterSelections>(() =>
@@ -55,6 +63,10 @@ export function TaskFenceDemo() {
     "configure",
   );
   const [currentEventIndex, setCurrentEventIndex] = useState(0);
+  const [
+    currentRunEventPresentationHasCompleted,
+    setCurrentRunEventPresentationHasCompleted,
+  ] = useState(false);
   const [runStatus, setRunStatus] = useState<DemoRunStatus>("running");
   const [terminalRunStatus, setTerminalRunStatus] =
     useState<DemoRunStatus>("complete");
@@ -179,7 +191,7 @@ export function TaskFenceDemo() {
         : "configuration-screen"
       : currentRunEvent?.eventId ?? "run-preparing";
   const allRunEventsHaveBeenPresented =
-    runEvents.length > 0 && currentEventIndex >= runEvents.length - 1;
+    runTimelineHasCompletedEveryEvent(currentEventIndex, runEvents.length);
   const terminalOutcome = useMemo(
     () =>
       buildRunTerminalOutcome({
@@ -209,31 +221,6 @@ export function TaskFenceDemo() {
 
   useEffect(() => {
     if (
-      activeScreen !== "configure" ||
-      welcomeSequenceHasBeenInitiatedReference.current
-    ) {
-      return;
-    }
-
-    function revealOneTimeWelcomeOnFirstScroll(): void {
-      if (welcomeSequenceHasBeenInitiatedReference.current) {
-        return;
-      }
-
-      welcomeSequenceHasBeenInitiatedReference.current = true;
-      setConfigurationAgentStageStateIdentifier("welcome");
-      setClaraCompanionIsVisible(true);
-    }
-
-    window.addEventListener("scroll", revealOneTimeWelcomeOnFirstScroll, {
-      passive: true,
-    });
-    return () =>
-      window.removeEventListener("scroll", revealOneTimeWelcomeOnFirstScroll);
-  }, [activeScreen]);
-
-  useEffect(() => {
-    if (
       terminalOutcome === null ||
       !voiceGuide.voiceGuideIsEnabled ||
       narratedTerminalOutcomeReference.current === terminalOutcome.aiCommentary
@@ -254,26 +241,66 @@ export function TaskFenceDemo() {
   ]);
 
   useEffect(() => {
-    if (
-      activeScreen !== "observe" ||
-      runStatus !== "running" ||
-      lifecycleAgentStageStateOverride !== null ||
-      currentEventIndex >= runEvents.length - 1
-    ) {
+    const timelineCanAdvance = runTimelineCanAdvanceAfterPresentation({
+      activeScreen,
+      currentEventIndex,
+      currentEventPresentationHasCompleted:
+        currentRunEventPresentationHasCompleted,
+      eventCount: runEvents.length,
+      lifecyclePresentationOverrideIsActive:
+        lifecycleAgentStageStateOverride !== null,
+      runStatus,
+    });
+
+    if (!timelineCanAdvance) {
       return;
     }
 
     const nextEventTimer = window.setTimeout(() => {
+      setCurrentRunEventPresentationHasCompleted(false);
       setCurrentEventIndex((previousEventIndex) => previousEventIndex + 1);
-    }, runEventPresentationDurationMilliseconds);
+    }, completedTimelineStepDwellMilliseconds);
 
     return () => window.clearTimeout(nextEventTimer);
   }, [
     activeScreen,
     currentEventIndex,
+    currentRunEventPresentationHasCompleted,
     lifecycleAgentStageStateOverride,
     runStatus,
     runEvents.length,
+  ]);
+
+  useEffect(() => {
+    if (
+      activeScreen !== "observe" ||
+      runStatus !== "running" ||
+      lifecycleAgentStageStateOverride !== null ||
+      currentRunEventPresentationHasCompleted ||
+      currentEventIndex >= runEvents.length ||
+      (voiceGuide.voiceGuideIsEnabled &&
+        voiceGuide.speechSynthesisIsAvailable)
+    ) {
+      return;
+    }
+
+    // If browser narration is muted or unavailable, TaskFence remains usable.
+    // The authored video normally supplies the completion signal, while this
+    // watchdog also covers reduced-motion posters and looping media fallbacks.
+    const narrationFallbackTimer = window.setTimeout(() => {
+      setCurrentRunEventPresentationHasCompleted(true);
+    }, narrationFallbackPresentationDurationMilliseconds);
+
+    return () => window.clearTimeout(narrationFallbackTimer);
+  }, [
+    activeScreen,
+    currentEventIndex,
+    currentRunEventPresentationHasCompleted,
+    lifecycleAgentStageStateOverride,
+    runStatus,
+    runEvents.length,
+    voiceGuide.speechSynthesisIsAvailable,
+    voiceGuide.voiceGuideIsEnabled,
   ]);
 
   useEffect(() => {
@@ -336,7 +363,8 @@ export function TaskFenceDemo() {
   useEffect(() => {
     if (
       activeScreen === "observe" &&
-      currentEventIndex >= runEvents.length - 1 &&
+      runEvents.length > 0 &&
+      currentEventIndex >= runEvents.length &&
       runStatus === "running"
     ) {
       setRunStatus(terminalRunStatus);
@@ -352,6 +380,13 @@ export function TaskFenceDemo() {
   function narrateAgentStagePlayback(
     startedStateIdentifier: TaskFenceAgentVideoStateIdentifier,
   ): void {
+    if (
+      activeScreen === "configure" &&
+      startedStateIdentifier !== "welcome"
+    ) {
+      return;
+    }
+
     const agentStatePresentation = getTaskFenceAgentStatePresentation(
       startedStateIdentifier,
     );
@@ -359,7 +394,22 @@ export function TaskFenceDemo() {
     // Each authored video represents exactly one known state. Speaking the
     // narration attached to that state keeps the voice synchronized with the
     // presentation without asking the model to infer meaning from the clip.
-    voiceGuide.speakImmediately(agentStatePresentation.browserNarration);
+    voiceGuide.speakImmediately(agentStatePresentation.browserNarration, {
+      onNarrationSettled: () => {
+        agentStagePresentationCompletionHandlerReference.current(
+          startedStateIdentifier,
+        );
+      },
+    });
+  }
+
+  function initiateWelcomeWhenCompactStageFirstEntersViewport(): void {
+    if (welcomeSequenceHasBeenInitiatedReference.current) {
+      return;
+    }
+
+    welcomeSequenceHasBeenInitiatedReference.current = true;
+    setConfigurationAgentStageStateIdentifier("welcome");
   }
 
   function selectTaskPreset(presetId: string): void {
@@ -396,6 +446,7 @@ export function TaskFenceDemo() {
     setClaraCompanionIsVisible(true);
     boundaryAlertSound.armAlertSound();
     setCurrentEventIndex(0);
+    setCurrentRunEventPresentationHasCompleted(false);
     setRunStatus("running");
     setRunEvidence(null);
     setFallbackReason(null);
@@ -451,6 +502,7 @@ export function TaskFenceDemo() {
     voiceGuide.cancelNarration();
     narratedTerminalOutcomeReference.current = null;
     setCurrentEventIndex(0);
+    setCurrentRunEventPresentationHasCompleted(false);
     setRunStatus("running");
     setTerminalRunStatus("complete");
     setRunEvents([]);
@@ -496,15 +548,28 @@ export function TaskFenceDemo() {
     );
   }
 
-  function handleAgentStagePlaybackEnded(
+  function handleAgentStagePresentationCompleted(
     completedStateIdentifier: TaskFenceAgentVideoStateIdentifier,
   ): void {
+    const expectedTimelineStateIdentifier =
+      resolveTaskFenceAgentStateIdentifierForRunEvent(
+        runEvents[currentEventIndex]?.eventId,
+      );
+
+    if (
+      activeScreen === "observe" &&
+      lifecycleAgentStageStateOverride === null &&
+      currentEventIndex < runEvents.length &&
+      completedStateIdentifier === expectedTimelineStateIdentifier
+    ) {
+      setCurrentRunEventPresentationHasCompleted(true);
+    }
+
     if (
       activeScreen === "configure" &&
       completedStateIdentifier === "welcome"
     ) {
       setConfigurationAgentStageStateIdentifier("idle");
-      setClaraCompanionIsVisible(false);
       return;
     }
 
@@ -537,6 +602,25 @@ export function TaskFenceDemo() {
       );
     }
   }
+
+  function handleAgentStagePlaybackEnded(
+    completedStateIdentifier: TaskFenceAgentVideoStateIdentifier,
+  ): void {
+    if (
+      voiceGuide.voiceGuideIsEnabled &&
+      voiceGuide.speechSynthesisIsAvailable
+    ) {
+      return;
+    }
+
+    handleAgentStagePresentationCompleted(completedStateIdentifier);
+  }
+
+  // Browser speech completion callbacks may fire after another React render.
+  // Keeping this ref current makes those callbacks apply the latest run and
+  // reconsideration state instead of a stale snapshot from playback start.
+  agentStagePresentationCompletionHandlerReference.current =
+    handleAgentStagePresentationCompleted;
 
   async function applyLifecycleControl(
     action: "pause" | "resume" | "revoke",
@@ -611,12 +695,12 @@ export function TaskFenceDemo() {
       ) : null}
       <header className="site-header">
         <a className="brand" href="#top" aria-label="TaskFence Ai home">
-          <span className="brand-seal-image" aria-hidden="true">
+          <span className="brand-logo-image" aria-hidden="true">
             <Image
-              src="/branding/taskfence-ai-solid-gold-ionic-scrollwork-tfa-header-seal-512.webp"
+              src="/branding/taskfence-ai-tfa-bounded-autonomy-open-gate-logo-transparent.png"
               alt=""
-              width={64}
-              height={64}
+              width={80}
+              height={80}
               priority
             />
           </span>
@@ -669,6 +753,17 @@ export function TaskFenceDemo() {
             }
             alertSoundIsEnabled={boundaryAlertSound.alertSoundIsEnabled}
             onToggleAlertSound={boundaryAlertSound.toggleAlertSound}
+            welcomeStageStateIdentifier={
+              configurationAgentStageStateIdentifier
+            }
+            welcomeStageAuthoritativeEventIdentifier={
+              agentStageAuthoritativeEventIdentifier
+            }
+            onWelcomeStageFirstVisibleEntry={
+              initiateWelcomeWhenCompactStageFirstEntersViewport
+            }
+            onWelcomeStagePlaybackStarted={narrateAgentStagePlayback}
+            onWelcomeStagePlaybackEnded={handleAgentStagePlaybackEnded}
             turnstileSiteKey={configuredTurnstileSiteKey}
             turnstileToken={turnstileToken}
             turnstileResetSequence={turnstileResetSequence}

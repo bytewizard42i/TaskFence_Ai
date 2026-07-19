@@ -13,6 +13,11 @@ const PREFERRED_WOMANS_VOICE_NAME_PATTERN =
 const TASKFENCE_SPEECH_RATE = 1.03;
 const TASKFENCE_SPEECH_PITCH = 1.02;
 
+interface SpeakImmediatelyOptions {
+  allowWhenEnabling?: boolean;
+  onNarrationSettled?: () => void;
+}
+
 function voiceUsesBritishEnglish(voice: SpeechSynthesisVoice): boolean {
   const normalizedLanguage = voice.lang.toLowerCase();
   return BRITISH_ENGLISH_LANGUAGE_TAGS.some((languageTag) =>
@@ -65,6 +70,9 @@ export function useBritishVoiceGuide() {
     undefined,
   );
   const pendingNarrationTimerReference = useRef<number | null>(null);
+  const activeImmediateNarrationSettlementReference = useRef<
+    (() => void) | null
+  >(null);
   const activeNarrationSourceReference = useRef<
     "direct" | "scheduled-hover" | null
   >(null);
@@ -110,6 +118,10 @@ export function useBritishVoiceGuide() {
     if ("speechSynthesis" in window) {
       window.speechSynthesis.cancel();
     }
+    const settleInterruptedNarration =
+      activeImmediateNarrationSettlementReference.current;
+    activeImmediateNarrationSettlementReference.current = null;
+    settleInterruptedNarration?.();
     activeNarrationSourceReference.current = null;
     setVoiceGuideIsSpeaking(false);
   }, []);
@@ -134,14 +146,14 @@ export function useBritishVoiceGuide() {
   }, []);
 
   const speakImmediately = useCallback(
-    (text: string, allowWhenEnabling = false) => {
+    (text: string, options: SpeakImmediatelyOptions = {}) => {
       const speechReadyText = prepareTaskFenceNarrationForSpeech(text);
       if (
         speechReadyText.length === 0 ||
         !("speechSynthesis" in window) ||
-        (!voiceGuideIsEnabled && !allowWhenEnabling)
+        (!voiceGuideIsEnabled && !options.allowWhenEnabling)
       ) {
-        return;
+        return false;
       }
 
       if (pendingNarrationTimerReference.current !== null) {
@@ -149,8 +161,31 @@ export function useBritishVoiceGuide() {
         pendingNarrationTimerReference.current = null;
       }
       window.speechSynthesis.cancel();
+      const settleInterruptedNarration =
+        activeImmediateNarrationSettlementReference.current;
+      activeImmediateNarrationSettlementReference.current = null;
+      settleInterruptedNarration?.();
       activeNarrationSourceReference.current = "direct";
       const utterance = new SpeechSynthesisUtterance(speechReadyText);
+      let narrationHasSettled = false;
+
+      const settleThisNarration = () => {
+        if (narrationHasSettled) {
+          return;
+        }
+
+        narrationHasSettled = true;
+        if (
+          activeImmediateNarrationSettlementReference.current ===
+          settleThisNarration
+        ) {
+          activeImmediateNarrationSettlementReference.current = null;
+        }
+        options.onNarrationSettled?.();
+      };
+
+      activeImmediateNarrationSettlementReference.current =
+        settleThisNarration;
       utterance.lang = "en-GB";
       utterance.rate = TASKFENCE_SPEECH_RATE;
       utterance.pitch = TASKFENCE_SPEECH_PITCH;
@@ -161,9 +196,16 @@ export function useBritishVoiceGuide() {
       }
 
       utterance.onstart = () => setVoiceGuideIsSpeaking(true);
-      utterance.onend = () => setVoiceGuideIsSpeaking(false);
-      utterance.onerror = () => setVoiceGuideIsSpeaking(false);
+      utterance.onend = () => {
+        setVoiceGuideIsSpeaking(false);
+        settleThisNarration();
+      };
+      utterance.onerror = () => {
+        setVoiceGuideIsSpeaking(false);
+        settleThisNarration();
+      };
       window.speechSynthesis.speak(utterance);
+      return true;
     },
     [voiceGuideIsEnabled],
   );
@@ -277,7 +319,7 @@ export function useBritishVoiceGuide() {
     setVoiceGuideIsEnabled(true);
     speakImmediately(
       "TaskFence Ai voice enabled. You remain in control of every action.",
-      true,
+      { allowWhenEnabling: true },
     );
   }, [
     cancelNarration,

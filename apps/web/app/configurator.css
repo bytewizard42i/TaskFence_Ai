@@ -45,6 +45,48 @@
   margin-inline: auto;
 }
 
+.compact-clara-welcome-stage {
+  width: min(240px, 56vw);
+  margin: 22px auto 0;
+}
+
+.compact-clara-welcome-stage .agent-state-stage.configuration {
+  margin-top: 0;
+  border-radius: 14px;
+}
+
+.compact-clara-welcome-stage .agent-state-stage-header {
+  min-height: 30px;
+  padding-inline: 9px;
+  font-size: 6px;
+  letter-spacing: 0.08em;
+}
+
+.compact-clara-welcome-stage .agent-state-stage-header > span,
+.compact-clara-welcome-stage .agent-state-stage-footer span:first-child,
+.compact-clara-welcome-stage .agent-stage-state-copy p,
+.compact-clara-welcome-stage .agent-stage-event-source {
+  display: none;
+}
+
+.compact-clara-welcome-stage .agent-stage-state-copy {
+  right: 11px;
+  bottom: 13px;
+  left: 11px;
+  width: auto;
+}
+
+.compact-clara-welcome-stage .agent-stage-state-copy h2 {
+  font-size: clamp(15px, 2vw, 19px);
+}
+
+.compact-clara-welcome-stage .agent-state-stage-footer {
+  min-height: 24px;
+  justify-content: center;
+  padding-inline: 8px;
+  font-size: 6px;
+}
+
 .configuration-panel {
   padding: clamp(22px, 3vw, 36px);
   border: 1px solid var(--line);
