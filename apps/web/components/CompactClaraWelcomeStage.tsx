@@ -30,6 +30,8 @@ export function CompactClaraWelcomeStage({
 }: CompactClaraWelcomeStageProps) {
   const welcomeStageContainerReference = useRef<HTMLDivElement | null>(null);
   const visibleEntryHasBeenReportedReference = useRef(false);
+  const userHasScrolledReference = useRef(false);
+  const welcomeStageIsSubstantiallyVisibleReference = useRef(false);
 
   useEffect(() => {
     const welcomeStageContainer = welcomeStageContainerReference.current;
@@ -37,8 +39,12 @@ export function CompactClaraWelcomeStage({
       return;
     }
 
-    function reportFirstVisibleEntry(): void {
-      if (visibleEntryHasBeenReportedReference.current) {
+    function reportFirstDeliberateVisibleEntry(): void {
+      if (
+        visibleEntryHasBeenReportedReference.current ||
+        !userHasScrolledReference.current ||
+        !welcomeStageIsSubstantiallyVisibleReference.current
+      ) {
         return;
       }
 
@@ -46,23 +52,40 @@ export function CompactClaraWelcomeStage({
       onFirstVisibleEntry();
     }
 
+    function recordUserScroll(): void {
+      userHasScrolledReference.current = true;
+      reportFirstDeliberateVisibleEntry();
+    }
+
+    window.addEventListener("scroll", recordUserScroll, { passive: true });
+
     if (!("IntersectionObserver" in window)) {
-      reportFirstVisibleEntry();
-      return;
+      welcomeStageIsSubstantiallyVisibleReference.current = true;
+      return () => window.removeEventListener("scroll", recordUserScroll);
     }
 
     const visibilityObserver = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          reportFirstVisibleEntry();
+        const currentEntry = entries[entries.length - 1];
+        welcomeStageIsSubstantiallyVisibleReference.current =
+          currentEntry !== undefined && currentEntry.intersectionRatio >= 0.9;
+
+        if (welcomeStageIsSubstantiallyVisibleReference.current) {
+          reportFirstDeliberateVisibleEntry();
+        }
+
+        if (visibleEntryHasBeenReportedReference.current) {
           visibilityObserver.disconnect();
         }
       },
-      { threshold: 0.55 },
+      { threshold: [0, 0.9, 1] },
     );
 
     visibilityObserver.observe(welcomeStageContainer);
-    return () => visibilityObserver.disconnect();
+    return () => {
+      visibilityObserver.disconnect();
+      window.removeEventListener("scroll", recordUserScroll);
+    };
   }, [onFirstVisibleEntry]);
 
   return (

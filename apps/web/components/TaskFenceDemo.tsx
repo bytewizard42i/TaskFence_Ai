@@ -697,7 +697,7 @@ export function TaskFenceDemo() {
         <a className="brand" href="#top" aria-label="TaskFence Ai home">
           <span className="brand-logo-image" aria-hidden="true">
             <Image
-              src="/branding/taskfence-ai-tfa-bounded-autonomy-open-gate-logo-transparent.png"
+              src="/branding/taskfence-ai-neon-yellow-shield-blue-tfa-logo.svg"
               alt=""
               width={80}
               height={80}

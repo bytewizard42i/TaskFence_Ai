@@ -880,13 +880,15 @@
 .run-terminal-outcome {
   display: grid;
   position: relative;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: 1fr;
   gap: 18px;
+  justify-items: center;
   overflow: hidden;
   margin-top: 24px;
   padding: clamp(20px, 3vw, 30px);
   border: 1px solid;
   border-radius: 18px;
+  text-align: center;
   animation: terminal-outcome-arrival 520ms ease-out both;
 }
 
@@ -947,6 +949,8 @@
 .run-terminal-outcome-copy {
   display: grid;
   gap: 9px;
+  justify-items: center;
+  width: min(100%, 520px);
 }
 
 .run-terminal-outcome-label {
@@ -963,6 +967,7 @@
 }
 
 .run-terminal-outcome-explanation {
+  max-width: 44ch;
   margin: 0;
   color: #e8eef7;
   font-size: clamp(14px, 1.4vw, 17px);
@@ -972,6 +977,7 @@
 .run-terminal-outcome-commentary {
   display: grid;
   gap: 5px;
+  width: min(100%, 44ch);
   margin: 5px 0 0;
   padding-top: 12px;
   border-top: 1px solid rgba(255, 255, 255, 0.12);

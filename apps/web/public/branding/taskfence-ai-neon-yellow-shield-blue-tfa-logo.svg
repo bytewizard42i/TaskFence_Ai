@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="taskfence-logo-title">
+  <title id="taskfence-logo-title">TaskFence Ai neon shield logo</title>
+  <defs>
+    <linearGradient id="shield-surface" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#101927" />
+      <stop offset="1" stop-color="#02050a" />
+    </linearGradient>
+    <linearGradient id="shield-neon" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff9a8" />
+      <stop offset="0.38" stop-color="#ffe347" />
+      <stop offset="1" stop-color="#ffc400" />
+    </linearGradient>
+    <linearGradient id="letter-neon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8be9ff" />
+      <stop offset="0.48" stop-color="#35bfff" />
+      <stop offset="1" stop-color="#3887ff" />
+    </linearGradient>
+    <filter id="yellow-glow" x="-70%" y="-70%" width="240%" height="240%">
+      <feGaussianBlur stdDeviation="5" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <filter id="blue-glow" x="-50%" y="-60%" width="200%" height="220%">
+      <feGaussianBlur stdDeviation="2.4" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <path
+    d="M64 7 112 24v35c0 31-18 52-48 64C34 111 16 90 16 59V24Z"
+    fill="url(#shield-surface)"
+    stroke="#665900"
+    stroke-width="11"
+    stroke-linejoin="round"
+    opacity="0.72"
+  />
+  <path
+    d="M64 7 112 24v35c0 31-18 52-48 64C34 111 16 90 16 59V24Z"
+    fill="url(#shield-surface)"
+    stroke="url(#shield-neon)"
+    stroke-width="5"
+    stroke-linejoin="round"
+    filter="url(#yellow-glow)"
+  />
+  <path
+    d="M64 17 101 30v28c0 24-13 42-37 53C40 100 27 82 27 58V30Z"
+    fill="none"
+    stroke="#fff38a"
+    stroke-width="1.5"
+    stroke-linejoin="round"
+    opacity="0.7"
+  />
+  <text
+    x="64"
+    y="76"
+    fill="url(#letter-neon)"
+    filter="url(#blue-glow)"
+    font-family="Arial, Helvetica, sans-serif"
+    font-size="36"
+    font-weight="900"
+    letter-spacing="-2"
+    text-anchor="middle"
+  >TFA</text>
+</svg>
