@@ -331,24 +331,110 @@
 }
 
 .authority-plain-language {
+  position: relative;
   margin-top: 12px;
-  border-top: 1px solid rgba(149, 168, 201, 0.12);
+  overflow: hidden;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  box-shadow:
+    0 0 15px rgba(255, 216, 107, 0.22),
+    0 0 34px rgba(255, 216, 107, 0.09);
+  isolation: isolate;
+}
+
+/*
+ * The rotating conic gradient creates a moving highlight around the entire
+ * disclosure. The dark inset layer keeps the text crisp while leaving a
+ * two-pixel animated yellow perimeter visible around the edge.
+ */
+.authority-plain-language::before {
+  position: absolute;
+  inset: -320%;
+  z-index: -2;
+  background: conic-gradient(
+    from 0turn,
+    transparent 0 40%,
+    rgba(255, 216, 107, 0.18) 44%,
+    #ffd86b 48%,
+    #fff4b2 50%,
+    #ffd86b 52%,
+    rgba(255, 216, 107, 0.16) 56%,
+    transparent 60% 100%
+  );
+  content: "";
+  animation: authority-plain-language-neon-scroll 3.2s linear infinite;
+}
+
+.authority-plain-language::after {
+  position: absolute;
+  inset: 2px;
+  z-index: -1;
+  border-radius: 12px;
+  background:
+    linear-gradient(105deg, rgba(255, 216, 107, 0.045), transparent 48%),
+    rgba(5, 11, 19, 0.98);
+  content: "";
+}
+
+@keyframes authority-plain-language-neon-scroll {
+  to {
+    transform: rotate(1turn);
+  }
 }
 
 .authority-plain-language summary {
-  padding-top: 12px;
-  color: var(--cyan);
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  min-height: 66px;
+  padding: 14px 20px;
+  color: #fff0a1;
   cursor: pointer;
-  font-size: 9px;
+  font-size: 18px;
   font-weight: 800;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.035em;
+  line-height: 1.35;
+  text-shadow: 0 0 16px rgba(255, 216, 107, 0.24);
+}
+
+.authority-plain-language summary::-webkit-details-marker {
+  display: none;
+}
+
+.authority-plain-language summary::marker {
+  content: "";
+}
+
+.authority-plain-language summary::before {
+  display: inline-block;
+  margin-right: 12px;
+  color: #ffd86b;
+  content: "\25B8";
+  font-size: 20px;
+  text-shadow: 0 0 12px rgba(255, 216, 107, 0.58);
+  transition: transform 180ms ease;
+}
+
+.authority-plain-language[open] summary::before {
+  transform: rotate(90deg);
+}
+
+.authority-plain-language summary:focus-visible {
+  outline: 2px solid #fff4b2;
+  outline-offset: -6px;
 }
 
 .authority-plain-language p {
-  margin: 10px 0 0;
-  color: #ccd6e5;
-  font-size: 11px;
-  line-height: 1.55;
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: 2px 20px 22px;
+  border-top: 1px solid rgba(255, 216, 107, 0.16);
+  color: #e6edf7;
+  font-size: 18px;
+  line-height: 1.7;
 }
 
 .authority-ready-button {
@@ -435,5 +521,15 @@
   .authority-dial {
     width: 62px;
     height: 62px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .authority-plain-language::before {
+    animation: none;
+  }
+
+  .authority-plain-language summary::before {
+    transition: none;
   }
 }
