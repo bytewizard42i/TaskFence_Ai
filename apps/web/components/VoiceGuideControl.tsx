@@ -19,7 +19,26 @@ export function VoiceGuideControl({
       ? "SPEAKING"
       : isEnabled
         ? "Ai VOICE ON"
-        : "Ai VOICE";
+        : "Ai VOICE OFF";
+  const voiceActivityGlyph = !isAvailable
+    ? "--"
+    : isSpeaking
+      ? "))))"
+      : isEnabled
+        ? ")))"
+        : "))";
+  const compactStatusLabel = !isAvailable
+    ? "WAIT"
+    : isSpeaking
+      ? "TALK"
+      : isEnabled
+        ? "ON"
+        : "OFF";
+  const interactionLabel = !isAvailable
+    ? "TaskFence Ai voice is unavailable in this browser"
+    : isEnabled
+      ? "TaskFence Ai voice is on. Press to mute it."
+      : "TaskFence Ai voice is off. Press to enable it.";
 
   return (
     <button
@@ -28,16 +47,20 @@ export function VoiceGuideControl({
       onClick={onToggle}
       disabled={!isAvailable}
       aria-pressed={isEnabled}
+      aria-label={interactionLabel}
       title={
         selectedVoiceName === null
-          ? "Enable the preferred TaskFence Ai voice available in this browser"
+          ? interactionLabel
           : `Browser voice: ${selectedVoiceName}`
       }
     >
       <span className="voice-guide-icon" aria-hidden="true">
-        {isSpeaking ? ")))" : "))"}
+        {voiceActivityGlyph}
       </span>
-      <span>{statusLabel}</span>
+      <span className="voice-guide-status-label">{statusLabel}</span>
+      <span className="voice-guide-compact-status-label" aria-hidden="true">
+        {compactStatusLabel}
+      </span>
     </button>
   );
 }

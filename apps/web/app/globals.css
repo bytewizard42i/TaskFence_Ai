@@ -228,6 +228,10 @@ a:focus-visible {
   letter-spacing: -0.16em;
 }
 
+.voice-guide-compact-status-label {
+  display: none;
+}
+
 .header-local-agent,
 .demo-mode-pill,
 .eyebrow,
@@ -348,15 +352,20 @@ h2 {
     display: none;
   }
 
-  .voice-guide-control > span:last-child {
+  .voice-guide-status-label {
     display: none;
   }
 
+  .voice-guide-compact-status-label {
+    display: inline;
+  }
+
   .voice-guide-control {
-    min-width: 44px;
+    min-width: 66px;
     min-height: 44px;
     justify-content: center;
-    padding-inline: 0;
+    gap: 6px;
+    padding-inline: 8px;
   }
 
   h1 {

@@ -7,6 +7,7 @@ import {
 } from "../lib/taskfence-voice-guide-configuration";
 
 const DEFAULT_HOVER_NARRATION_DELAY_MILLISECONDS = 700;
+const IMMEDIATE_NARRATION_BROWSER_QUEUE_SETTLE_MILLISECONDS = 300;
 const BRITISH_ENGLISH_LANGUAGE_TAGS = ["en-gb", "en-uk"];
 const PREFERRED_WOMANS_VOICE_NAME_PATTERN =
   /female|hazel|susan|sonia|libby|abbi|maisie|mia|serena|kate|fiona|samantha|zira|ava|aria|jenny|victoria|moira/i;
@@ -70,6 +71,12 @@ export function useBritishVoiceGuide() {
     undefined,
   );
   const pendingNarrationTimerReference = useRef<number | null>(null);
+  const pendingImmediateNarrationStartTimerReference = useRef<number | null>(
+    null,
+  );
+  const pendingImmediateNarrationStartCallbackReference = useRef<
+    (() => void) | null
+  >(null);
   const activeImmediateNarrationSettlementReference = useRef<
     (() => void) | null
   >(null);
@@ -98,15 +105,77 @@ export function useBritishVoiceGuide() {
       refreshAvailableVoices,
     );
 
+    const prepareSpeechEngineDuringUserInteraction = () => {
+      /*
+       * Mobile browsers are stricter about audible output before a tap. A
+       * touch or pointer interaction is our legitimate opportunity to resume
+       * the browser-local speech engine. If the welcome utterance is waiting
+       * for Chrome's queue-settle delay, start it inside that same trusted user
+       * interaction instead of waiting for the timer.
+       */
+      const pendingImmediateNarrationStart =
+        pendingImmediateNarrationStartCallbackReference.current;
+      if (pendingImmediateNarrationStart === null) {
+        window.speechSynthesis.resume();
+        return;
+      }
+
+      if (pendingImmediateNarrationStartTimerReference.current !== null) {
+        window.clearTimeout(
+          pendingImmediateNarrationStartTimerReference.current,
+        );
+        pendingImmediateNarrationStartTimerReference.current = null;
+      }
+      pendingImmediateNarrationStartCallbackReference.current = null;
+      pendingImmediateNarrationStart();
+    };
+
+    window.addEventListener(
+      "pointerdown",
+      prepareSpeechEngineDuringUserInteraction,
+      { capture: true, passive: true },
+    );
+    window.addEventListener(
+      "pointerup",
+      prepareSpeechEngineDuringUserInteraction,
+      { capture: true, passive: true },
+    );
+    window.addEventListener(
+      "keydown",
+      prepareSpeechEngineDuringUserInteraction,
+      true,
+    );
+
     return () => {
       window.speechSynthesis.removeEventListener(
         "voiceschanged",
         refreshAvailableVoices,
       );
+      window.removeEventListener(
+        "pointerdown",
+        prepareSpeechEngineDuringUserInteraction,
+        true,
+      );
+      window.removeEventListener(
+        "pointerup",
+        prepareSpeechEngineDuringUserInteraction,
+        true,
+      );
+      window.removeEventListener(
+        "keydown",
+        prepareSpeechEngineDuringUserInteraction,
+        true,
+      );
       window.speechSynthesis.cancel();
       if (pendingNarrationTimerReference.current !== null) {
         window.clearTimeout(pendingNarrationTimerReference.current);
       }
+      if (pendingImmediateNarrationStartTimerReference.current !== null) {
+        window.clearTimeout(
+          pendingImmediateNarrationStartTimerReference.current,
+        );
+      }
+      pendingImmediateNarrationStartCallbackReference.current = null;
     };
   }, []);
 
@@ -115,6 +184,13 @@ export function useBritishVoiceGuide() {
       window.clearTimeout(pendingNarrationTimerReference.current);
       pendingNarrationTimerReference.current = null;
     }
+    if (pendingImmediateNarrationStartTimerReference.current !== null) {
+      window.clearTimeout(
+        pendingImmediateNarrationStartTimerReference.current,
+      );
+      pendingImmediateNarrationStartTimerReference.current = null;
+    }
+    pendingImmediateNarrationStartCallbackReference.current = null;
     if ("speechSynthesis" in window) {
       window.speechSynthesis.cancel();
     }
@@ -160,6 +236,13 @@ export function useBritishVoiceGuide() {
         window.clearTimeout(pendingNarrationTimerReference.current);
         pendingNarrationTimerReference.current = null;
       }
+      if (pendingImmediateNarrationStartTimerReference.current !== null) {
+        window.clearTimeout(
+          pendingImmediateNarrationStartTimerReference.current,
+        );
+        pendingImmediateNarrationStartTimerReference.current = null;
+      }
+      pendingImmediateNarrationStartCallbackReference.current = null;
       window.speechSynthesis.cancel();
       const settleInterruptedNarration =
         activeImmediateNarrationSettlementReference.current;
@@ -191,10 +274,6 @@ export function useBritishVoiceGuide() {
       utterance.pitch = TASKFENCE_SPEECH_PITCH;
       utterance.volume = 1;
 
-      if (selectedVoiceReference.current !== undefined) {
-        utterance.voice = selectedVoiceReference.current;
-      }
-
       utterance.onstart = () => setVoiceGuideIsSpeaking(true);
       utterance.onend = () => {
         setVoiceGuideIsSpeaking(false);
@@ -204,7 +283,49 @@ export function useBritishVoiceGuide() {
         setVoiceGuideIsSpeaking(false);
         settleThisNarration();
       };
-      window.speechSynthesis.speak(utterance);
+      /*
+       * Chrome can silently discard a cold-start utterance when cancel() and
+       * speak() occur in the same browser task. The short delay lets Chrome
+       * clear its prior speech queue and gives its asynchronously populated
+       * desktop voice list time to emit `voiceschanged`. We deliberately read
+       * the selected voice inside the timer so the welcome narration can use a
+       * voice that became available after this function was first called.
+       */
+      const startImmediateNarration = () => {
+        // A newer narration or explicit cancellation owns the speech engine
+        // now, so this older delayed request must never start.
+        if (
+          activeImmediateNarrationSettlementReference.current !==
+          settleThisNarration
+        ) {
+          return;
+        }
+
+        if (selectedVoiceReference.current !== undefined) {
+          utterance.voice = selectedVoiceReference.current;
+        }
+
+        window.speechSynthesis.resume();
+        window.speechSynthesis.speak(utterance);
+      };
+
+      pendingImmediateNarrationStartCallbackReference.current =
+        startImmediateNarration;
+      pendingImmediateNarrationStartTimerReference.current = window.setTimeout(
+        () => {
+          pendingImmediateNarrationStartTimerReference.current = null;
+          if (
+            pendingImmediateNarrationStartCallbackReference.current !==
+            startImmediateNarration
+          ) {
+            return;
+          }
+
+          pendingImmediateNarrationStartCallbackReference.current = null;
+          startImmediateNarration();
+        },
+        IMMEDIATE_NARRATION_BROWSER_QUEUE_SETTLE_MILLISECONDS,
+      );
       return true;
     },
     [voiceGuideIsEnabled],
