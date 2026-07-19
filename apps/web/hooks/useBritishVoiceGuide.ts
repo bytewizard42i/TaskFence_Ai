@@ -7,7 +7,7 @@ import {
 } from "../lib/taskfence-voice-guide-configuration";
 
 const DEFAULT_HOVER_NARRATION_DELAY_MILLISECONDS = 700;
-const IMMEDIATE_NARRATION_BROWSER_QUEUE_SETTLE_MILLISECONDS = 300;
+const IMMEDIATE_NARRATION_BROWSER_QUEUE_SETTLE_MILLISECONDS = 450;
 const BRITISH_ENGLISH_LANGUAGE_TAGS = ["en-gb", "en-uk"];
 const PREFERRED_WOMANS_VOICE_NAME_PATTERN =
   /female|hazel|susan|sonia|libby|abbi|maisie|mia|serena|kate|fiona|samantha|zira|ava|aria|jenny|victoria|moira/i;
