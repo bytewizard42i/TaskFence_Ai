@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { TaskFenceAgentVideoStateIdentifier } from "../lib/taskfence-agent-state-presentation";
 import { TaskFenceAgentStage } from "./TaskFenceAgentStage";
 
 interface CompactClaraWelcomeStageProps {
   authoritativeEventIdentifier: string;
   authoritativeStateIdentifier: TaskFenceAgentVideoStateIdentifier;
-  onFirstVisibleEntry: () => void;
+  onWelcomeActivationRequested: () => void;
   onStatePlaybackEnded: (
     completedStateIdentifier: TaskFenceAgentVideoStateIdentifier,
   ) => void;
@@ -24,14 +24,23 @@ interface CompactClaraWelcomeStageProps {
 export function CompactClaraWelcomeStage({
   authoritativeEventIdentifier,
   authoritativeStateIdentifier,
-  onFirstVisibleEntry,
+  onWelcomeActivationRequested,
   onStatePlaybackEnded,
   onStatePlaybackStarted,
 }: CompactClaraWelcomeStageProps) {
   const welcomeStageVisibilityTargetReference =
     useRef<HTMLDivElement | null>(null);
+  const welcomeActivationCallbackReference = useRef(
+    onWelcomeActivationRequested,
+  );
   const visibleEntryHasBeenReportedReference = useRef(false);
   const welcomeStageIsSubstantiallyVisibleReference = useRef(false);
+  const [welcomeActivationIsAvailable, setWelcomeActivationIsAvailable] =
+    useState(false);
+
+  useEffect(() => {
+    welcomeActivationCallbackReference.current = onWelcomeActivationRequested;
+  }, [onWelcomeActivationRequested]);
 
   useEffect(() => {
     const welcomeStageVisibilityTarget =
@@ -40,21 +49,19 @@ export function CompactClaraWelcomeStage({
       return;
     }
 
-    function reportFirstVisibleEntry(): void {
+    function offerUserActivatedWelcome(): void {
       if (
         visibleEntryHasBeenReportedReference.current ||
         !welcomeStageIsSubstantiallyVisibleReference.current
       ) {
         return;
       }
-
-      visibleEntryHasBeenReportedReference.current = true;
-      onFirstVisibleEntry();
+      setWelcomeActivationIsAvailable(true);
     }
 
     if (!("IntersectionObserver" in window)) {
       welcomeStageIsSubstantiallyVisibleReference.current = true;
-      reportFirstVisibleEntry();
+      offerUserActivatedWelcome();
       return;
     }
 
@@ -65,11 +72,7 @@ export function CompactClaraWelcomeStage({
           currentEntry !== undefined && currentEntry.intersectionRatio >= 0.85;
 
         if (welcomeStageIsSubstantiallyVisibleReference.current) {
-          reportFirstVisibleEntry();
-        }
-
-        if (visibleEntryHasBeenReportedReference.current) {
-          visibilityObserver.disconnect();
+          offerUserActivatedWelcome();
         }
       },
       { threshold: [0, 0.85, 1] },
@@ -77,7 +80,20 @@ export function CompactClaraWelcomeStage({
 
     visibilityObserver.observe(welcomeStageVisibilityTarget);
     return () => visibilityObserver.disconnect();
-  }, [onFirstVisibleEntry]);
+  }, []);
+
+  function beginWelcomeFromUserActivation(): void {
+    if (
+      visibleEntryHasBeenReportedReference.current ||
+      !welcomeStageIsSubstantiallyVisibleReference.current
+    ) {
+      return;
+    }
+
+    visibleEntryHasBeenReportedReference.current = true;
+    setWelcomeActivationIsAvailable(false);
+    welcomeActivationCallbackReference.current();
+  }
 
   return (
     <div className="compact-clara-welcome-stage">
@@ -85,6 +101,17 @@ export function CompactClaraWelcomeStage({
         className="compact-clara-welcome-visibility-target"
         ref={welcomeStageVisibilityTargetReference}
       >
+        {welcomeActivationIsAvailable &&
+        authoritativeStateIdentifier === "idle" ? (
+          <button
+            className="clara-welcome-activation-button"
+            type="button"
+            onClick={beginWelcomeFromUserActivation}
+          >
+            <strong>Click for welcome</strong>
+            <span>Starts Clara&apos;s synchronized Ai narration</span>
+          </button>
+        ) : null}
         <TaskFenceAgentStage
           authoritativeStateIdentifier={authoritativeStateIdentifier}
           authoritativeEventIdentifier={authoritativeEventIdentifier}

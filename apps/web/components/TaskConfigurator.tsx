@@ -34,7 +34,7 @@ interface TaskConfiguratorProps {
   onToggleAlertSound: () => void;
   welcomeStageStateIdentifier: TaskFenceAgentVideoStateIdentifier;
   welcomeStageAuthoritativeEventIdentifier: string;
-  onWelcomeStageFirstVisibleEntry: () => void;
+  onWelcomeActivationRequested: () => void;
   onWelcomeStagePlaybackStarted: (
     startedStateIdentifier: TaskFenceAgentVideoStateIdentifier,
   ) => void;
@@ -64,7 +64,7 @@ export function TaskConfigurator({
   onToggleAlertSound,
   welcomeStageStateIdentifier,
   welcomeStageAuthoritativeEventIdentifier,
-  onWelcomeStageFirstVisibleEntry,
+  onWelcomeActivationRequested,
   onWelcomeStagePlaybackStarted,
   onWelcomeStagePlaybackEnded,
   turnstileSiteKey,
@@ -110,7 +110,7 @@ export function TaskConfigurator({
           authoritativeEventIdentifier={
             welcomeStageAuthoritativeEventIdentifier
           }
-          onFirstVisibleEntry={onWelcomeStageFirstVisibleEntry}
+          onWelcomeActivationRequested={onWelcomeActivationRequested}
           onStatePlaybackStarted={onWelcomeStagePlaybackStarted}
           onStatePlaybackEnded={onWelcomeStagePlaybackEnded}
         />

@@ -49,9 +49,88 @@
   padding-block: 22px;
 }
 
+.compact-clara-welcome-visibility-target {
+  position: relative;
+}
+
+.clara-welcome-activation-button {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  gap: 7px;
+  width: 100%;
+  padding: 18px;
+  place-content: center;
+  border: 1px solid rgba(255, 224, 92, 0.82);
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(86, 230, 255, 0.17), transparent 45%),
+    rgba(2, 8, 15, 0.78);
+  box-shadow:
+    inset 0 0 28px rgba(86, 230, 255, 0.08),
+    0 0 24px rgba(255, 224, 92, 0.12);
+  color: #fff0a1;
+  cursor: pointer;
+  text-align: center;
+  backdrop-filter: blur(3px);
+  transition:
+    background 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+.clara-welcome-activation-button:hover {
+  transform: translateY(-1px);
+  background:
+    radial-gradient(circle at 50% 42%, rgba(86, 230, 255, 0.23), transparent 48%),
+    rgba(2, 8, 15, 0.84);
+  box-shadow:
+    inset 0 0 32px rgba(86, 230, 255, 0.11),
+    0 0 30px rgba(255, 224, 92, 0.18);
+}
+
+.clara-welcome-activation-button:hover + .agent-state-stage.configuration,
+.clara-welcome-activation-button:focus-visible + .agent-state-stage.configuration {
+  border-color: rgba(255, 240, 161, 0.95);
+  box-shadow:
+    0 0 0 1px rgba(255, 224, 92, 0.3),
+    0 0 24px rgba(255, 224, 92, 0.28),
+    0 0 48px rgba(86, 230, 255, 0.2);
+  filter: saturate(1.14) brightness(1.06);
+}
+
+.clara-welcome-activation-button:focus-visible {
+  outline: 3px solid #fff4b2;
+  outline-offset: 4px;
+}
+
+.clara-welcome-activation-button strong {
+  color: #fff4b2;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-shadow:
+    0 0 8px rgba(255, 244, 178, 0.72),
+    0 0 18px rgba(255, 224, 92, 0.42);
+  text-transform: uppercase;
+}
+
+.clara-welcome-activation-button span {
+  color: #c7d7e8;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.45;
+  text-transform: uppercase;
+}
+
 .compact-clara-welcome-stage .agent-state-stage.configuration {
   margin-top: 0;
   border-radius: 14px;
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    filter 180ms ease;
 }
 
 .compact-clara-welcome-stage .agent-state-stage-header {

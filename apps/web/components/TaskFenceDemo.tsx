@@ -49,6 +49,7 @@ export function TaskFenceDemo() {
   const voiceGuide = useBritishVoiceGuide();
   const boundaryAlertSound = useBoundaryAlertSound();
   const welcomeSequenceHasBeenInitiatedReference = useRef(false);
+  const welcomeNarrationRequestHasBeenHandledReference = useRef(false);
   const narratedTerminalOutcomeReference = useRef<string | null>(null);
   const agentStagePresentationCompletionHandlerReference = useRef<
     (completedStateIdentifier: TaskFenceAgentVideoStateIdentifier) => void
@@ -431,6 +432,11 @@ export function TaskFenceDemo() {
       activeScreen === "configure" &&
       startedStateIdentifier === "welcome"
     ) {
+      if (welcomeNarrationRequestHasBeenHandledReference.current) {
+        return;
+      }
+
+      welcomeNarrationRequestHasBeenHandledReference.current = true;
       const welcomeNarrationStarted = voiceGuide.speakImmediately(
         agentStatePresentation.browserNarration,
         {
@@ -456,14 +462,34 @@ export function TaskFenceDemo() {
     });
   }
 
-  function initiateWelcomeWhenCompactStageFirstEntersViewport(): void {
+  function initiateWelcomeFromUserActivation(): void {
     if (welcomeSequenceHasBeenInitiatedReference.current) {
       return;
     }
 
     welcomeSequenceHasBeenInitiatedReference.current = true;
+    welcomeNarrationRequestHasBeenHandledReference.current = true;
     setWelcomeNarrationHasSettled(false);
     setWelcomeVideoPlaybackHasEnded(false);
+
+    /*
+     * Desktop browsers permit muted video to autoplay but may block speech
+     * that begins only because an IntersectionObserver fired. Starting the
+     * narration directly from Clara's explicit welcome button gives the
+     * browser the user activation it requires while the later video `onPlay`
+     * callback remains presentation-only and cannot duplicate this sentence.
+     */
+    const welcomePresentation = getTaskFenceAgentStatePresentation("welcome");
+    const welcomeNarrationStarted = voiceGuide.speakImmediately(
+      welcomePresentation.browserNarration,
+      {
+        onNarrationSettled: () => setWelcomeNarrationHasSettled(true),
+      },
+    );
+    if (!welcomeNarrationStarted) {
+      setWelcomeNarrationHasSettled(true);
+    }
+
     setConfigurationAgentStageStateIdentifier("welcome");
   }
 
@@ -818,9 +844,7 @@ export function TaskFenceDemo() {
             welcomeStageAuthoritativeEventIdentifier={
               agentStageAuthoritativeEventIdentifier
             }
-            onWelcomeStageFirstVisibleEntry={
-              initiateWelcomeWhenCompactStageFirstEntersViewport
-            }
+            onWelcomeActivationRequested={initiateWelcomeFromUserActivation}
             onWelcomeStagePlaybackStarted={narrateAgentStagePlayback}
             onWelcomeStagePlaybackEnded={handleAgentStagePlaybackEnded}
             turnstileSiteKey={configuredTurnstileSiteKey}
