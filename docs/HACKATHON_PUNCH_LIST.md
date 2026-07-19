@@ -176,6 +176,14 @@ the same claim.
   anomaly detection, and a persistent automatic circuit breaker.
 - [ ] Connect the signed security-alert webhook to a private n8n email workflow
   and verify email delivery end to end.
+  - [x] Deploy pinned n8n 2.30.5 beside the broker on the private Docker
+    network, with its editor bound only to VPS localhost.
+  - [x] Import the inactive TaskFence workflow that verifies the byte-exact
+    HMAC body, validates the reduced disclosure shape, and deduplicates only
+    after Gmail accepts delivery.
+  - [ ] Attach and authorize John's Gmail OAuth credential.
+  - [ ] Activate the workflow and prove invalid signature rejection, one valid
+    email, duplicate acknowledgement, and broker outbox completion.
 - [x] Perform a deliberate isolated warning and shutdown drill against the final
   container image without attaching external Ai or payment credentials.
 - [ ] Prevent arbitrary prompts and arbitrary payment amounts from reaching the

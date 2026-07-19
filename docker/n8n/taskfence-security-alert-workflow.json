@@ -1,0 +1,216 @@
+{
+  "id": "26fdd3ce-8ed6-4b6b-ae5b-fb8d488f928e",
+  "name": "TaskFence Ai - Verified Security Alert Email",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "taskfence-security-alerts",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "id": "6da2db7c-568f-44ec-96b7-73d8fd652926",
+      "name": "Receive Signed TaskFence Alert",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -760,
+        0
+      ],
+      "webhookId": "9f2be2b4-7f78-4f81-b49b-211f5ff430c6"
+    },
+    {
+      "parameters": {
+        "jsCode": "const crypto = require('crypto');\n\nconst incomingWebhookItem = $input.first();\nconst incomingHeaders = incomingWebhookItem.json.headers ?? {};\nconst incomingBinaryBody = incomingWebhookItem.binary?.data?.data;\nconst configuredHmacSecret = $env.TASKFENCE_SECURITY_ALERT_WEBHOOK_HMAC_SECRET;\n\nif (typeof configuredHmacSecret !== 'string' || configuredHmacSecret.length < 32) {\n  throw new Error('TaskFence alert verification is not configured.');\n}\nif (typeof incomingBinaryBody !== 'string' || incomingBinaryBody.length === 0) {\n  throw new Error('TaskFence alert rejected because the exact request body is unavailable.');\n}\n\nconst exactRequestBody = Buffer.from(incomingBinaryBody, 'base64').toString('utf8');\nconst suppliedSignatureHeader = incomingHeaders['x-taskfence-signature'];\nconst suppliedEventIdentifierHeader = incomingHeaders['x-taskfence-event-id'];\n\nif (typeof suppliedSignatureHeader !== 'string' || !/^sha256=[0-9a-f]{64}$/i.test(suppliedSignatureHeader)) {\n  throw new Error('TaskFence alert rejected because its signature header is invalid.');\n}\n\nconst expectedSignatureHex = crypto\n  .createHmac('sha256', configuredHmacSecret)\n  .update(exactRequestBody, 'utf8')\n  .digest('hex');\nconst suppliedSignatureHex = suppliedSignatureHeader.slice('sha256='.length).toLowerCase();\nconst expectedSignatureBytes = Buffer.from(expectedSignatureHex, 'hex');\nconst suppliedSignatureBytes = Buffer.from(suppliedSignatureHex, 'hex');\n\nif (\n  expectedSignatureBytes.length !== suppliedSignatureBytes.length ||\n  !crypto.timingSafeEqual(expectedSignatureBytes, suppliedSignatureBytes)\n) {\n  throw new Error('TaskFence alert rejected because its HMAC verification failed.');\n}\n\nlet verifiedAlertPayload;\ntry {\n  verifiedAlertPayload = JSON.parse(exactRequestBody);\n} catch {\n  throw new Error('TaskFence alert rejected because its body is not valid JSON.');\n}\n\nconst allowedPayloadProperties = [\n  'eventId',\n  'eventType',\n  'occurredAt',\n  'schemaVersion',\n  'severity',\n  'source',\n  'summary',\n].sort();\nconst receivedPayloadProperties = Object.keys(verifiedAlertPayload).sort();\nif (JSON.stringify(receivedPayloadProperties) !== JSON.stringify(allowedPayloadProperties)) {\n  throw new Error('TaskFence alert rejected because its disclosure shape is not approved.');\n}\n\nconst allowedEventTypes = new Set([\n  'client-rate-limit-reached',\n  'concurrency-limit-reached',\n  'daily-budget-reached',\n  'daily-budget-storage-unavailable',\n  'invalid-trusted-clock',\n  'invalid-browser-origin',\n  'oversized-request-body',\n  'circuit-breaker-opened',\n]);\nconst allowedSeverities = new Set(['warning', 'critical']);\nconst eventIdentifierIsValid =\n  typeof verifiedAlertPayload.eventId === 'string' &&\n  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(verifiedAlertPayload.eventId);\nconst occurredAtMilliseconds = Date.parse(verifiedAlertPayload.occurredAt);\n\nif (verifiedAlertPayload.schemaVersion !== '1.0') {\n  throw new Error('TaskFence alert rejected because its schema version is unsupported.');\n}\nif (verifiedAlertPayload.source !== 'taskfence-public-demo-security') {\n  throw new Error('TaskFence alert rejected because its source is untrusted.');\n}\nif (!eventIdentifierIsValid || suppliedEventIdentifierHeader !== verifiedAlertPayload.eventId) {\n  throw new Error('TaskFence alert rejected because its event identifier is invalid.');\n}\nif (!allowedEventTypes.has(verifiedAlertPayload.eventType)) {\n  throw new Error('TaskFence alert rejected because its event type is not approved.');\n}\nif (!allowedSeverities.has(verifiedAlertPayload.severity)) {\n  throw new Error('TaskFence alert rejected because its severity is invalid.');\n}\nif (!Number.isFinite(occurredAtMilliseconds) || typeof verifiedAlertPayload.occurredAt !== 'string' || verifiedAlertPayload.occurredAt.length > 64) {\n  throw new Error('TaskFence alert rejected because its occurrence time is invalid.');\n}\nif (\n  typeof verifiedAlertPayload.summary !== 'string' ||\n  verifiedAlertPayload.summary.length < 1 ||\n  verifiedAlertPayload.summary.length > 300 ||\n  /[\\r\\n]/.test(verifiedAlertPayload.summary)\n) {\n  throw new Error('TaskFence alert rejected because its summary is unsafe.');\n}\n\nconst workflowState = $getWorkflowStaticData('global');\nconst deliveredEventIdentifiers = Array.isArray(workflowState.deliveredEventIdentifiers)\n  ? workflowState.deliveredEventIdentifiers\n  : [];\n\nreturn [{\n  json: {\n    ...verifiedAlertPayload,\n    isAlreadyDelivered: deliveredEventIdentifiers.includes(verifiedAlertPayload.eventId),\n  },\n}];"
+      },
+      "id": "76fbe13b-997d-4868-9e3d-6765ed782daa",
+      "name": "Verify Signature and Disclosure Shape",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -520,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7f413c30-ad38-4e59-befd-44c894ddaa60",
+              "leftValue": "={{ $json.isAlreadyDelivered }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "4907f00f-9bd3-46ec-8608-f7db25eb6d88",
+      "name": "Already Delivered?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -280,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $env.TASKFENCE_ALERT_RECIPIENT_EMAIL }}",
+        "subject": "=TaskFence {{ $json.severity.toUpperCase() }}: {{ $json.eventType }}",
+        "emailType": "text",
+        "message": "=TaskFence Ai contained a public-demo security event.\n\nSeverity: {{ $json.severity }}\nEvent type: {{ $json.eventType }}\nOccurred at: {{ $json.occurredAt }}\nEvent ID: {{ $json.eventId }}\nSummary: {{ $json.summary }}\n\nContainment and the persistent circuit breaker operate independently of this email. Inspect the VPS safety status before resetting anything.",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "TaskFence Ai Safety Circuit"
+        }
+      },
+      "id": "97f908df-5245-4e4c-91e9-5f4e71d7d4c3",
+      "name": "Send Reduced Alert Through Gmail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -20,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const verifiedAlert = $('Verify Signature and Disclosure Shape').first().json;\nconst workflowState = $getWorkflowStaticData('global');\nconst deliveredEventIdentifiers = Array.isArray(workflowState.deliveredEventIdentifiers)\n  ? workflowState.deliveredEventIdentifiers\n  : [];\n\nworkflowState.deliveredEventIdentifiers = [\n  ...deliveredEventIdentifiers.filter((eventIdentifier) => eventIdentifier !== verifiedAlert.eventId),\n  verifiedAlert.eventId,\n].slice(-1000);\n\nreturn [{\n  json: {\n    accepted: true,\n    duplicate: false,\n    eventId: verifiedAlert.eventId,\n  },\n}];"
+      },
+      "id": "26117ca3-c3d5-4496-9ab7-8c0f3a99eb5d",
+      "name": "Record Delivered Event Identifier",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { accepted: true, duplicate: false, eventId: $json.eventId } }}",
+        "options": {
+          "responseCode": 202
+        }
+      },
+      "id": "d50229a1-ec07-42b5-90dd-673a0ecda896",
+      "name": "Acknowledge Accepted Alert",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        460,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { accepted: true, duplicate: true, eventId: $json.eventId } }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "0053e20c-52a9-424f-a524-1c94f3ee0295",
+      "name": "Acknowledge Previously Delivered Alert",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -20,
+        -120
+      ]
+    }
+  ],
+  "connections": {
+    "Receive Signed TaskFence Alert": {
+      "main": [
+        [
+          {
+            "node": "Verify Signature and Disclosure Shape",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Signature and Disclosure Shape": {
+      "main": [
+        [
+          {
+            "node": "Already Delivered?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Already Delivered?": {
+      "main": [
+        [
+          {
+            "node": "Acknowledge Previously Delivered Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Reduced Alert Through Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Reduced Alert Through Gmail": {
+      "main": [
+        [
+          {
+            "node": "Record Delivered Event Identifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Delivered Event Identifier": {
+      "main": [
+        [
+          {
+            "node": "Acknowledge Accepted Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false
+  },
+  "active": false,
+  "versionId": "4b7ee1a9-462b-4f49-a699-cb69a24609df",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

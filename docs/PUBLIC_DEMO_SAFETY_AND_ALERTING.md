@@ -7,8 +7,11 @@ reachable only through `127.0.0.1` on that server. The public website is not yet
 connected to it. The production public-demo switch defaults off.
 
 The broker-side safety controls in this document are implemented and tested.
-The n8n email workflow is designed but not yet connected, so no email-delivery
-claim should be made until that workflow passes its own end-to-end test.
+A pinned n8n 2.30.5 container and the inactive verified-alert workflow are now
+deployed privately on the same VPS Docker network. The n8n editor binds only to
+VPS localhost. Gmail OAuth is not attached and the workflow is not active, so
+no email-delivery claim should be made until the complete workflow passes its
+end-to-end test.
 
 ## Plain-English behavior
 
@@ -47,6 +50,14 @@ attached to the drill container.
 
 The real private broker remained separate, healthy, disabled for public
 provider runs, and unaffected by the temporary drill.
+
+On July 19, 2026, the private n8n alerting runtime was deployed without
+restarting the broker. The server verification showed both containers healthy,
+the broker on `127.0.0.1:3100`, n8n on `127.0.0.1:5678`, and exactly one
+inactive workflow named `TaskFence Ai - Verified Security Alert Email`. The
+deployed n8n image identifier was
+`sha256:450853cd21a2ce36587c4c860eb26927c1ceba9496bf55f4c213b5d3a6dc8c6f`.
+No Gmail credential was attached.
 
 ## Enforced limits
 
@@ -97,6 +108,13 @@ The n8n workflow must:
 4. send a concise email with severity, event type, time, and summary;
 5. return a successful status only after the workflow accepts responsibility
    for delivery.
+
+The tracked workflow implements these rules but deliberately ships inactive.
+It reads the Webhook node's raw binary body, recomputes HMAC-SHA256 with Node's
+built-in `crypto` module, compares equal-length digests with
+`timingSafeEqual`, rejects unexpected payload properties, and records an event
+identifier as delivered only after the Gmail node succeeds. The recipient,
+encryption key, HMAC secret, and Gmail OAuth credential remain outside Git.
 
 TaskFence retries failed webhook delivery with exponential backoff. Delivered
 events remain evidence in SQLite; a failed webhook never closes the circuit.

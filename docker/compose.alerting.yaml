@@ -1,0 +1,93 @@
+services:
+  taskfence-alerting-n8n:
+    # Pin the image so a routine restart cannot silently introduce a new n8n
+    # release into the security-alert path. Upgrade this version deliberately
+    # and rerun the signed-webhook drill before deployment.
+    image: n8nio/n8n:2.30.5
+    container_name: taskfence-alerting-n8n
+    restart: unless-stopped
+
+    # This ignored file is created only on the approved host. It contains the
+    # n8n encryption key, the TaskFence HMAC secret, and the alert recipient.
+    env_file:
+      - path: ./taskfence-n8n.env
+        required: true
+
+    environment:
+      N8N_PORT: "5678"
+      N8N_LISTEN_ADDRESS: "0.0.0.0"
+      N8N_PROTOCOL: "http"
+      N8N_HOST: "n8n"
+      N8N_WEBHOOK_URL: "http://n8n:5678/"
+      GENERIC_TIMEZONE: "America/New_York"
+      TZ: "America/New_York"
+
+      # The alert verifier uses only Node's built-in crypto module. External
+      # packages remain unavailable to workflow code.
+      NODE_FUNCTION_ALLOW_BUILTIN: "crypto"
+      NODE_FUNCTION_ALLOW_EXTERNAL: ""
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+      N8N_BLOCK_FILE_ACCESS_TO_N8N_FILES: "true"
+      N8N_UNVERIFIED_PACKAGES_ENABLED: "false"
+      N8N_RUNNERS_TASK_TIMEOUT: "60"
+      N8N_COMPRESSION_NODE_MAX_DECOMPRESSED_SIZE_BYTES: "268435456"
+      N8N_COMPRESSION_NODE_MAX_ZIP_ENTRIES: "1000"
+
+      # Minimize telemetry and retained execution data. Failed executions stay
+      # available briefly for diagnosis, while successful alert bodies are not
+      # stored in the execution history.
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_TEMPLATES_ENABLED: "false"
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
+      EXECUTIONS_DATA_SAVE_ON_SUCCESS: "none"
+      EXECUTIONS_DATA_SAVE_ON_ERROR: "all"
+      EXECUTIONS_DATA_SAVE_MANUAL_EXECUTIONS: "false"
+      EXECUTIONS_DATA_PRUNE: "true"
+      EXECUTIONS_DATA_MAX_AGE: "168"
+
+    # The editor is not internet-facing. John reaches it through an SSH tunnel
+    # until a separately authenticated Cloudflare administrative route exists.
+    ports:
+      - "127.0.0.1:${TASKFENCE_N8N_HOST_PORT:-5678}:5678"
+
+    volumes:
+      - taskfence-alerting-n8n-data:/home/node/.n8n
+      # Workflow artifacts are mounted read-only for deterministic CLI import.
+      # n8n's mutable database remains isolated in its named data volume.
+      - ./n8n:/opt/taskfence-n8n:ro
+
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=128m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 256
+    mem_limit: 1536m
+    cpus: 1.0
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "wget --spider --quiet http://127.0.0.1:5678/healthz || exit 1"
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 45s
+
+    networks:
+      default:
+        aliases:
+          - n8n
+
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+volumes:
+  taskfence-alerting-n8n-data:
+    name: taskfence-alerting-n8n-data

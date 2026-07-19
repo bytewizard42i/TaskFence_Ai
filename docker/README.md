@@ -39,3 +39,41 @@ The action ledger remains in memory for the current hackathon demonstration.
 Only the abuse-control budget is durable. Durable action-ledger storage must be
 added explicitly with a migration and recovery test before TaskFence makes
 broader persistence claims.
+
+## Private n8n safety-alert subscriber
+
+The optional alerting extension runs n8n on the same private Docker network as
+the broker. Its editor binds only to VPS localhost, and the broker reaches the
+production webhook through the private hostname `n8n`.
+
+Prepare the ignored host-only environment file, then start both compose files:
+
+```bash
+cp docker/taskfence-n8n.env.example docker/taskfence-n8n.env
+chmod 600 docker/taskfence-n8n.env
+docker compose \
+  --file docker/compose.yaml \
+  --file docker/compose.alerting.yaml \
+  up --detach --build
+```
+
+Import
+`docker/n8n/taskfence-security-alert-workflow.json`, attach John's approved
+Gmail OAuth credential to the Gmail node, and activate the workflow only after
+the invalid-signature and valid-signature tests pass.
+
+The broker host-only environment then uses:
+
+```dotenv
+TASKFENCE_SECURITY_ALERT_WEBHOOK_URL=http://n8n:5678/webhook/taskfence-security-alerts
+TASKFENCE_SECURITY_ALERT_WEBHOOK_HMAC_SECRET=<same-random-secret-as-n8n>
+```
+
+Reach the private n8n editor from John's workstation with an SSH tunnel:
+
+```bash
+ssh -L 5678:127.0.0.1:5678 root@launchpad-01.taskfence.me
+```
+
+Then open `http://127.0.0.1:5678`. The localhost binding must remain in place
+until an authenticated Cloudflare administrative route is explicitly added.
