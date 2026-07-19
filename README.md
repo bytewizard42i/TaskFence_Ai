@@ -213,6 +213,22 @@ The strongest patterns were mined from John’s work across DIDz, AgenticDID, RW
 
 TaskFence is being built for the OpenAI Build Week Developer Tools track as a Codex security plugin and enforcement service.
 
+### Primary Codex build task
+
+| Field | Value |
+| --- | --- |
+| **Codex task identifier** | `019f7566-381c-7341-8419-061c148e5ce5` |
+| **Codex project folder** | `/mnt/c/Users/js/Documents/OpenAi-Hackathon` |
+| **Canonical TaskFence repository** | `/home/js/DIDzMonolith/taskFence_Ai` |
+| **Build evidence** | [Dear Judges](docs/dear-judges/README.md) |
+
+This is the primary Codex task in which the majority of TaskFence's product
+selection, architecture, protocol implementation, interface development,
+testing, media integration, and deployment work occurred. Before submission,
+the `/feedback` result from this task will be recorded in the judge evidence. If
+Codex returns a separate feedback Session ID, both identifiers will be preserved
+and the submission form will use the value required by the official rules.
+
 The integration model is intentionally simple:
 
 ```text
@@ -235,6 +251,8 @@ The useful agent experience remains intact. The authority to cause external effe
 | Document | Purpose | Status |
 | --- | --- | --- |
 | [Master Plan](docs/MASTER_PLAN.md) | Single source of truth, product plan, build sequence, acceptance gates, and instructions for the build | **Active** |
+| [Hackathon Punch List](docs/HACKATHON_PUNCH_LIST.md) | Current readiness audit, submission-critical priorities, cut list, owner handoffs, and deadline schedule | **Active execution checklist** |
+| [Dear Judges](docs/dear-judges/README.md) | Judge-facing index, primary Codex task identifier, evidence map, testing promise, and truth standard | **Submission packet in progress** |
 | [How Do We Control the Ai?](docs/HOW_DO_WE_CONTROL_THE_AI.md) | Plain-English explanation of capability containment, deterministic enforcement, fail-closed denial, and the guarantee boundary | **Active security explainer** |
 | [Proposed Architecture](docs/PROPOSED_ARCHITECTURE.md) | Runtime, service boundaries, data model, integrations, deployment, and technical decisions | **Active proposal** |
 | [DIDzM Safeguards Integration](docs/DIDZM_SAFEGUARDS_INTEGRATION.md) | Provenance-backed flow and safeguards adapted from HelixCTW, RWAz, DIDz, and DIDzM | **Active reference** |
