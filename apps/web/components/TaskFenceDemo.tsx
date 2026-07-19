@@ -36,6 +36,7 @@ import { VoiceGuideControl } from "./VoiceGuideControl";
 const taskPresets: DemoTaskPreset[] = DEMO_TASK_PRESETS;
 const narrationFallbackPresentationDurationMilliseconds = 6_250;
 const completedTimelineStepDwellMilliseconds = 420;
+const welcomeSequenceFailsafeDurationMilliseconds = 15_000;
 const configuredTurnstileSiteKey =
   process.env.NEXT_PUBLIC_TASKFENCE_TURNSTILE_SITE_KEY?.trim() || null;
 
@@ -91,6 +92,10 @@ export function TaskFenceDemo() {
     configurationAgentStageStateIdentifier,
     setConfigurationAgentStageStateIdentifier,
   ] = useState<TaskFenceAgentVideoStateIdentifier>("idle");
+  const [welcomeNarrationHasSettled, setWelcomeNarrationHasSettled] =
+    useState(false);
+  const [welcomeVideoPlaybackHasEnded, setWelcomeVideoPlaybackHasEnded] =
+    useState(false);
   const [
     reconsiderationAgentStageStateIdentifier,
     setReconsiderationAgentStageStateIdentifier,
@@ -218,6 +223,37 @@ export function TaskFenceDemo() {
       selectedTaskPreset.name,
     ],
   );
+
+  useEffect(() => {
+    if (
+      activeScreen !== "configure" ||
+      configurationAgentStageStateIdentifier !== "welcome"
+    ) {
+      return;
+    }
+
+    if (welcomeNarrationHasSettled && welcomeVideoPlaybackHasEnded) {
+      setConfigurationAgentStageStateIdentifier("idle");
+      return;
+    }
+
+    // Mobile browsers sometimes leave speech synthesis pending without
+    // emitting either completion or error. This bounded failsafe prevents a
+    // permanently stuck welcome while still allowing the full authored video
+    // and normal narration ample time to finish.
+    const welcomeSequenceFailsafeTimer = window.setTimeout(() => {
+      voiceGuide.cancelNarration();
+      setConfigurationAgentStageStateIdentifier("idle");
+    }, welcomeSequenceFailsafeDurationMilliseconds);
+
+    return () => window.clearTimeout(welcomeSequenceFailsafeTimer);
+  }, [
+    activeScreen,
+    configurationAgentStageStateIdentifier,
+    voiceGuide.cancelNarration,
+    welcomeNarrationHasSettled,
+    welcomeVideoPlaybackHasEnded,
+  ]);
 
   useEffect(() => {
     if (
@@ -391,6 +427,23 @@ export function TaskFenceDemo() {
       startedStateIdentifier,
     );
 
+    if (
+      activeScreen === "configure" &&
+      startedStateIdentifier === "welcome"
+    ) {
+      const welcomeNarrationStarted = voiceGuide.speakImmediately(
+        agentStatePresentation.browserNarration,
+        {
+          onNarrationSettled: () => setWelcomeNarrationHasSettled(true),
+        },
+      );
+
+      if (!welcomeNarrationStarted) {
+        setWelcomeNarrationHasSettled(true);
+      }
+      return;
+    }
+
     // Each authored video represents exactly one known state. Speaking the
     // narration attached to that state keeps the voice synchronized with the
     // presentation without asking the model to infer meaning from the clip.
@@ -409,6 +462,8 @@ export function TaskFenceDemo() {
     }
 
     welcomeSequenceHasBeenInitiatedReference.current = true;
+    setWelcomeNarrationHasSettled(false);
+    setWelcomeVideoPlaybackHasEnded(false);
     setConfigurationAgentStageStateIdentifier("welcome");
   }
 
@@ -566,14 +621,6 @@ export function TaskFenceDemo() {
     }
 
     if (
-      activeScreen === "configure" &&
-      completedStateIdentifier === "welcome"
-    ) {
-      setConfigurationAgentStageStateIdentifier("idle");
-      return;
-    }
-
-    if (
       lifecycleAgentStageStateOverride === "fence-resumed" &&
       completedStateIdentifier === "fence-resumed"
     ) {
@@ -606,6 +653,14 @@ export function TaskFenceDemo() {
   function handleAgentStagePlaybackEnded(
     completedStateIdentifier: TaskFenceAgentVideoStateIdentifier,
   ): void {
+    if (
+      activeScreen === "configure" &&
+      completedStateIdentifier === "welcome"
+    ) {
+      setWelcomeVideoPlaybackHasEnded(true);
+      return;
+    }
+
     if (
       voiceGuide.voiceGuideIsEnabled &&
       voiceGuide.speechSynthesisIsAvailable
@@ -743,7 +798,11 @@ export function TaskFenceDemo() {
             onStart={startRun}
             isStarting={isStarting}
             voiceGuideIsEnabled={voiceGuide.voiceGuideIsEnabled}
-            onNarrationSchedule={voiceGuide.scheduleNarration}
+            onNarrationSchedule={
+              configurationAgentStageStateIdentifier === "welcome"
+                ? () => undefined
+                : voiceGuide.scheduleNarration
+            }
             onNarrationCancel={voiceGuide.cancelScheduledNarration}
             parameterBreachTestIsEnabled={parameterBreachTestIsEnabled}
             onToggleParameterBreachTest={() =>

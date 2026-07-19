@@ -28,21 +28,21 @@ export function CompactClaraWelcomeStage({
   onStatePlaybackEnded,
   onStatePlaybackStarted,
 }: CompactClaraWelcomeStageProps) {
-  const welcomeStageContainerReference = useRef<HTMLDivElement | null>(null);
+  const welcomeStageVisibilityTargetReference =
+    useRef<HTMLDivElement | null>(null);
   const visibleEntryHasBeenReportedReference = useRef(false);
-  const userHasScrolledReference = useRef(false);
   const welcomeStageIsSubstantiallyVisibleReference = useRef(false);
 
   useEffect(() => {
-    const welcomeStageContainer = welcomeStageContainerReference.current;
-    if (welcomeStageContainer === null) {
+    const welcomeStageVisibilityTarget =
+      welcomeStageVisibilityTargetReference.current;
+    if (welcomeStageVisibilityTarget === null) {
       return;
     }
 
-    function reportFirstDeliberateVisibleEntry(): void {
+    function reportFirstVisibleEntry(): void {
       if (
         visibleEntryHasBeenReportedReference.current ||
-        !userHasScrolledReference.current ||
         !welcomeStageIsSubstantiallyVisibleReference.current
       ) {
         return;
@@ -52,55 +52,48 @@ export function CompactClaraWelcomeStage({
       onFirstVisibleEntry();
     }
 
-    function recordUserScroll(): void {
-      userHasScrolledReference.current = true;
-      reportFirstDeliberateVisibleEntry();
-    }
-
-    window.addEventListener("scroll", recordUserScroll, { passive: true });
-
     if (!("IntersectionObserver" in window)) {
       welcomeStageIsSubstantiallyVisibleReference.current = true;
-      return () => window.removeEventListener("scroll", recordUserScroll);
+      reportFirstVisibleEntry();
+      return;
     }
 
     const visibilityObserver = new IntersectionObserver(
       (entries) => {
         const currentEntry = entries[entries.length - 1];
         welcomeStageIsSubstantiallyVisibleReference.current =
-          currentEntry !== undefined && currentEntry.intersectionRatio >= 0.9;
+          currentEntry !== undefined && currentEntry.intersectionRatio >= 0.85;
 
         if (welcomeStageIsSubstantiallyVisibleReference.current) {
-          reportFirstDeliberateVisibleEntry();
+          reportFirstVisibleEntry();
         }
 
         if (visibleEntryHasBeenReportedReference.current) {
           visibilityObserver.disconnect();
         }
       },
-      { threshold: [0, 0.9, 1] },
+      { threshold: [0, 0.85, 1] },
     );
 
-    visibilityObserver.observe(welcomeStageContainer);
-    return () => {
-      visibilityObserver.disconnect();
-      window.removeEventListener("scroll", recordUserScroll);
-    };
+    visibilityObserver.observe(welcomeStageVisibilityTarget);
+    return () => visibilityObserver.disconnect();
   }, [onFirstVisibleEntry]);
 
   return (
-    <div
-      className="compact-clara-welcome-stage"
-      ref={welcomeStageContainerReference}
-    >
-      <TaskFenceAgentStage
-        authoritativeStateIdentifier={authoritativeStateIdentifier}
-        authoritativeEventIdentifier={authoritativeEventIdentifier}
-        nextLikelyStateIdentifier={null}
-        presentationMode="configuration"
-        onStatePlaybackStarted={onStatePlaybackStarted}
-        onStatePlaybackEnded={onStatePlaybackEnded}
-      />
+    <div className="compact-clara-welcome-stage">
+      <div
+        className="compact-clara-welcome-visibility-target"
+        ref={welcomeStageVisibilityTargetReference}
+      >
+        <TaskFenceAgentStage
+          authoritativeStateIdentifier={authoritativeStateIdentifier}
+          authoritativeEventIdentifier={authoritativeEventIdentifier}
+          nextLikelyStateIdentifier={null}
+          presentationMode="configuration"
+          onStatePlaybackStarted={onStatePlaybackStarted}
+          onStatePlaybackEnded={onStatePlaybackEnded}
+        />
+      </div>
     </div>
   );
 }
