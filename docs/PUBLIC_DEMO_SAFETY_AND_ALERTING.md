@@ -54,6 +54,15 @@ attached to the drill container.
 The real private broker remained separate, healthy, disabled for public
 provider runs, and unaffected by the temporary drill.
 
+The private broker was subsequently upgraded through the side-by-side release
+`input-guard-20260719-8126cea`. The running image
+`taskfence-ai-broker:8126cea` strictly rejects free-form prompts, custom
+amounts, and every unprescribed public request field before Turnstile, budget
+admission, Ai execution, or provider access. After the upgrade, the broker and
+n8n containers were both healthy, the public-demo switch remained off, the
+security circuit remained closed, and both services still listened only on VPS
+localhost.
+
 On July 19, 2026, the private n8n alerting runtime was deployed without
 restarting the broker. The server verification showed both containers healthy,
 the broker on `127.0.0.1:3100`, n8n on `127.0.0.1:5678`, and exactly one
