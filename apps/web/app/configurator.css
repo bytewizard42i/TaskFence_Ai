@@ -5,7 +5,7 @@
   align-items: start;
   width: min(1440px, 100%);
   margin-inline: auto;
-  padding-top: clamp(62px, 8vw, 112px);
+  padding-top: clamp(31px, 4vw, 56px);
 }
 
 .configuration-intro {
@@ -715,7 +715,7 @@
 
 @media (max-width: 640px) {
   .configurator-shell {
-    padding-top: 48px;
+    padding-top: 24px;
   }
 
   .parameter-grid {
