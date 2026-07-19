@@ -45,39 +45,6 @@
   margin-inline: auto;
 }
 
-.product-boundary-note {
-  display: flex;
-  gap: 15px;
-  align-items: flex-start;
-  max-width: 620px;
-  margin-top: 34px;
-  padding: 18px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.025);
-}
-
-.boundary-icon {
-  display: grid;
-  min-width: 50px;
-  height: 34px;
-  place-items: center;
-  border: 1px solid rgba(86, 230, 255, 0.3);
-  border-radius: 9px;
-  color: var(--cyan);
-  font-size: 9px;
-  font-weight: 850;
-  letter-spacing: 0.1em;
-}
-
-.product-boundary-note p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 14px;
-  font-weight: 620;
-  line-height: 1.55;
-}
-
 .configuration-panel {
   padding: clamp(22px, 3vw, 36px);
   border: 1px solid var(--line);

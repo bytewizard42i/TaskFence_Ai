@@ -107,17 +107,6 @@ export function TaskConfigurator({
             preventing overreach before execution.
           </p>
         </div>
-        <div className="product-boundary-note">
-          <span className="boundary-icon" aria-hidden="true">LOCAL</span>
-          <div>
-            <p className="product-boundary-statement">
-              TaskFence Ai works independently as a standalone protocol or can
-              be coupled with other products like AgenticDID to add an identity
-              verifier.
-            </p>
-          </div>
-        </div>
-
         <div
           className="configuration-agent-stage-hover-target"
           onPointerEnter={(event) => {
