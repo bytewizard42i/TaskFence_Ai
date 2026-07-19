@@ -115,6 +115,13 @@ Security events do not include:
 - a provider response
 - a Fence nonce, signing key, or full receipt
 
+Operational request logs use the same closed-data principle. The broker emits
+only a fixed route identifier, random request identifier, occurrence time,
+outcome class, HTTP status, and duration. The logger API cannot accept a raw
+request, response body, caught error, client address, prompt, provider result,
+nonce, credential, or receipt. Logging failures are swallowed downstream of
+enforcement so an unavailable log sink cannot change a policy decision.
+
 The webhook payload contains only its schema version, source, event identifier,
 event type, severity, occurrence time, and a fixed plain-English summary.
 

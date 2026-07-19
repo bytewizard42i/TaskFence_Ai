@@ -19,6 +19,7 @@ import { PublicDemoSecurityAlertDispatcher } from "./public-demo/security-alert-
 import { PublicDemoRequestGate } from "./public-demo/request-gate";
 import { readPublicDemoTurnstileConfiguration } from "./public-demo/turnstile-configuration";
 import { PublicDemoTurnstileVerifier } from "./public-demo/turnstile-verifier";
+import { TaskFenceSafeStructuredLogger } from "./observability/safe-structured-logger";
 
 const configuredPort = Number.parseInt(
   process.env.TASKFENCE_BROKER_PORT ?? "3100",
@@ -66,6 +67,7 @@ const publicDemoTurnstileVerifier = new PublicDemoTurnstileVerifier({
     publicDemoProtectionConfiguration,
   }),
 });
+const safeStructuredLogger = new TaskFenceSafeStructuredLogger();
 
 function createBrokerHealthResponse(): Response {
   try {
@@ -169,14 +171,18 @@ const server = Bun.serve({
           headers: createCorsHeaders(request, allowedWebOrigin),
         }),
       POST: (request) =>
-        handlePurchaseDemoRunRequest({
-          request,
-          allowedWebOrigin,
-          purchaseDemoRunService,
-          publicDemoProtectionConfiguration,
-          publicDemoRequestGate,
-          publicDemoTurnstileVerifier,
-          securityEventPublisher: publicDemoSecurityEventPublisher,
+        safeStructuredLogger.observeHttpRequest({
+          routeIdentifier: "public-purchase-demo-run",
+          handler: () =>
+            handlePurchaseDemoRunRequest({
+              request,
+              allowedWebOrigin,
+              purchaseDemoRunService,
+              publicDemoProtectionConfiguration,
+              publicDemoRequestGate,
+              publicDemoTurnstileVerifier,
+              securityEventPublisher: publicDemoSecurityEventPublisher,
+            }),
         }),
     },
     "/v1/demo/runs/purchase/:runId/control": {
@@ -186,17 +192,24 @@ const server = Bun.serve({
           headers: createCorsHeaders(request, allowedWebOrigin),
         }),
       POST: (request) =>
-        handlePurchaseDemoControlRequest({
-          request,
-          runId: request.params.runId,
-          allowedWebOrigin,
-          purchaseDemoRunService,
-          publicDemoProtectionConfiguration,
-          securityEventPublisher: publicDemoSecurityEventPublisher,
+        safeStructuredLogger.observeHttpRequest({
+          routeIdentifier: "public-purchase-lifecycle-control",
+          handler: () =>
+            handlePurchaseDemoControlRequest({
+              request,
+              runId: request.params.runId,
+              allowedWebOrigin,
+              purchaseDemoRunService,
+              publicDemoProtectionConfiguration,
+              securityEventPublisher: publicDemoSecurityEventPublisher,
+            }),
         }),
     },
   },
   fetch: () => Response.json({ error: "Not found" }, { status: 404 }),
 });
 
-console.info(`TaskFence broker listening on ${server.url}`);
+safeStructuredLogger.recordBrokerStarted({
+  listeningPort: configuredPort,
+  publicDemoEnabled: publicDemoProtectionConfiguration.publicDemoEnabled,
+});
