@@ -106,6 +106,38 @@ describe("TaskFence n8n security-alert workflow artifact", () => {
     ).toBe("Acknowledge Accepted Alert");
   });
 
+  test("explains each verified email in plain English and technical terms", () => {
+    const gmailNode = requireWorkflowNode(
+      "Send Reduced Alert Through Gmail",
+    );
+    expect(gmailNode.parameters.message).toContain("PLAIN ENGLISH");
+    expect(gmailNode.parameters.message).toContain("What happened:");
+    expect(gmailNode.parameters.message).toContain("RECOMMENDED ACTION");
+    expect(gmailNode.parameters.message).toContain("TECHNICAL RECORD");
+    expect(gmailNode.parameters.message).toContain("$json.eventType");
+    expect(gmailNode.parameters.message).toContain("$json.eventId");
+    expect(gmailNode.parameters.message).toContain("$json.source");
+    expect(gmailNode.parameters.message).toContain("$json.schemaVersion");
+    expect(gmailNode.parameters.message).toContain(
+      "not proof of an attack and not an automatic shutdown",
+    );
+    for (const eventTypeWithSpecificAction of [
+      "client-rate-limit-reached",
+      "concurrency-limit-reached",
+      "daily-budget-reached",
+      "daily-budget-storage-unavailable",
+      "invalid-trusted-clock",
+      "invalid-browser-origin",
+      "oversized-request-body",
+      "verified-client-milestone-reached",
+      "circuit-breaker-opened",
+    ]) {
+      expect(gmailNode.parameters.message).toContain(
+        `'${eventTypeWithSpecificAction}'`,
+      );
+    }
+  });
+
   test("ships inactive until John attaches and authorizes the Gmail credential", () => {
     expect(workflowDefinition.active).toBe(false);
     expect(workflowDefinition.meta.templateCredsSetupCompleted).toBe(false);

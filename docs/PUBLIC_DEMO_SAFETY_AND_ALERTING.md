@@ -38,7 +38,9 @@ TaskFence uses a layered safety circuit:
    database, or crosses a configured verified-audience milestone.
 2. **Record:** a subscriber writes those events to a durable SQLite outbox.
 3. **Alert:** an optional dispatcher sends HMAC-signed event messages to a
-   private n8n webhook. n8n will verify the signature and email John.
+   private n8n webhook. n8n verifies the signature and emails John with both a
+   plain-English explanation and a technical record containing the reduced
+   event fields.
 4. **Trip:** a critical event opens the circuit immediately. Repeated warnings
    inside the configured time window also open it.
 5. **Contain:** while open, every new public provider run fails closed. The
@@ -181,6 +183,15 @@ and bound only to VPS localhost.
 
 The webhook payload contains only its schema version, source, event identifier,
 event type, severity, occurrence time, and a fixed plain-English summary.
+
+Each approved email presents that reduced payload in two layers. The
+plain-English section explains what happened and why John received the message.
+Its recommended-action section provides event-specific operator guidance rather
+than generic advice. The technical section preserves severity, event
+type, UTC occurrence time, event identifier, source, schema version, and the
+signed delivery path for diagnosis and correlation. Audience milestones state
+explicitly that they are a traffic clue, not proof of an attack and not an
+automatic circuit trip.
 
 ## Signed n8n subscriber
 
