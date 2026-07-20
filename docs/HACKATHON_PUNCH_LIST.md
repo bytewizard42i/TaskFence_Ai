@@ -369,6 +369,9 @@ verified while signed out.
 - [ ] Confirm the public flow cannot accept arbitrary prompts or live payment
   credentials.
 - [ ] Confirm all truth labels match the actual run evidence.
+- [ ] Rotate the Stripe account password after the RealDeal audit, update the
+  protected local credential record, confirm Stripe account MFA is active, and
+  review the sandbox activity log for anything unexpected.
 - [ ] Freeze feature work by July 21 at noon Eastern.
 - [ ] Reserve the final four hours for URLs, access, upload, and submission
   review only.
@@ -384,6 +387,9 @@ without local services.
   reduced motion, contrast, captions, and screen-reader labels.
 - [x] Add rate-limit, bounded-body, persistent-budget, anomaly, alert-delivery,
   retry, and automatic-shutdown tests for the public broker.
+- [x] Add one-time email milestones for 20, 100, 500, and 1,000 approximate
+  Turnstile-verified client buckets, using only keyed HMAC fingerprints and
+  keeping normal audience growth outside the automatic shutdown counter.
 - [x] Add a hardened Docker Compose package for the local broker.
 - [ ] Add an installable Codex plugin or polished MCP quickstart.
 - [ ] Add one concise architecture diagram to the judge packet.

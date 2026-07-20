@@ -8,6 +8,7 @@ import {
   type PublicDemoCircuitBreaker,
 } from "./security-store";
 import { PublicDemoSecurityEventPublisher } from "./security-events";
+import type { VerifiedClientMilestoneRecorder } from "./verified-client-milestone-tracker";
 
 interface ClientRequestWindow {
   windowStartedAtMilliseconds: number;
@@ -54,6 +55,9 @@ export class PublicDemoRequestGate {
   private readonly dailyBudgetCounter: PublicDemoDailyBudgetCounter;
   private readonly circuitBreaker: PublicDemoCircuitBreaker;
   private readonly securityEventPublisher: PublicDemoSecurityEventPublisher;
+  private readonly verifiedClientMilestoneTracker:
+    | VerifiedClientMilestoneRecorder
+    | null;
   private readonly clientRequestWindows = new Map<string, ClientRequestWindow>();
   private activeRequestCount = 0;
 
@@ -63,6 +67,7 @@ export class PublicDemoRequestGate {
     dailyBudgetCounter?: PublicDemoDailyBudgetCounter;
     circuitBreaker?: PublicDemoCircuitBreaker;
     securityEventPublisher?: PublicDemoSecurityEventPublisher;
+    verifiedClientMilestoneTracker?: VerifiedClientMilestoneRecorder;
   }) {
     this.configuration = input.configuration;
     this.trustedClock = input.trustedClock ?? (() => new Date());
@@ -72,6 +77,8 @@ export class PublicDemoRequestGate {
       input.circuitBreaker ?? new InMemoryPublicDemoSecurityStore();
     this.securityEventPublisher =
       input.securityEventPublisher ?? new PublicDemoSecurityEventPublisher();
+    this.verifiedClientMilestoneTracker =
+      input.verifiedClientMilestoneTracker ?? null;
   }
 
   tryAcquire(clientIdentifier: string): PublicDemoRequestAdmission {
@@ -98,6 +105,14 @@ export class PublicDemoRequestGate {
         retryAfterSeconds: 60,
       };
     }
+
+    // The HTTP route calls this gate only after Turnstile succeeds. Record the
+    // approximate visitor before budget and circuit rejection so John can see
+    // verified audience growth even when paid provider capacity is exhausted.
+    this.verifiedClientMilestoneTracker?.recordVerifiedClient(
+      clientIdentifier,
+      trustedNow,
+    );
 
     try {
       if (this.circuitBreaker.isOpen()) {

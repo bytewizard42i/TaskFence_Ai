@@ -31,6 +31,15 @@ export class PublicDemoSecurityMonitor {
     warningEventsBeforeCircuitTrip: number;
     warningWindowMilliseconds: number;
   }): void {
+    // Audience milestones are useful operator notifications, but a milestone
+    // is not evidence of hostile behavior by itself. Queue it even when the
+    // safety circuit is already open, and never let it contribute to the
+    // repeated-anomaly trip counter.
+    if (input.event.eventType === "verified-client-milestone-reached") {
+      input.securityStore.enqueue(input.event);
+      return;
+    }
+
     // One critical circuit alert is enough. Once the authoritative breaker is
     // open, suppress repeated attacker noise so an email outage cannot grow
     // the durable outbox without bound.

@@ -34,6 +34,7 @@ import {
   TASKFENCE_TURNSTILE_ACTION,
 } from "../../apps/broker/src/public-demo/turnstile-configuration";
 import { PublicDemoTurnstileVerifier } from "../../apps/broker/src/public-demo/turnstile-verifier";
+import { VerifiedClientMilestoneTracker } from "../../apps/broker/src/public-demo/verified-client-milestone-tracker";
 
 const DEFAULT_TEST_CONFIGURATION: PublicDemoProtectionConfiguration = {
   publicDemoEnabled: true,
@@ -44,6 +45,8 @@ const DEFAULT_TEST_CONFIGURATION: PublicDemoProtectionConfiguration = {
   maximumConcurrentRequests: 1,
   maximumRequestsPerUtcDay: 10,
   maximumTrackedClientBuckets: 100,
+  clientFingerprintHmacSecret: null,
+  uniqueClientMilestoneThresholds: [],
   dailyBudgetDatabasePath: null,
   warningEventsBeforeCircuitTrip: 20,
   warningWindowMilliseconds: 600_000,
@@ -157,6 +160,29 @@ describe("TaskFence public demo configuration", () => {
         TASKFENCE_PUBLIC_DEMO_ENABLED: "true",
       }),
     ).toThrow("TASKFENCE_PUBLIC_DEMO_BUDGET_DATABASE_PATH is required");
+  });
+
+  test("accepts sorted unique visitor milestones only with a strong HMAC secret", () => {
+    const configuration = readPublicDemoProtectionConfiguration({
+      TASKFENCE_CLIENT_FINGERPRINT_HMAC_SECRET: "s".repeat(32),
+      TASKFENCE_UNIQUE_CLIENT_MILESTONE_THRESHOLDS: "100, 20,100,500",
+    });
+    expect(configuration.uniqueClientMilestoneThresholds).toEqual([
+      20, 100, 500,
+    ]);
+
+    expect(() =>
+      readPublicDemoProtectionConfiguration({
+        TASKFENCE_UNIQUE_CLIENT_MILESTONE_THRESHOLDS: "20,100",
+      }),
+    ).toThrow("TASKFENCE_CLIENT_FINGERPRINT_HMAC_SECRET");
+    expect(() =>
+      readPublicDemoProtectionConfiguration({
+        TASKFENCE_MAXIMUM_TRACKED_CLIENT_BUCKETS: "100",
+        TASKFENCE_CLIENT_FINGERPRINT_HMAC_SECRET: "s".repeat(32),
+        TASKFENCE_UNIQUE_CLIENT_MILESTONE_THRESHOLDS: "500",
+      }),
+    ).toThrow("values must be integers from 1 through 100");
   });
 
   test("requires complete Turnstile configuration before production enablement", () => {
@@ -439,6 +465,23 @@ describe("TaskFence persistent public demo daily budget", () => {
         occurredAt: "2026-07-19T12:00:00.000Z",
         summary: "Persistence test event.",
       });
+      firstStore.recordVerifiedClientFingerprint({
+        clientFingerprint: "fingerprint-one",
+        observedAt: "2026-07-19T12:00:00.000Z",
+        maximumTrackedClientFingerprints: 100,
+        milestoneThresholds: [2],
+      });
+      expect(
+        firstStore.recordVerifiedClientFingerprint({
+          clientFingerprint: "fingerprint-two",
+          observedAt: "2026-07-19T12:00:01.000Z",
+          maximumTrackedClientFingerprints: 100,
+          milestoneThresholds: [2],
+        }),
+      ).toMatchObject({
+        approximateUniqueVerifiedClientCount: 2,
+        newlyReachedMilestoneThresholds: [2],
+      });
       firstStore.close();
 
       const reopenedStore = new SqlitePublicDemoSecurityStore(databasePath);
@@ -448,6 +491,29 @@ describe("TaskFence persistent public demo daily budget", () => {
       expect(
         reopenedStore.readPending("2026-07-20T00:00:00.000Z", 10),
       ).toHaveLength(1);
+      expect(
+        reopenedStore.recordVerifiedClientFingerprint({
+          clientFingerprint: "fingerprint-two",
+          observedAt: "2026-07-20T00:00:00.000Z",
+          maximumTrackedClientFingerprints: 100,
+          milestoneThresholds: [2],
+        }),
+      ).toMatchObject({
+        wasNewVerifiedClient: false,
+        approximateUniqueVerifiedClientCount: 2,
+        newlyReachedMilestoneThresholds: [],
+      });
+      expect(
+        reopenedStore.recordVerifiedClientFingerprint({
+          clientFingerprint: "fingerprint-three",
+          observedAt: "2026-07-20T00:00:01.000Z",
+          maximumTrackedClientFingerprints: 100,
+          milestoneThresholds: [2],
+        }),
+      ).toMatchObject({
+        approximateUniqueVerifiedClientCount: 3,
+        newlyReachedMilestoneThresholds: [],
+      });
       reopenedStore.close();
     } finally {
       rmSync(temporaryDirectory, { recursive: true, force: true });
@@ -456,6 +522,53 @@ describe("TaskFence persistent public demo daily budget", () => {
 });
 
 describe("TaskFence anomaly pub-sub circuit", () => {
+  test("emails audience milestones without treating normal growth as an attack", () => {
+    const publisher = new PublicDemoSecurityEventPublisher();
+    const securityStore = new InMemoryPublicDemoSecurityStore();
+    new PublicDemoSecurityMonitor({
+      publisher,
+      securityStore,
+      warningEventsBeforeCircuitTrip: 1,
+      warningWindowMilliseconds: 60_000,
+    });
+    const tracker = new VerifiedClientMilestoneTracker({
+      configuration: {
+        ...DEFAULT_TEST_CONFIGURATION,
+        clientFingerprintHmacSecret: "milestone-test-secret-that-is-strong-enough",
+        uniqueClientMilestoneThresholds: [2, 3],
+      },
+      milestoneStore: securityStore,
+      securityEventPublisher: publisher,
+    });
+
+    tracker.recordVerifiedClient(
+      "ip:203.0.113.70",
+      new Date("2026-07-19T12:00:00.000Z"),
+    );
+    tracker.recordVerifiedClient(
+      "ip:203.0.113.70",
+      new Date("2026-07-19T12:00:01.000Z"),
+    );
+    tracker.recordVerifiedClient(
+      "ip:203.0.113.71",
+      new Date("2026-07-19T12:00:02.000Z"),
+    );
+
+    const queuedAlerts = securityStore.readPending(
+      "2026-07-19T12:01:00.000Z",
+      10,
+    );
+    expect(queuedAlerts).toHaveLength(1);
+    expect(queuedAlerts[0]).toMatchObject({
+      eventType: "verified-client-milestone-reached",
+      severity: "warning",
+    });
+    expect(queuedAlerts[0]?.summary).toContain("approximately 2 distinct");
+    expect(JSON.stringify(queuedAlerts)).not.toContain("203.0.113.70");
+    expect(JSON.stringify(queuedAlerts)).not.toContain("203.0.113.71");
+    expect(securityStore.isOpen()).toBe(false);
+  });
+
   test("persists alerts and trips after the configured warning threshold", () => {
     const publisher = new PublicDemoSecurityEventPublisher();
     const securityStore = new InMemoryPublicDemoSecurityStore();

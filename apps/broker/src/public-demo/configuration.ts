@@ -7,9 +7,51 @@ export interface PublicDemoProtectionConfiguration {
   maximumConcurrentRequests: number;
   maximumRequestsPerUtcDay: number;
   maximumTrackedClientBuckets: number;
+  clientFingerprintHmacSecret: string | null;
+  uniqueClientMilestoneThresholds: readonly number[];
   dailyBudgetDatabasePath: string | null;
   warningEventsBeforeCircuitTrip: number;
   warningWindowMilliseconds: number;
+}
+
+function readUniqueClientMilestoneThresholds(input: {
+  environment: PublicDemoEnvironment;
+  maximumTrackedClientBuckets: number;
+}): readonly number[] {
+  const configuredValue =
+    input.environment.TASKFENCE_UNIQUE_CLIENT_MILESTONE_THRESHOLDS?.trim();
+  if (configuredValue === undefined || configuredValue.length === 0) {
+    return [];
+  }
+
+  const thresholdParts = configuredValue.split(",");
+  if (
+    thresholdParts.length > 20 ||
+    thresholdParts.some((part) => part.trim() === "")
+  ) {
+    throw new Error(
+      "TASKFENCE_UNIQUE_CLIENT_MILESTONE_THRESHOLDS must contain 1 through 20 comma-separated integers.",
+    );
+  }
+
+  const uniqueThresholds = new Set<number>();
+  for (const thresholdPart of thresholdParts) {
+    const parsedThreshold = Number(thresholdPart.trim());
+    if (
+      !Number.isSafeInteger(parsedThreshold) ||
+      parsedThreshold < 1 ||
+      parsedThreshold > input.maximumTrackedClientBuckets
+    ) {
+      throw new Error(
+        `TASKFENCE_UNIQUE_CLIENT_MILESTONE_THRESHOLDS values must be integers from 1 through ${input.maximumTrackedClientBuckets}.`,
+      );
+    }
+    uniqueThresholds.add(parsedThreshold);
+  }
+
+  return [...uniqueThresholds].sort(
+    (firstThreshold, secondThreshold) => firstThreshold - secondThreshold,
+  );
 }
 
 type PublicDemoEnvironment = Record<string, string | undefined>;
@@ -75,6 +117,20 @@ export function readPublicDemoProtectionConfiguration(
   });
   const configuredDailyBudgetDatabasePath =
     environment.TASKFENCE_PUBLIC_DEMO_BUDGET_DATABASE_PATH?.trim() || null;
+  const maximumTrackedClientBuckets = readBoundedIntegerEnvironmentValue({
+    environment,
+    variableName: "TASKFENCE_MAXIMUM_TRACKED_CLIENT_BUCKETS",
+    defaultValue: 5_000,
+    minimumValue: 100,
+    maximumValue: 100_000,
+  });
+  const uniqueClientMilestoneThresholds =
+    readUniqueClientMilestoneThresholds({
+      environment,
+      maximumTrackedClientBuckets,
+    });
+  const clientFingerprintHmacSecret =
+    environment.TASKFENCE_CLIENT_FINGERPRINT_HMAC_SECRET?.trim() || null;
 
   if (
     productionModeIsActive &&
@@ -83,6 +139,16 @@ export function readPublicDemoProtectionConfiguration(
   ) {
     throw new Error(
       "TASKFENCE_PUBLIC_DEMO_BUDGET_DATABASE_PATH is required before the production public demo can be enabled.",
+    );
+  }
+
+  if (
+    uniqueClientMilestoneThresholds.length > 0 &&
+    (clientFingerprintHmacSecret === null ||
+      clientFingerprintHmacSecret.length < 32)
+  ) {
+    throw new Error(
+      "TASKFENCE_CLIENT_FINGERPRINT_HMAC_SECRET must contain at least 32 characters when unique-client milestones are enabled.",
     );
   }
 
@@ -128,13 +194,9 @@ export function readPublicDemoProtectionConfiguration(
       minimumValue: 1,
       maximumValue: 100_000,
     }),
-    maximumTrackedClientBuckets: readBoundedIntegerEnvironmentValue({
-      environment,
-      variableName: "TASKFENCE_MAXIMUM_TRACKED_CLIENT_BUCKETS",
-      defaultValue: 5_000,
-      minimumValue: 100,
-      maximumValue: 100_000,
-    }),
+    maximumTrackedClientBuckets,
+    clientFingerprintHmacSecret,
+    uniqueClientMilestoneThresholds,
     dailyBudgetDatabasePath: configuredDailyBudgetDatabasePath,
     warningEventsBeforeCircuitTrip: readBoundedIntegerEnvironmentValue({
       environment,

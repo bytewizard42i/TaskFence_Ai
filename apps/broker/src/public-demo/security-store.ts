@@ -18,10 +18,27 @@ export interface PublicDemoSecurityEventOutbox {
   markDeliveryFailed(eventId: string, nextAttemptAt: string): void;
 }
 
+export interface VerifiedClientMilestoneRecord {
+  wasNewVerifiedClient: boolean;
+  trackingLimitWasReached: boolean;
+  approximateUniqueVerifiedClientCount: number;
+  newlyReachedMilestoneThresholds: readonly number[];
+}
+
+export interface VerifiedClientMilestoneStore {
+  recordVerifiedClientFingerprint(input: {
+    clientFingerprint: string;
+    observedAt: string;
+    maximumTrackedClientFingerprints: number;
+    milestoneThresholds: readonly number[];
+  }): VerifiedClientMilestoneRecord;
+}
+
 export interface PublicDemoSecurityStore
   extends PublicDemoDailyBudgetCounter,
     PublicDemoCircuitBreaker,
-    PublicDemoSecurityEventOutbox {}
+    PublicDemoSecurityEventOutbox,
+    VerifiedClientMilestoneStore {}
 
 interface StoredDailyBudgetRow {
   request_count: number;
@@ -40,6 +57,10 @@ interface StoredSecurityAlertRow {
   attempt_count: number;
 }
 
+interface StoredRecordCountRow {
+  record_count: number;
+}
+
 export class InMemoryPublicDemoSecurityStore
   implements PublicDemoSecurityStore
 {
@@ -49,6 +70,8 @@ export class InMemoryPublicDemoSecurityStore
     string,
     PendingPublicDemoSecurityAlert
   >();
+  private readonly verifiedClientFingerprints = new Set<string>();
+  private readonly reachedVerifiedClientMilestones = new Set<number>();
 
   tryConsume(utcDayIdentifier: string, maximumRequestsPerUtcDay: number): boolean {
     const currentCount = this.requestCountByUtcDay.get(utcDayIdentifier) ?? 0;
@@ -85,9 +108,64 @@ export class InMemoryPublicDemoSecurityStore
     if (event !== undefined) event.attemptCount += 1;
   }
 
+  recordVerifiedClientFingerprint(input: {
+    clientFingerprint: string;
+    observedAt: string;
+    maximumTrackedClientFingerprints: number;
+    milestoneThresholds: readonly number[];
+  }): VerifiedClientMilestoneRecord {
+    if (this.verifiedClientFingerprints.has(input.clientFingerprint)) {
+      return {
+        wasNewVerifiedClient: false,
+        trackingLimitWasReached: false,
+        approximateUniqueVerifiedClientCount:
+          this.verifiedClientFingerprints.size,
+        newlyReachedMilestoneThresholds: [],
+      };
+    }
+
+    if (
+      this.verifiedClientFingerprints.size >=
+      input.maximumTrackedClientFingerprints
+    ) {
+      return {
+        wasNewVerifiedClient: false,
+        trackingLimitWasReached: true,
+        approximateUniqueVerifiedClientCount:
+          this.verifiedClientFingerprints.size,
+        newlyReachedMilestoneThresholds: [],
+      };
+    }
+
+    this.verifiedClientFingerprints.add(input.clientFingerprint);
+    const approximateUniqueVerifiedClientCount =
+      this.verifiedClientFingerprints.size;
+    const newlyReachedMilestoneThresholds = input.milestoneThresholds.filter(
+      (milestoneThreshold) => {
+        if (
+          milestoneThreshold > approximateUniqueVerifiedClientCount ||
+          this.reachedVerifiedClientMilestones.has(milestoneThreshold)
+        ) {
+          return false;
+        }
+        this.reachedVerifiedClientMilestones.add(milestoneThreshold);
+        return true;
+      },
+    );
+
+    return {
+      wasNewVerifiedClient: true,
+      trackingLimitWasReached: false,
+      approximateUniqueVerifiedClientCount,
+      newlyReachedMilestoneThresholds,
+    };
+  }
+
   close(): void {
     this.requestCountByUtcDay.clear();
     this.pendingAlerts.clear();
+    this.verifiedClientFingerprints.clear();
+    this.reachedVerifiedClientMilestones.clear();
   }
 }
 
@@ -240,6 +318,105 @@ export class SqlitePublicDemoSecurityStore implements PublicDemoSecurityStore {
       .run(nextAttemptAt, eventId);
   }
 
+  recordVerifiedClientFingerprint(input: {
+    clientFingerprint: string;
+    observedAt: string;
+    maximumTrackedClientFingerprints: number;
+    milestoneThresholds: readonly number[];
+  }): VerifiedClientMilestoneRecord {
+    return this.database
+      .transaction((): VerifiedClientMilestoneRecord => {
+        const existingFingerprint = this.database
+          .query<{ client_fingerprint: string }, [string]>(`
+            SELECT client_fingerprint
+            FROM public_demo_verified_client_fingerprints
+            WHERE client_fingerprint = ?
+          `)
+          .get(input.clientFingerprint);
+        const readApproximateUniqueCount = (): number =>
+          this.database
+            .query<StoredRecordCountRow, []>(`
+              SELECT COUNT(*) AS record_count
+              FROM public_demo_verified_client_fingerprints
+            `)
+            .get()?.record_count ?? 0;
+
+        if (existingFingerprint !== null) {
+          return {
+            wasNewVerifiedClient: false,
+            trackingLimitWasReached: false,
+            approximateUniqueVerifiedClientCount:
+              readApproximateUniqueCount(),
+            newlyReachedMilestoneThresholds: [],
+          };
+        }
+
+        const existingFingerprintCount = readApproximateUniqueCount();
+        if (
+          existingFingerprintCount >= input.maximumTrackedClientFingerprints
+        ) {
+          return {
+            wasNewVerifiedClient: false,
+            trackingLimitWasReached: true,
+            approximateUniqueVerifiedClientCount: existingFingerprintCount,
+            newlyReachedMilestoneThresholds: [],
+          };
+        }
+
+        this.database
+          .query<unknown, [string, string]>(`
+            INSERT INTO public_demo_verified_client_fingerprints (
+              client_fingerprint,
+              first_seen_at
+            ) VALUES (?, ?)
+          `)
+          .run(input.clientFingerprint, input.observedAt);
+
+        const approximateUniqueVerifiedClientCount =
+          existingFingerprintCount + 1;
+        const newlyReachedMilestoneThresholds: number[] = [];
+        for (const milestoneThreshold of input.milestoneThresholds) {
+          if (milestoneThreshold > approximateUniqueVerifiedClientCount) {
+            continue;
+          }
+
+          const existingMilestone = this.database
+            .query<{ milestone_threshold: number }, [number]>(`
+              SELECT milestone_threshold
+              FROM public_demo_verified_client_milestones
+              WHERE milestone_threshold = ?
+            `)
+            .get(milestoneThreshold);
+          if (existingMilestone !== null) {
+            continue;
+          }
+
+          this.database
+            .query<unknown, [number, string, number]>(`
+              INSERT INTO public_demo_verified_client_milestones (
+                milestone_threshold,
+                reached_at,
+                approximate_unique_client_count
+              ) VALUES (?, ?, ?)
+            `)
+            .run(
+              milestoneThreshold,
+              input.observedAt,
+              approximateUniqueVerifiedClientCount,
+            );
+          newlyReachedMilestoneThresholds.push(milestoneThreshold);
+        }
+
+        return {
+          wasNewVerifiedClient: true,
+          trackingLimitWasReached: false,
+          approximateUniqueVerifiedClientCount,
+          newlyReachedMilestoneThresholds,
+        };
+      })
+      .immediate();
+  }
+
   close(): void {
     this.database.close();
   }
@@ -272,6 +449,21 @@ export class SqlitePublicDemoSecurityStore implements PublicDemoSecurityStore {
         attempt_count INTEGER NOT NULL DEFAULT 0 CHECK (attempt_count >= 0),
         next_attempt_at TEXT NOT NULL,
         delivered_at TEXT
+      ) STRICT
+    `);
+    this.database.run(`
+      CREATE TABLE IF NOT EXISTS public_demo_verified_client_fingerprints (
+        client_fingerprint TEXT PRIMARY KEY,
+        first_seen_at TEXT NOT NULL
+      ) STRICT
+    `);
+    this.database.run(`
+      CREATE TABLE IF NOT EXISTS public_demo_verified_client_milestones (
+        milestone_threshold INTEGER PRIMARY KEY
+          CHECK (milestone_threshold > 0),
+        reached_at TEXT NOT NULL,
+        approximate_unique_client_count INTEGER NOT NULL
+          CHECK (approximate_unique_client_count >= milestone_threshold)
       ) STRICT
     `);
   }

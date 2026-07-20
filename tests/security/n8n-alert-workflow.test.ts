@@ -38,6 +38,9 @@ describe("TaskFence n8n security-alert workflow artifact", () => {
     expect(verificationNode.parameters.jsCode).toContain(
       "taskfence-public-demo-security",
     );
+    expect(verificationNode.parameters.jsCode).toContain(
+      "verified-client-milestone-reached",
+    );
   });
 
   test("returns an explicit unauthorized response without reaching Gmail when verification fails", () => {

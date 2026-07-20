@@ -20,6 +20,7 @@ import { PublicDemoRequestGate } from "./public-demo/request-gate";
 import { readPublicDemoTurnstileConfiguration } from "./public-demo/turnstile-configuration";
 import { PublicDemoTurnstileVerifier } from "./public-demo/turnstile-verifier";
 import { TaskFenceSafeStructuredLogger } from "./observability/safe-structured-logger";
+import { VerifiedClientMilestoneTracker } from "./public-demo/verified-client-milestone-tracker";
 
 const configuredPort = Number.parseInt(
   process.env.TASKFENCE_BROKER_PORT ?? "3100",
@@ -50,6 +51,11 @@ new PublicDemoSecurityMonitor({
   warningWindowMilliseconds:
     publicDemoProtectionConfiguration.warningWindowMilliseconds,
 });
+const verifiedClientMilestoneTracker = new VerifiedClientMilestoneTracker({
+  configuration: publicDemoProtectionConfiguration,
+  milestoneStore: publicDemoSecurityStore,
+  securityEventPublisher: publicDemoSecurityEventPublisher,
+});
 const publicDemoSecurityAlertConfiguration =
   readPublicDemoSecurityAlertConfiguration();
 new PublicDemoSecurityAlertDispatcher({
@@ -61,6 +67,7 @@ const publicDemoRequestGate = new PublicDemoRequestGate({
   dailyBudgetCounter: publicDemoSecurityStore,
   circuitBreaker: publicDemoSecurityStore,
   securityEventPublisher: publicDemoSecurityEventPublisher,
+  verifiedClientMilestoneTracker,
 });
 const publicDemoTurnstileVerifier = new PublicDemoTurnstileVerifier({
   configuration: readPublicDemoTurnstileConfiguration({

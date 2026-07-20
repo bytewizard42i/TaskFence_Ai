@@ -8,6 +8,7 @@ export type PublicDemoSecurityEventType =
   | "invalid-trusted-clock"
   | "invalid-browser-origin"
   | "oversized-request-body"
+  | "verified-client-milestone-reached"
   | "circuit-breaker-opened";
 
 export interface PublicDemoSecurityEvent {

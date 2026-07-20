@@ -3,15 +3,20 @@
 ## Current truth
 
 The TaskFence broker container is running privately on the Hostinger VPS and is
-reachable only through `127.0.0.1` on that server. The public website is not yet
-connected to it. The production public-demo switch defaults off.
+reachable publicly only through the outbound Cloudflare Tunnel at
+`https://api.taskfence.me`. The public website is connected to that gateway.
+The production public-demo switch still defaults off in source, but the
+reviewed deployment explicitly enables its bounded RealDeal demonstration.
 
 Cloudflare is now authoritative for TaskFence.me, and the reviewed Vercel web
 records are proxied through the Free plan. A production Managed Turnstile
 widget accepts only `taskfence.me` and `www.taskfence.me`. Its browser-visible
-site key is stored in Vercel Production. The private secret is staged in John's
-owner-only WSL secrets folder and is not considered deployed until it is
-installed and verified inside the private broker runtime.
+site key is stored in Vercel Production, while the private secret exists only
+inside protected operator storage and the private broker runtime.
+
+The RealDeal purchase path uses a real OpenAI agent and Stripe's sandbox. The
+agent receives proposal-only tools and never receives the Stripe credential.
+Stripe sandbox evidence can move, but real money cannot.
 
 The broker-side safety controls in this document are implemented and tested.
 A pinned n8n 2.30.5 container and the active verified-alert workflow are
@@ -29,8 +34,8 @@ TaskFence uses a layered safety circuit:
 
 1. **Observe:** reduced security events are published when a request is too
    large, has the wrong browser origin, exceeds a visitor limit, saturates the
-   concurrency limit, exhausts the daily allowance, or loses access to its
-   safety database.
+   concurrency limit, exhausts the daily allowance, loses access to its safety
+   database, or crosses a configured verified-audience milestone.
 2. **Record:** a subscriber writes those events to a durable SQLite outbox.
 3. **Alert:** an optional dispatcher sends HMAC-signed event messages to a
    private n8n webhook. n8n will verify the signature and email John.
@@ -42,6 +47,12 @@ TaskFence uses a layered safety circuit:
    must inspect the server status and supply an exact confirmation phrase to
    the offline reset command. Resetting the circuit preserves the current daily
    usage count and the security-event evidence.
+
+Verified-audience milestones are notification-only events. Reaching 20, 100,
+500, or 1,000 approximate client buckets sends John a useful traffic signal,
+but does not count toward the repeated-warning shutdown threshold. Normal
+growth is not an attack. Rate-limit, concurrency, origin, body-size, budget,
+and storage anomalies retain their existing containment behavior.
 
 Email is deliberately downstream of containment. If n8n, SMTP, DNS, or the
 internet is unavailable, the local circuit breaker can still stop provider
@@ -100,9 +111,10 @@ confirmed that the resulting test email arrived at the approved recipient.
 | Public demo switch | Off | HTTP 503 before request parsing or provider access |
 | Exact browser origin | Required | HTTP 403 and warning event |
 | Request body | 16 KiB | HTTP 413 and warning event |
-| Runs per client window | 10 per hour | HTTP 429 and warning event |
-| Concurrent runs | 3 | HTTP 503 and warning event |
-| Admitted runs per UTC day | 50 | HTTP 429, critical event, persistent circuit trip |
+| Runs per client window | 5 per hour | HTTP 429 and warning event |
+| Concurrent runs | 2 | HTTP 503 and warning event |
+| Admitted runs per UTC day | 20 | HTTP 429, critical event, persistent circuit trip |
+| Approximate verified-audience markers | 20, 100, 500, 1,000 | One email per reached marker, no circuit trip |
 | Repeated warnings | 20 within 10 minutes | Persistent circuit trip |
 | Safety-database failure | No fallback | HTTP 503 and critical event |
 
@@ -121,6 +133,13 @@ Security events do not include:
 - an OpenAI or Stripe credential
 - a provider response
 - a Fence nonce, signing key, or full receipt
+
+For audience milestones, TaskFence derives a keyed HMAC fingerprint from the
+trusted client identifier only after Turnstile verification. It durably stores
+that one-way fingerprint and the first-seen time, not the raw address. A
+repeated fingerprint is counted once. VPNs, carrier networks, shared offices,
+and changing addresses mean this is an approximate count of verified client
+buckets, not a claim of exact human identity.
 
 Operational request logs use the same closed-data principle. The broker emits
 only a fixed route identifier, random request identifier, occurrence time,
@@ -223,7 +242,7 @@ and resetting a trip so continuing attack traffic cannot immediately retrip it.
 - per-visitor throttling, concurrency control, a persistent global daily
   ceiling, and the emergency circuit breaker
 
-## Defense work still required before RealDeal is public
+## Remaining public-demo hardening
 
 - final Cloudflare edge bot-protection and rate-limit review
 - an internal daily ceiling chosen from measured OpenAI run cost

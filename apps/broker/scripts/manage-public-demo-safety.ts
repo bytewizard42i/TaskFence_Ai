@@ -13,6 +13,12 @@ interface CountRow {
   record_count: number;
 }
 
+interface ReachedMilestoneRow {
+  milestone_threshold: number;
+  reached_at: string;
+  approximate_unique_client_count: number;
+}
+
 function openSafetyDatabase(): Database {
   const databasePath =
     process.env.TASKFENCE_PUBLIC_DEMO_BUDGET_DATABASE_PATH?.trim();
@@ -54,6 +60,28 @@ function showSafetyStatus(database: Database): void {
       WHERE delivery_state = 'delivered'
     `)
     .get()?.record_count ?? 0;
+  const approximateUniqueVerifiedClientBucketCount = database
+    .query<CountRow, []>(`
+      SELECT COUNT(*) AS record_count
+      FROM public_demo_verified_client_fingerprints
+    `)
+    .get()?.record_count ?? 0;
+  const reachedVerifiedClientMilestones = database
+    .query<ReachedMilestoneRow, []>(`
+      SELECT
+        milestone_threshold,
+        reached_at,
+        approximate_unique_client_count
+      FROM public_demo_verified_client_milestones
+      ORDER BY milestone_threshold ASC
+    `)
+    .all()
+    .map((storedMilestone) => ({
+      milestoneThreshold: storedMilestone.milestone_threshold,
+      reachedAt: storedMilestone.reached_at,
+      approximateUniqueClientCount:
+        storedMilestone.approximate_unique_client_count,
+    }));
 
   console.info(
     JSON.stringify(
@@ -66,6 +94,8 @@ function showSafetyStatus(database: Database): void {
         currentDayAdmittedRequestCount: currentDayRequestCount,
         pendingSecurityAlertCount: pendingAlertCount,
         deliveredSecurityAlertCount: deliveredAlertCount,
+        approximateUniqueVerifiedClientBucketCount,
+        reachedVerifiedClientMilestones,
       },
       null,
       2,
