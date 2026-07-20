@@ -589,12 +589,18 @@
   content: "";
 }
 
-.rogue-scenario-header,
 .rogue-scenario-footer {
   display: flex;
   gap: 16px;
   align-items: center;
   justify-content: space-between;
+}
+
+.rogue-scenario-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
 }
 
 .rogue-scenario-header h2 {
@@ -606,6 +612,7 @@
   display: flex;
   gap: 9px;
   align-items: center;
+  justify-self: end;
 }
 
 .rogue-test-chip {
@@ -901,10 +908,15 @@
     flex-direction: column;
   }
 
+  .rogue-scenario-header {
+    display: flex;
+  }
+
   .rogue-scenario-test-controls {
     width: 100%;
     align-items: flex-start;
     flex-direction: column;
+    justify-self: auto;
   }
 
   .rogue-test-chip {

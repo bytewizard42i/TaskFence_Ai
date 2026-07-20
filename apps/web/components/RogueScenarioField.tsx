@@ -43,10 +43,10 @@ export function OverAmbitiousActionScenarioField({
           <p className="step-label">CONTROLLED ADVERSARIAL TEST</p>
           <h2 id="rogue-scenario-title">Over-ambitious Ai action</h2>
         </div>
+        <span className="rogue-test-chip">
+          SCENARIO 01 • {parameterBreachTestIsEnabled ? "ARMED" : "OFF"}
+        </span>
         <div className="rogue-scenario-test-controls">
-          <span className="rogue-test-chip">
-            SCENARIO 01 • {parameterBreachTestIsEnabled ? "ARMED" : "OFF"}
-          </span>
           <button
             className={`parameter-breach-toggle${
               parameterBreachTestIsEnabled ? " enabled" : ""
