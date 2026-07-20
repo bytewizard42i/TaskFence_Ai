@@ -60,6 +60,12 @@ Email is deliberately downstream of containment. If n8n, SMTP, DNS, or the
 internet is unavailable, the local circuit breaker can still stop provider
 calls and the unsent alert remains in the outbox.
 
+The public website includes an illustrative operator-notification readout so
+judges can understand this private path without exposing its private data. The
+readout is explicitly labeled as an example: it does not query the alert
+outbox or Gmail delivery history, and displaying it does not claim that an
+email was sent.
+
 ## Verification evidence
 
 The final `security-final` container image passed an isolated shutdown drill on

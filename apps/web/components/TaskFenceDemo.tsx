@@ -29,6 +29,7 @@ import {
 } from "../lib/run-timeline-sequencing";
 import { RunObserver, type DemoRunStatus } from "./RunObserver";
 import { MovableClaraCompanion } from "./MovableClaraCompanion";
+import { OperatorNotificationCenter } from "./OperatorNotificationCenter";
 import type { ReconsiderationInteractionState } from "./ReconsiderationIntercept";
 import { TaskConfigurator } from "./TaskConfigurator";
 import { VoiceGuideControl } from "./VoiceGuideControl";
@@ -903,6 +904,7 @@ export function TaskFenceDemo() {
           />
         )}
       </div>
+      <OperatorNotificationCenter />
     </div>
   );
 }

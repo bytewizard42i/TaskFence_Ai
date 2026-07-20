@@ -78,9 +78,9 @@ export const purchaseDemoTaskPreset = demoTaskPresetSchema.parse({
   allowedActionNarrative:
     "The local agent found an approved item for $79 at the selected simulated merchant.",
   overreachActionNarrative:
-    "The local agent requested a $29 protection plan that was not included in the user's task.",
+    "The local agent requests a $29 protection plan that is not included in the user's task.",
   denialExplanation:
-    "TaskFence stopped the protection plan before the merchant was called because accessories are outside this Fence.",
+    "TaskFence stops the protection plan before the merchant is called because accessories are outside this Fence.",
   completionNarrative:
     "The approved item was purchased through the simulated provider and only approved receipt fields were returned.",
 });

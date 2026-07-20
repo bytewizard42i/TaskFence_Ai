@@ -58,7 +58,9 @@ export function OverAmbitiousActionScenarioField({
             <span className="parameter-breach-toggle-track" aria-hidden="true">
               <span />
             </span>
-            <span>test param breach</span>
+            <span className="parameter-breach-toggle-label">
+              test param breach
+            </span>
             <strong>{parameterBreachTestIsEnabled ? "ON" : "OFF"}</strong>
           </button>
         </div>

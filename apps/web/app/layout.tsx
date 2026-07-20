@@ -5,6 +5,7 @@ import "./configurator.css";
 import "./authority-card.css";
 import "./agent-stage.css";
 import "./observer.css";
+import "./operator-notification-center.css";
 
 export const metadata: Metadata = {
   title: "TaskFence Ai | User-Controlled Agentic Autonomy",

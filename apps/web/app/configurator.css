@@ -742,9 +742,13 @@
   box-shadow: 0 0 9px rgba(255, 113, 140, 0.75);
 }
 
+.parameter-breach-toggle-label {
+  font-size: 16px;
+}
+
 .parameter-breach-toggle strong {
   color: #8e9aad;
-  font-size: 11px;
+  font-size: 14px;
   letter-spacing: 0.12em;
 }
 
