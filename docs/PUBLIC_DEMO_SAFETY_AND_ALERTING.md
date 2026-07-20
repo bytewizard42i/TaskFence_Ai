@@ -25,8 +25,8 @@ VPS localhost. Gmail OAuth is attached with compose-and-send consent, invalid
 signatures return HTTP 401, and a controlled signed alert reached the approved
 Proton recipient. The broker-to-n8n connection is active, and the final
 controlled drill proved that the durable outbox marks an alert delivered only
-after the Gmail workflow acknowledges it. The public route remains disabled
-until the separate edge-control gate passes.
+after the Gmail workflow acknowledges it. The public route is enabled only
+behind the exact-origin and Managed Turnstile edge gates.
 
 ## Plain-English behavior
 
@@ -103,6 +103,29 @@ The final broker-originated drill queued event
 then zero pending and one delivered after n8n completed the Gmail step. The
 public-demo circuit remained closed throughout the drill. John independently
 confirmed that the resulting test email arrived at the approved recipient.
+
+On July 20, 2026, commit `494ad26` added privacy-preserving verified-audience
+milestones. All 131 repository tests, every TypeScript check, and the complete
+core, broker, and web production builds passed before deployment. The active
+n8n workflow was backed up, updated to accept the reduced
+`verified-client-milestone-reached` event, republished, restarted, and verified
+healthy with its existing Gmail credential intact.
+
+A private isolated post-verification-boundary drill then supplied 20 reserved
+documentation addresses to the deterministic agent and simulated provider. Its
+private database recorded 20 unique HMAC fingerprints, reached milestone 20
+exactly once, delivered one email through n8n, left zero pending alerts, and
+kept the circuit closed. The drill used no OpenAI, Stripe, or production
+Turnstile request and did not touch the production counter.
+
+The production broker was upgraded side by side to image
+`taskfence-ai-broker:494ad26` after a consistent safety-database backup. After
+cutover, the broker and n8n were healthy with zero restarts, the Cloudflare
+Tunnel remained running, the prior admitted-run and delivered-alert evidence
+remained intact, and the new audience counter began at zero. The public health
+endpoint returned HTTP 200. A missing-Turnstile request returned HTTP 403 and
+left the new audience counter at zero, proving that only Turnstile-verified
+clients enter it.
 
 ## Enforced limits
 

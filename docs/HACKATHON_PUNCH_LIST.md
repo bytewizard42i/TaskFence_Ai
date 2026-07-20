@@ -129,30 +129,38 @@ credentialed proof must be run once after the public gateway is connected.
 - [x] A secured Ubuntu 24.04 Hostinger VPS is running key-only SSH, UFW,
   fail2ban, automatic security updates, Docker, and Compose.
 - [x] The non-root broker container is healthy on host loopback only, with a
-  read-only root filesystem, all capabilities removed, and no provider secrets.
+  read-only root filesystem and all capabilities removed. Provider credentials
+  are excluded from the image and confined to its owner-only environment file.
 - [x] The deterministic container smoke test allows the bounded action, denies
   the deliberate overreach before provider access, and verifies the receipt.
-- [x] The production frontend and broker are reproducibly tied to clean pushed
-  commit `1e90dcf`, with the outbound tunnel package from `bfcc3b1`.
+- [x] The production frontend is reproducibly tied to clean pushed commit
+  `1e90dcf`; the broker runs clean pushed commit `494ad26`, with the outbound
+  tunnel package from `bfcc3b1`.
 - [x] The latest gold seal, instruction banners, movable Clara companion,
   controlled breach toggle, and recent interaction work are verified in
   production.
 - [x] The public browser can reach the hosted TaskFence broker through
   `https://api.taskfence.me`; the broker remains bound to VPS loopback and the
   private Compose network.
+- [x] Privacy-preserving audience milestones for 20, 100, 500, and 1,000
+  Turnstile-verified client buckets are deployed and verified through the live
+  n8n email path without retaining raw client addresses.
 - [ ] A public run shows `REAL OPENAI AGENT` and `REAL SANDBOX API` evidence.
 
 Production deployment `dpl_6nF4vgPsYtQJhGabnaJsoUKyDBpa` was built from clean
 pushed commit `1e90dcf` and aliased to `https://taskfence.me`. Both the apex and
 `www` sites return HTTP 200, and their production bundles contain the hosted
 broker URL, Turnstile loader, and exact `taskfence-demo-run` action. The private
-broker runs image `taskfence-ai-broker:1e90dcf` with zero restarts. Cloudflare
+broker runs image `taskfence-ai-broker:494ad26` with zero restarts. Cloudflare
 reports Tunnel `31efbb41-836e-4d4f-9a6e-d304492ea30a` healthy, and
 `https://api.taskfence.me/health` returns HTTP 200. A live invalid-token request
 returned `TURNSTILE_VERIFICATION_FAILED` before admission, leaving the daily
-count at zero and the circuit breaker closed. The enabled public path remains
-truthfully limited to deterministic DemoLand and its simulated provider, so it
-cannot move money or consume OpenAI credits.
+counter unchanged and the circuit breaker closed. Server-only OpenAI and Stripe
+sandbox credentials are now installed in the protected runtime. A hosted
+isolated RealDeal audit proved the real GPT-5.6 proposal, one Stripe sandbox
+execution, the controlled overreach denial before provider access, and the
+verified signed receipt. A final fresh-browser public RealDeal run remains the
+acceptance gate below.
 
 ## Primary Codex build evidence
 
@@ -212,11 +220,11 @@ the same claim.
   browser-origin allowlist and reject absent or unlisted origins.
 - [x] Set `NEXT_PUBLIC_TASKFENCE_BROKER_URL` to
   `https://api.taskfence.me` in Vercel Production.
-- [ ] Store OpenAI and Stripe sandbox credentials only in encrypted server-side
+- [x] Store OpenAI and Stripe sandbox credentials only in protected server-side
   environment settings.
-- [ ] Force `TASKFENCE_SHOPPING_PROVIDER=stripe-sandbox` only in the controlled
+- [x] Force `TASKFENCE_SHOPPING_PROVIDER=stripe-sandbox` only in the controlled
   RealDeal demonstration environment.
-- [ ] Retain the existing hard rejection of live Stripe keys.
+- [x] Retain the existing hard rejection of live Stripe keys.
 - [x] Add request throttling, a persistent total demonstration budget, fixed task presets,
   strict payload limits, timeouts, and an emergency disable switch.
 - [x] Add reduced security-event pub-sub, a durable alert outbox, repeated
