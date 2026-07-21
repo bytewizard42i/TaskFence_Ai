@@ -120,7 +120,12 @@ credential. Credentialed external checks remain deliberately separate.
 - The Stripe test adapter completed a test-mode PaymentIntent through the TaskFence gateway.
 - The combined path produced real OpenAI proposal evidence, real TaskFence policy and ledger evidence, and Stripe sandbox provenance.
 - The hosted configuration selects `gpt-5.6-sol` and `stripe-sandbox` without exposing either credential to the browser or model.
-- A final fresh-browser success and breach walkthrough is still required before recording the submission video.
+- On July 20, 2026, John completed a fresh public success run and a fresh
+  controlled-breach run against the final hosted composition. The durable
+  admission counter advanced from 3 to 4 for the success run and from 4 to 5
+  for the breach run. The broker remained healthy with zero restarts, its
+  circuit stayed closed, and no new abuse alert was emitted. John confirmed
+  the corresponding on-screen outcomes and signed receipt presentation.
 
 The public `/health` endpoint proves service liveness and public safety state.
 It is intentionally provider-neutral and reports `providerProvenance` as

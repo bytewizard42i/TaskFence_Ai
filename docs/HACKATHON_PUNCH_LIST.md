@@ -42,8 +42,8 @@ create authority, exceed the user's Fence, or call a provider after TaskFence
 denies the action.
 
 The technical flagship is deployed, but the entry is **not submission-ready
-yet**. The remaining critical work is a fresh clean-browser proof, final
-documentation and rights audit, demonstration video, `/feedback` result,
+yet**. The remaining critical work is the final documentation and rights audit,
+demonstration video, `/feedback` result,
 repository access, and Devpost submission review.
 
 My candid status rating:
@@ -117,8 +117,8 @@ deterministic agent selected, and the simulated shopping provider selected.
 
 This smoke snapshot remains useful as deterministic fallback evidence. Separate
 credentialed checks have since proved the OpenAI adapter, Stripe sandbox
-adapter, and combined hosted composition. One fresh-browser run remains before
-the final recording because it creates external sandbox and API activity.
+adapter, and combined hosted composition. Fresh public success and controlled
+breach runs were completed on July 20 before the final recording.
 
 ### Public deployment
 
@@ -138,9 +138,9 @@ the final recording because it creates external sandbox and API activity.
 - [x] The deterministic container smoke test allows the bounded action, denies
   the deliberate overreach before provider access, and verifies the receipt.
 - [x] The production frontend is reproducibly tied to clean pushed commit
-  `1e90dcf`; the broker runs clean pushed commit `494ad26`, with the outbound
-  tunnel package from `bfcc3b1`.
-- [x] The latest gold seal, instruction banners, movable Clara companion,
+  `b033d9f`; the broker runs clean pushed commit `fd6a2c7`, with the outbound
+  Tunnel and alerting services preserved during the broker-only release.
+- [x] The latest neon shield, instruction banners, movable Clara companion,
   controlled breach toggle, and recent interaction work are verified in
   production.
 - [x] The public browser can reach the hosted TaskFence broker through
@@ -150,13 +150,16 @@ the final recording because it creates external sandbox and API activity.
   Turnstile-verified client buckets are deployed and verified through the live
   n8n email path without retaining raw client addresses.
 - [x] A hosted isolated run records real OpenAI and Stripe sandbox provenance.
-- [ ] A fresh public browser run is captured against the final release commit.
+- [x] Fresh public success and controlled-breach runs were completed against
+  the final release. The durable admission counter advanced from 3 to 5 across
+  the two runs, the broker remained healthy with zero restarts, and the safety
+  circuit stayed closed.
 
-Historical production deployment `dpl_6nF4vgPsYtQJhGabnaJsoUKyDBpa` was built from clean
-pushed commit `1e90dcf` and aliased to `https://taskfence.me`. Both the apex and
+Current production deployment `dpl_AZUCMF1NhCAbNgedLE9PTgyPrWNU` was built from
+clean pushed commit `b033d9f` and aliased to `https://taskfence.me`. Both the apex and
 `www` sites return HTTP 200, and their production bundles contain the hosted
 broker URL, Turnstile loader, and exact `taskfence-demo-run` action. The private
-broker runs image `taskfence-ai-broker:494ad26` with zero restarts. Cloudflare
+broker runs image `taskfence-ai-broker:fd6a2c7` with zero restarts. Cloudflare
 reports Tunnel `31efbb41-836e-4d4f-9a6e-d304492ea30a` healthy, and
 `https://api.taskfence.me/health` returns HTTP 200. A live invalid-token request
 returned `TURNSTILE_VERIFICATION_FAILED` before admission, leaving the daily
@@ -164,8 +167,9 @@ counter unchanged and the circuit breaker closed. Server-only OpenAI and Stripe
 sandbox credentials are now installed in the protected runtime. A hosted
 isolated RealDeal audit proved the real GPT-5.6 proposal, one Stripe sandbox
 execution, the controlled overreach denial before provider access, and the
-verified signed minimal purchase receipt and separate denial proof. A final fresh-browser public RealDeal run remains the
-acceptance gate below.
+verified signed minimal purchase receipt and separate denial proof. The July 20
+fresh-browser success and controlled-breach runs satisfied the final public
+RealDeal acceptance gate before recording.
 
 ## Primary Codex build evidence
 
