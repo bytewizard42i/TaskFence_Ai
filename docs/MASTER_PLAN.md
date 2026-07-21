@@ -131,7 +131,7 @@ Document authority, from highest to lowest:
 3. DIDZM_SAFEGUARDS_INTEGRATION.md controls the source analysis and translated safeguards.
 4. PROJECT_DECISIONS.md controls stable identity, repository, licensing, and product decisions.
 5. The remaining phases in this Master Plan control build history, submission work, and roadmap order.
-6. ARCHITECTURE_INSTRUCTIONS_FOR_CLARA.md remains a historical design reference, not current implementation authority.
+6. `docs/Archive/ARCHITECTURE_INSTRUCTIONS_FOR_CLARA.md` remains a historical design reference, not current implementation authority.
 7. docs/Archive contains records of historical and superseded planning inputs.
 
 If two active documents conflict:
@@ -1083,7 +1083,7 @@ Before release:
 
 ## 14. Penny note reconciliation
 
-Penny's ARCHITECTURE_INSTRUCTIONS_FOR_CLARA.md has been read in full and remains an important reference.
+Penny's archived `ARCHITECTURE_INSTRUCTIONS_FOR_CLARA.md` has been read in full and remains an important historical reference.
 
 ### Adopted directly
 

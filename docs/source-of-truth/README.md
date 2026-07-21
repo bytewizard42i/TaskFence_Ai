@@ -26,16 +26,22 @@ An archived file is evidence of project history, not current implementation auth
 | `docs/README.md` | Central current-status matrix and documentation navigation |
 | `docs/PROJECT_DECISIONS.md` | Locked product, repository, licensing, and scope decisions |
 | `docs/MASTER_PLAN.md` | Build sequence, gates, risks, and historical definition of done; use `docs/README.md` for current status |
-| `docs/ARCHITECTURE_INSTRUCTIONS_FOR_CLARA.md` | Historical architecture brief and John's `demoLand` / `realDeal` provider paradigm |
 | `docs/DIDZM_SAFEGUARDS_INTEGRATION.md` | Design provenance for safeguards carried into standalone TaskFence; implementation status is separately labeled |
 | `docs/PROPOSED_ARCHITECTURE.md` | Approved system topology and integration choices |
 | `docs/API_INTEGRATION_PLAN.md` | OpenAI and provider-sandbox sequence, credential boundaries, truth labels, and acceptance gates |
-| `docs/PENNY_REVIEW_2026-07-18.md` | Preserved founder-level review snapshot and scope corrections |
 | `docs/MCP_CAPABILITY_AUDIT.md` | Experimental two-tool MCP status plus the original capability research |
 | `docs/MASUMI_POTENTIAL_INTEGRATION.md` | Ideation only; overlap and novelty remain unverified |
 | `docs/business/MARKET_FIT_AND_BUYERS.md` | Market evidence, target buyers, and GTM estimates |
 | `docs/business/BUSINESS_PLAN.md` | Business model, milestones, metrics, and fundraising story |
 | `docs/investor/README.md` | Investor packet index and diligence materials |
+
+## Archived TaskFence sources
+
+| Document | Historical value |
+|---|---|
+| `docs/Archive/ARCHITECTURE_INSTRUCTIONS_FOR_CLARA.md` | Penny's architecture brief and John's `demoLand` / `realDeal` provider paradigm |
+| `docs/Archive/PENNY_REVIEW_2026-07-18.md` | Preserved founder-level review snapshot and scope corrections |
+| `docs/Archive/SUPERGROK_TECHNICAL_PACKET.md` | External-opinion packet and pre-consolidation technical source dump |
 
 ## Original DIDzM protocol sources
 

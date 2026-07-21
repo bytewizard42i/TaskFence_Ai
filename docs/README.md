@@ -8,7 +8,7 @@
 <p align="center">
   <a href="https://taskfence.me"><img alt="Live demo" src="https://img.shields.io/badge/LIVE-TaskFence.me-6ef3aa?style=for-the-badge" /></a>
   <img alt="Shopping runtime" src="https://img.shields.io/badge/SHOPPING-OpenAI_%2B_Stripe_Sandbox-56e6ff?style=for-the-badge" />
-  <img alt="Protocol tests" src="https://img.shields.io/badge/TESTS-134_Passing-ffd86b?style=for-the-badge" />
+  <img alt="Protocol tests" src="https://img.shields.io/badge/TESTS-135_Passing-ffd86b?style=for-the-badge" />
 </p>
 
 > **Documentation snapshot: July 20, 2026.** This page is the fastest route to
@@ -120,8 +120,9 @@ preserved as dated inputs. They explain why choices were made, but they are not
 current runtime claims. Historical records should never be silently rewritten
 to resemble new implementation evidence.
 
-- [Penny review](PENNY_REVIEW_2026-07-18.md)
-- [SuperGrok technical packet](SUPERGROK_TECHNICAL_PACKET.md)
+- [Penny review](Archive/PENNY_REVIEW_2026-07-18.md)
+- [Penny architecture brief](Archive/ARCHITECTURE_INSTRUCTIONS_FOR_CLARA.md)
+- [SuperGrok technical packet](Archive/SUPERGROK_TECHNICAL_PACKET.md)
 - [SuperGrok second opinion](../references/SUPERGROK_SECOND_OPINION.md)
 - [Documentation archive](Archive/README.md)
 

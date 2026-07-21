@@ -2,11 +2,12 @@
 
 | Field | Value |
 | --- | --- |
-| Original | [../SUPERGROK_TECHNICAL_PACKET.md](../SUPERGROK_TECHNICAL_PACKET.md) |
+| Archived source | [SUPERGROK_TECHNICAL_PACKET.md](SUPERGROK_TECHNICAL_PACKET.md) |
+| Former location | `docs/SUPERGROK_TECHNICAL_PACKET.md` |
 | Prepared | 2026-07-18 |
 | Archive classification | Historical research and external-opinion packet |
 | Current checksum | SHA-256 31b83cfe0fcf3e5873bf9285b391cd15d796f9a403af80f374bc6243829cb23e |
-| Content preservation | Full source remains at the original path and in Git history |
+| Content preservation | Full source moved intact; the former path remains in Git history |
 
 ## Why it is historical
 
