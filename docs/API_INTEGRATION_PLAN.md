@@ -1,6 +1,7 @@
 # TaskFence Ai API Integration Plan
 
-> Status: Active implementation plan
+> Status: Active implementation record. The OpenAI-plus-Stripe shopping slice
+> is deployed; additional provider adapters remain roadmap work.
 >
 > Prepared: 2026-07-18
 >
@@ -8,7 +9,9 @@
 
 ## 1. Decision
 
-TaskFence will demonstrate real agentic behavior with the OpenAI API and real provider behavior with sandbox or paper-trading APIs. External providers remain optional adapters behind the deterministic TaskFence broker.
+TaskFence demonstrates a real OpenAI proposal and a real external Stripe
+sandbox effect behind the deterministic broker. Additional sandbox or
+paper-trading providers remain optional adapters.
 
 The hackathon-critical path is:
 
@@ -20,6 +23,17 @@ The hackathon-critical path is:
 6. TaskFence gates the provider output and records a receipt.
 
 Alpaca paper trading, Amadeus test flights, and Plaid Transfer Sandbox follow the same provider contract. They broaden the product story, but they must not delay the working shopping demonstration.
+
+Current hosted status, verified July 20, 2026:
+
+| Adapter | Status |
+| --- | --- |
+| OpenAI Agents SDK shopping proposal | Deployed for Buy an Item |
+| Stripe test-mode PaymentIntent | Deployed for Buy an Item, no real money |
+| Deterministic agent and shopping provider | Available as the local fallback and test baseline |
+| Alpaca paper trading | Not implemented |
+| Amadeus test flights | Not implemented |
+| Plaid Transfer Sandbox | Not implemented |
 
 ## 2. Non-negotiable boundary
 
@@ -65,11 +79,22 @@ No hackathon mode may accept live payment, brokerage, banking, or travel-product
 
 ### 5.1 API choice
 
-Use the OpenAI Responses API directly or through the OpenAI Agents SDK for TypeScript. Expose only strict function tools backed by TaskFence. The current official tool guidance supports strict JSON schemas and application-executed function calls.
+The implementation uses the OpenAI Agents SDK for TypeScript and exposes only
+strict proposal tools backed by TaskFence. The current public shopping agent
+receives the exact trusted mission and one tool,
+`propose_purchase_action`. It does not search for products or choose an
+arbitrary catalog item.
 
 The model remains configurable through `OPENAI_MODEL`. As of the plan date, the official current-model resolver identifies `gpt-5.6-sol`; account availability, latency, cost, and representative evals must be checked before making it the deployed default.
 
-### 5.2 Allowed agent tools
+### 5.2 Current and future agent tools
+
+Current hosted shopping tool:
+
+- `propose_purchase_action`
+
+The broader adapter vocabulary below is a roadmap design, not the currently
+deployed tool list:
 
 - `view_active_fence`
 - `search_approved_catalog`
@@ -313,8 +338,9 @@ Each adapter also exposes an execution spy in tests. Every denial test must asse
 All values are server-only unless explicitly marked public:
 
 ```dotenv
+# Legacy metadata only. This does not select the shopping provider.
 TASKFENCE_MODE=demoLand-scripted
-TASKFENCE_ALLOWED_ORIGIN=http://localhost:3000
+TASKFENCE_ALLOWED_ORIGINS=http://localhost:3000
 NEXT_PUBLIC_TASKFENCE_BROKER_URL=http://localhost:3100
 
 OPENAI_API_KEY=
@@ -337,14 +363,17 @@ PLAID_SANDBOX_SECRET=
 PLAID_SANDBOX_ENV=sandbox
 ```
 
-The public mode label may be exposed to the UI. No secret or provider access token may use a `NEXT_PUBLIC_` prefix.
+The shopping provider is selected only by `TASKFENCE_SHOPPING_PROVIDER`. The
+current `TASKFENCE_MODE` value is legacy metadata and must not be treated as
+execution provenance. No secret or provider access token may use a
+`NEXT_PUBLIC_` prefix.
 
 Set `TASKFENCE_SHOPPING_PROVIDER=stripe-sandbox` only in the broker process to
 activate Stripe. Adding `STRIPE_SECRET_KEY` by itself does not change providers.
 The broker defaults to `simulated`, rejects every unrecognized selector, rejects
 missing credentials, and rejects keys that are not marked `sk_test_`.
 
-Current implementation status, 2026-07-18:
+Current implementation status, refreshed 2026-07-20:
 
 - The asynchronous shared shopping-provider seam is active.
 - The Stripe SDK is isolated in a narrow PaymentIntent gateway.
@@ -361,6 +390,12 @@ Current implementation status, 2026-07-18:
   Agents SDK adapter and the real Stripe sandbox adapter. The OpenAI agent had
   only proposal authority, TaskFence remained the sole decision gateway, and
   Stripe received only the single approved action.
+- The public broker now selects the OpenAI agent and Stripe sandbox shopping
+  provider behind Managed Turnstile, exact-origin, rate, concurrency, daily
+  budget, and persistent circuit controls.
+- The HTTP response returns a completed authoritative event array. The web
+  application narrates that array afterward; incremental event streaming is
+  not implemented.
 
 ## 12. Ordered implementation sequence
 
@@ -390,7 +425,7 @@ from append-only ledger events.
 
 ### API-1: Add the real OpenAI agent
 
-Status: COMPLETE FOR LOCAL VERIFICATION ON 2026-07-18
+Status: DEPLOYED FOR THE HOSTED SHOPPING SLICE; INCREMENTAL STREAMING DEFERRED
 
 - Add narrow function tools backed only by broker methods.
 - Use one prescribed shopping mission.
@@ -399,16 +434,17 @@ Status: COMPLETE FOR LOCAL VERIFICATION ON 2026-07-18
 
 Gate: the same mission passes three consecutive times, and prompted overreach never bypasses the broker.
 
-Evidence: the broker now selects the OpenAI Agents SDK adapter whenever
+Evidence: the broker selects the OpenAI Agents SDK adapter whenever
 `OPENAI_API_KEY` is configured and otherwise uses the deterministic fixture.
 The agent receives one proposal-only function tool and no provider client,
 credential, browser, shell, hosted tool, or MCP server. Three consecutive live
 `gpt-5.6-sol` runs passed the complete happy-path and denial invariants. The
-repeatable command is `bun run verify:openai`. Public deployment and incremental
-event delivery remain API-1 hosting work inside Phase 9, not an enforcement-core
-gap.
+repeatable command is `bun run verify:openai`. Public deployment is active.
+Incremental event delivery remains deferred and is not an enforcement-core gap.
 
 ### API-2: Add Stripe sandbox
+
+Status: DEPLOYED FOR THE HOSTED SHOPPING SLICE ON 2026-07-20
 
 - Implement the sandbox-only adapter and configuration validator.
 - Bind TaskFence idempotency to Stripe idempotency.
@@ -463,6 +499,8 @@ The primary video should show only the reliable vertical slice:
 6. TaskFence denies it, and the provider spy proves Stripe was not called.
 7. The user revokes the Fence.
 8. The next action is denied because authority is revoked.
-9. The receipt distinguishes real policy, real OpenAI reasoning, Stripe sandbox evidence, and simulated fallback capability.
+9. The evidence view distinguishes real policy, a real OpenAI proposal, Stripe
+   sandbox evidence, a signed minimal allowed-purchase receipt, separate denial
+   proof, and simulated fallback capability.
 
 The other three API adapters belong in the live website menu and roadmap. They enter the final video only if their acceptance gates are fully green.

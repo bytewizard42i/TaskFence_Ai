@@ -1,5 +1,10 @@
 # Public Demo Safety, Alerting, and Automatic Shutdown
 
+> **Current-status authority:** See the [documentation index](README.md) for
+> the concise current implementation matrix. This document retains dated drill
+> evidence and operational detail that should not be mistaken for the current
+> deployment summary by itself.
+
 ## Current truth
 
 The TaskFence broker container is running privately on the Hostinger VPS and is
@@ -16,7 +21,8 @@ inside protected operator storage and the private broker runtime.
 
 The RealDeal purchase path uses a real OpenAI agent and Stripe's sandbox. The
 agent receives proposal-only tools and never receives the Stripe credential.
-Stripe sandbox evidence can move, but real money cannot.
+The adapter creates external Stripe test-mode state, but it cannot move real
+money.
 
 The broker-side safety controls in this document are implemented and tested.
 A pinned n8n 2.30.5 container and the active verified-alert workflow are
@@ -137,9 +143,9 @@ clients enter it.
 
 ## Enforced limits
 
-| Boundary | Default production value | Failure behavior |
+| Boundary | Reviewed deployment value | Failure behavior |
 | --- | ---: | --- |
-| Public demo switch | Off | HTTP 503 before request parsing or provider access |
+| Public demo switch | On in the reviewed deployment; source default remains off | HTTP 503 before request parsing or provider access when disabled |
 | Exact browser origin | Required | HTTP 403 and warning event |
 | Request body | 16 KiB | HTTP 413 and warning event |
 | Runs per client window | 5 per hour | HTTP 429 and warning event |
@@ -152,8 +158,9 @@ clients enter it.
 The daily counter is intentionally conservative: an admitted malformed request
 can consume a slot even if it never reaches an Ai model or provider. This can
 reduce availability under attack, but it favors a bounded bill over optimistic
-availability. Cloudflare Turnstile and edge rate limiting will reduce that
-denial-of-service risk before the public route is enabled.
+availability. Cloudflare Turnstile, the exact-origin gate, bounded request
+shape, per-client throttling, and the persistent circuit reduce that
+denial-of-service risk while the public route is active.
 
 ## Data minimization
 
@@ -216,7 +223,10 @@ The n8n workflow must:
 4. return a successful status only after the workflow accepts responsibility
    for delivery.
 
-The tracked workflow implements these rules but deliberately ships inactive.
+The tracked workflow artifact implements these rules and deliberately ships
+without credentials and inactive by default. The reviewed private deployment
+has a separately configured, active copy with its Gmail OAuth credential and
+recipient retained outside Git.
 It reads the Webhook node's raw binary body, recomputes HMAC-SHA256 with Node's
 built-in `crypto` module, compares equal-length digests with
 `timingSafeEqual`, rejects unexpected payload properties, and acknowledges the
@@ -270,7 +280,7 @@ On the container host, use the bundled administrative artifact through an
 explicit `bun` entry point. Keep the public-demo switch off while investigating
 and resetting a trip so continuing attack traffic cannot immediately retrip it.
 
-## Active public DemoLand defense layers
+## Active public RealDeal defense layers
 
 - a healthy outbound-only Cloudflare Tunnel, with no public VPS application
   port and only `api.taskfence.me` routed to the private broker service
@@ -285,7 +295,8 @@ and resetting a trip so continuing attack traffic cannot immediately retrip it.
 ## Remaining public-demo hardening
 
 - final Cloudflare edge bot-protection and rate-limit review
-- an internal daily ceiling chosen from measured OpenAI run cost
+- periodic review of the internal daily ceiling against measured OpenAI run
+  cost and judging demand
 - one emergency-drill recording that proves circuit trip, email, refusal, and
   deliberate reset
 

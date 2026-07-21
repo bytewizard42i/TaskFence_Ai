@@ -5,10 +5,30 @@
 **Last reviewed:** July 20, 2026  
 **Working feature name:** Fenced Agent Commerce
 
+Current TaskFence implementation status is centralized in the
+[documentation index](README.md).
+
 This document records a potential integration between TaskFence Ai and the
 Masumi ecosystem. It is not an approved build specification, dependency
 decision, deployment plan, or claim that the two protocols are currently
 connected.
+
+## Research confidence and novelty boundary
+
+This document is an integration-fit hypothesis, not a competitive or prior-art
+audit of Masumi. The review covered selected public product documentation and
+repositories at a feature-summary level. It did not exhaustively inspect every
+Masumi source branch, issue, proposal, roadmap item, marketplace control,
+organization permission, approval flow, budget mechanism, or unpublished
+design.
+
+TaskFence therefore does **not** currently claim that Masumi lacks approvals,
+budgets, delegated-agent controls, portable authority envelopes, or any other
+feature proposed below. “Bounded subcontracting” is a promising differentiation
+hypothesis whose novelty remains unverified. Before partnership, investor, or
+judge material makes a comparative claim, perform and record a dedicated
+overlap audit against current Masumi code, documentation, proposals, issues,
+and product behavior.
 
 ## Executive conclusion
 
@@ -164,6 +184,12 @@ must state this limitation plainly.
 The most differentiated long-term integration may be safe subcontracting among
 Masumi agents.
 
+This is future architecture. TaskFence currently implements and tests only a
+direct-child attenuation comparison. It does not yet issue production child
+Fences, maintain an arbitrary-depth lineage store, or perform cascade
+revocation. A Masumi integration cannot rely on those capabilities until they
+are implemented and tested end to end.
+
 If Agent A has authority to hire Agent B, TaskFence could issue Agent B an
 attenuated child Fence. Every child must be strictly narrower than its parent.
 Potential rules include:
@@ -261,6 +287,12 @@ provider adapter because their inputs and effects can be mapped explicitly to
 TaskFence schemas.
 
 ## Cross-protocol receipt
+
+This section describes a future receipt profile. The current TaskFence shopping
+flow signs one minimal allowed-action receipt with a process-local Ed25519 key;
+its controlled denial proof is separate. A Masumi adapter would need a durable
+signer and an explicitly versioned cross-protocol evidence schema before making
+the broader claims below.
 
 A future reduced receipt could include:
 

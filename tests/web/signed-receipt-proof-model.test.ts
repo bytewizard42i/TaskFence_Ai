@@ -37,8 +37,8 @@ const deniedOverreachDecision: Decision = {
   humanReason: "The protection plan was outside the active Fence.",
 };
 
-describe("TaskFence signed receipt proof model", () => {
-  test("shows consumed and remaining authority with a proved denied provider call", () => {
+describe("TaskFence signed receipt and separate denial evidence model", () => {
+  test("shows consumed and remaining authority beside separate denied-branch evidence", () => {
     const proofModel = createSignedReceiptProofModel({
       signedReceipt,
       receiptWasVerified: true,
@@ -54,11 +54,12 @@ describe("TaskFence signed receipt proof model", () => {
       consumedAmountLabel: "$79.00",
       remainingAuthorityLabel: "$21.00",
       denialProofLabel: "BLOCKED BEFORE PROVIDER",
-      verificationLabel: "ED25519 SIGNATURE VERIFIED",
+      signatureCoverageLabel: "ALLOWED PURCHASE RECEIPT ONLY",
+      verificationLabel: "RECEIPT SIGNATURE VERIFIED",
     });
   });
 
-  test("copies only the reduced receipt, public signature, and denial evidence", () => {
+  test("copies a reduced bundle that identifies the exact signature boundary", () => {
     const proofModel = createSignedReceiptProofModel({
       signedReceipt,
       receiptWasVerified: true,
@@ -67,17 +68,23 @@ describe("TaskFence signed receipt proof model", () => {
       deniedActionReachedProvider: false,
     });
 
-    const copiedEvidence = JSON.parse(proofModel.sanitizedReceiptJson);
-    expect(copiedEvidence.verification).toMatchObject({
+    const copiedEvidence = JSON.parse(
+      proofModel.sanitizedEvidenceBundleJson,
+    );
+    expect(copiedEvidence.signedAllowedPurchaseReceipt.verification).toMatchObject({
       verified: true,
       algorithm: "EdDSA",
     });
-    expect(copiedEvidence.denialProof).toMatchObject({
+    expect(copiedEvidence.signatureCoverage).toEqual({
+      signedArtifact: "allowed-purchase-receipt-only",
+      separateDenialEvidenceIsSignedByReceiptJws: false,
+    });
+    expect(copiedEvidence.separateBrokerDenialEvidence).toMatchObject({
       controlledOverreachWasProved: true,
       providerWasCalledForDeniedAction: false,
     });
-    expect(proofModel.sanitizedReceiptJson).not.toContain("internalToken");
-    expect(proofModel.sanitizedReceiptJson).not.toContain("providerResult");
-    expect(proofModel.sanitizedReceiptJson).not.toContain("OPENAI_API_KEY");
+    expect(proofModel.sanitizedEvidenceBundleJson).not.toContain("internalToken");
+    expect(proofModel.sanitizedEvidenceBundleJson).not.toContain("providerResult");
+    expect(proofModel.sanitizedEvidenceBundleJson).not.toContain("OPENAI_API_KEY");
   });
 });

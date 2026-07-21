@@ -1,5 +1,11 @@
 # How Do We Control the Ai?
 
+> **Current implementation note, July 20, 2026:** The public Buy an Item path
+> uses the real OpenAI Agents SDK and Stripe sandbox behind the TaskFence
+> broker. The other three task cards remain clearly labeled scripted provider
+> previews. Current cross-document status is centralized in the
+> [documentation index](README.md).
+
 ## The short answer
 
 TaskFence does not trust an Ai to obey instructions.
@@ -155,9 +161,20 @@ These assertions live in:
 - [`tests/integration/purchase-agent-boundary.test.ts`](../tests/integration/purchase-agent-boundary.test.ts)
 - [`tests/integration/stripe-sandbox-provider.test.ts`](../tests/integration/stripe-sandbox-provider.test.ts)
 
-The signed receipt then records what TaskFence decided and what authority was
-consumed. It does not replace provider-spy evidence, but it makes later
-tampering detectable.
+The current signed receipt is deliberately narrow. It records the allowed
+purchase decision and the authority consumed after successful execution. The
+controlled protection-plan denial remains separate evidence through the
+`overreachDecision`, provider execution count, and
+`deniedActionReachedProvider` proof fields. The interface combines those two
+evidence sources for the user, but it must not imply that the denial itself is
+inside the signed receipt.
+
+The current Ed25519 signing key is process-local. Before returning success, the
+broker verifies the receipt against the matching process-local public key and
+reports the verification result. Later mutation is detectable within that
+running process, but the response does not distribute a durable verification
+key. This is not yet a durable external signer, stable deployment identity,
+hardware-backed key, or third-party attestation.
 
 ## Why might an Ai propose an over-ambitious action?
 
@@ -199,13 +216,16 @@ security boundary.
 
 ## Current implementation and the next gateway step
 
-The local broker already enforces the primary purchase Fence and proves that
-the denied protection-plan action did not execute.
+The deployed broker enforces the primary purchase Fence through the public
+RealDeal shopping path and proves that the denied protection-plan action did
+not execute. The OpenAI agent receives exactly one proposal tool. It never
+receives Stripe credentials or a direct execution tool.
 
-The dramatic reconsideration panel is currently the DemoLand presentation
-layer. Replacement-Fence issuance is deliberately disabled until the real
-gateway can enforce the complete state transition. The server-side interaction
-will be:
+The dramatic reconsideration panel is currently a presentation-only layer,
+even when the underlying shopping run used RealDeal OpenAI and Stripe sandbox
+adapters. Replacement-Fence issuance is deliberately disabled until the
+server can enforce the complete state transition. The intended server-side
+interaction is:
 
 ```text
 deny the add-on
@@ -220,3 +240,8 @@ deny the add-on
 The original denied action remains permanent evidence. Approval never mutates
 the old Fence in place, and a recommendation from the Ai has no authority until
 the user explicitly creates a replacement Fence.
+
+The web observer receives the completed broker response and then projects its
+ordered events for explanation. The cinematic timeline is therefore a post-run
+presentation of authoritative evidence, not a claim that the browser streamed
+each provider step while it happened.

@@ -1,6 +1,59 @@
+.operator-notification-transition {
+  display: grid;
+  grid-template-columns: minmax(48px, 1fr) auto minmax(48px, 1fr);
+  gap: clamp(14px, 2.4vw, 30px);
+  align-items: center;
+  width: min(1440px, 100%);
+  margin: clamp(54px, 7vw, 92px) auto 0;
+}
+
+.operator-notification-transition > span {
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 216, 107, 0.12),
+    #ffd86b,
+    #fff3a8,
+    #ffd86b,
+    rgba(255, 216, 107, 0.12)
+  );
+  background-size: 240% 100%;
+  box-shadow:
+    0 0 8px rgba(255, 216, 107, 0.88),
+    0 0 22px rgba(255, 216, 107, 0.56);
+  animation: operator-notification-neon-flow 2.6s linear infinite;
+}
+
+.operator-notification-transition > span:last-child {
+  animation-direction: reverse;
+}
+
+.operator-notification-transition p {
+  margin: 0;
+  color: #fff3a8;
+  font-size: clamp(15px, 1.8vw, 24px);
+  font-weight: 850;
+  letter-spacing: 0.035em;
+  text-align: center;
+  text-shadow:
+    0 0 8px rgba(255, 216, 107, 0.78),
+    0 0 24px rgba(255, 216, 107, 0.34);
+}
+
+@keyframes operator-notification-neon-flow {
+  from {
+    background-position: 200% 50%;
+  }
+
+  to {
+    background-position: -40% 50%;
+  }
+}
+
 .operator-notification-center {
   width: min(1440px, 100%);
-  margin: 36px auto 0;
+  margin: 28px auto 0;
   padding: clamp(18px, 3vw, 32px);
   overflow: hidden;
   border: 1px solid rgba(255, 216, 107, 0.38);
@@ -290,6 +343,11 @@
 }
 
 @media (max-width: 480px) {
+  .operator-notification-transition {
+    grid-template-columns: minmax(24px, 1fr) minmax(0, 3.5fr) minmax(24px, 1fr);
+    gap: 10px;
+  }
+
   .operator-notification-delivery-rail {
     grid-template-columns: 1fr;
   }
@@ -302,5 +360,11 @@
   .operator-notification-technical-record dl > div {
     grid-template-columns: 1fr;
     gap: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .operator-notification-transition > span {
+    animation: none;
   }
 }

@@ -37,7 +37,7 @@ export function buildRunTerminalOutcome(
       input.runSource === "real-local-broker" &&
       input.signedReceiptWasVerified
         ? "TaskFence allowed the authorized action, the provider completed it, and the signed proof receipt verified."
-        : `The ${input.taskName} DemoLand sequence completed inside the boundaries you selected. No real-world transaction occurred.`;
+        : `The ${input.taskName} scripted provider preview completed inside the boundaries you selected. No real-world transaction occurred.`;
 
     return {
       outcomeKind: "success",

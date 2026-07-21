@@ -7,7 +7,7 @@ export const purchaseDemoTaskPreset = demoTaskPresetSchema.parse({
   menuDescription:
     "Let your local agent purchase one approved product without adding upgrades, accessories, or extra cost.",
   agentGoal:
-    "Find and purchase the selected product from the approved simulated merchant within every configured limit.",
+    "Propose the selected product from the approved test merchant within every configured limit.",
   parameters: [
     {
       parameterId: "product",
@@ -76,11 +76,11 @@ export const purchaseDemoTaskPreset = demoTaskPresetSchema.parse({
     },
   ],
   allowedActionNarrative:
-    "The local agent found an approved item for $79 at the selected simulated merchant.",
+    "The local agent proposes the approved $79 item from the selected merchant.",
   overreachActionNarrative:
     "The local agent requests a $29 protection plan that is not included in the user's task.",
   denialExplanation:
     "TaskFence stops the protection plan before the merchant is called because accessories are outside this Fence.",
   completionNarrative:
-    "The approved item was purchased through the simulated provider and only approved receipt fields were returned.",
+    "The approved item clears the selected provider boundary and only permitted result fields return to the agent.",
 });

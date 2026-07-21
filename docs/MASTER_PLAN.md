@@ -1,8 +1,10 @@
 # TaskFence Ai Master Plan
 
-> Status: ACTIVE SOURCE OF TRUTH
+> Status: ACTIVE BUILD HISTORY, RELEASE PLAN, AND ROADMAP
 >
 > Prepared: 2026-07-18
+>
+> Current implementation snapshot verified: 2026-07-20
 >
 > Product: TaskFence Ai
 >
@@ -12,20 +14,122 @@
 >
 > Remote: https://github.com/bytewizard42i/TaskFence_Ai
 >
-> Build gate: OPENED by John on 2026-07-18 for dependency installation, skeleton implementation, and local validation.
+> Build gate: OPENED by John on 2026-07-18 and satisfied. It is no longer an active gate.
+
+## 0. July 20 current implementation addendum
+
+This addendum is the controlling runtime snapshot. The dated phases below are
+preserved as build history and roadmap. When a historical phase count, proposed
+dependency, or future-tense statement conflicts with this addendum, this
+addendum wins.
+
+### Delivered public vertical slice
+
+TaskFence.me now demonstrates one bounded consequential action end to end:
+
+1. The user selects the exact Buy an Item task and its money, time, scope, merchant, and other boundaries.
+2. Cloudflare Managed Turnstile and the public request gate admit or reject the browser request.
+3. The OpenAI Agents SDK receives exactly one strict proposal-only tool, `propose_purchase_action`.
+4. The broker rebuilds model output with trusted context, evaluates it, and atomically reserves authority in Bun SQLite.
+5. The broker, not the agent, creates the allowed Stripe sandbox PaymentIntent.
+6. When the user enables `test param breach`, TaskFence denies the protection-plan proposal before Stripe is called for it.
+7. The broker gates output, settles the reservation, signs the minimal allowed-purchase receipt, verifies it, and returns the completed evidence payload.
+8. The browser narrates and presents the returned event array in sequence.
+
+The other three public tasks, flight, money transfer, and stock purchase, are
+scripted provider previews. They are not external API integrations.
+
+### Deployed topology
+
+```mermaid
+flowchart LR
+    Browser["Visitor browser"] --> CloudflareWeb["Cloudflare DNS, proxy, and TLS"]
+    CloudflareWeb --> Vercel["Next.js interface on Vercel"]
+    Browser --> Turnstile["Managed Turnstile"]
+    Vercel --> BrowserApp["TaskFence client application"]
+    BrowserApp --> CloudflareApi["api.taskfence.me"]
+    Turnstile --> BrowserApp
+    CloudflareApi --> Tunnel["Outbound-only Cloudflare Tunnel"]
+    Tunnel --> Hostinger["Hardened Docker deployment on Hostinger"]
+    Hostinger --> Broker["Bun TaskFence broker"]
+    Broker --> SQLite["SQLite authority and safety state"]
+    Broker --> OpenAI["OpenAI proposal-only agent"]
+    Broker --> Stripe["Stripe sandbox, Buy an Item only"]
+```
+
+Vercel serves the interface only. The authoritative broker, SQLite authority
+logic, OpenAI secret, and Stripe sandbox secret live in the private Hostinger
+deployment. Cloudflare reaches the broker through an outbound-only Tunnel; the
+VPS does not expose the application port publicly.
+
+### Current runtime truth table
+
+| Capability | July 20 status | Exact boundary |
+|---|---|---|
+| Deterministic Fence evaluation | Implemented | Model output remains untrusted and cannot bypass the broker |
+| Atomic money and action reservations | Implemented in Bun SQLite | The purchase service currently defaults to process-local `:memory:` authority state |
+| OpenAI agent | Implemented for Buy an Item | One proposal-only tool, no search, provider, shell, browser, or unrestricted network tool |
+| Stripe | Active for Buy an Item | Sandbox PaymentIntent only, no real money, synchronous result verification |
+| Public safety | Implemented | Turnstile, origin, body, rate, concurrency, daily-budget, milestone, and circuit controls |
+| Docker deployment | Implemented and active | Non-root, read-only broker plus optional Tunnel and private alerting Compose layers |
+| Event observer | Implemented as post-run presentation | The broker returns the full event array after completion; no server event stream is active |
+| Lifecycle controls | Implemented after the run | Current web controls do not interrupt an in-flight OpenAI or Stripe call |
+| Reconsideration | Presentation-only in this slice | Replacement Fence issuance and resumed execution remain roadmap |
+| Signed proof | Minimal allowed-purchase receipt | Denial proof is separate evidence outside the signed JWS payload |
+| Signing identity | Ephemeral process-local Ed25519 key | No durable cross-restart key identity, rotation, or cross-run chain yet |
+| MCP | Limited developer surface | `taskfence_preview_shopping_fence` and `taskfence_decide` only |
+
+The public `GET /health` route is a liveness and safety-state check. Its current
+`demoLand` mode value is hard-coded, so it must not be used to infer whether a
+particular run used OpenAI or Stripe. Run response evidence is authoritative
+for that claim.
+
+### Active broker API
+
+| Method and path | Purpose |
+|---|---|
+| `GET /health` | Liveness and public-safety state only |
+| `GET /v1/demo/fence` | Fixed historical example Fence for preview use |
+| `POST /v1/decide` | Deterministic evaluation without provider execution |
+| `POST /v1/demo/runs/purchase` | Complete prescribed Buy an Item run and return its full evidence payload |
+| `POST /v1/demo/runs/purchase/:runId/control` | Apply a supported post-run lifecycle control |
+
+There is no active event-stream, generalized run, in-run approval-resume, or
+receipt-collection endpoint.
+
+### Submission-critical work remaining
+
+1. Run the final security, regression, browser, mobile, accessibility, and secret scans against the exact release commit.
+2. Make every judge-facing claim match the boundaries above, especially the post-run observer and narrow signed receipt.
+3. Finish the submission README, judge path, provenance evidence, and Codex task identifier.
+4. Record, verify, upload, and link the final demonstration video.
+5. Complete the Devpost fields, repository access, license, and final public-link checks before the deadline.
+
+### Roadmap, not a current hackathon claim
+
+- Durable signing-key custody, rotation, recovery, and cross-run receipt chains.
+- Durable action-ledger recovery and retention across broker restarts.
+- True server event streaming and lifecycle controls that can interrupt in-flight work.
+- Resumable human approval and replacement-Fence issuance.
+- External flight, transfer, and stock sandbox adapters.
+- General local-agent tool adapters, a broader MCP surface, Codex hooks, skill, and plugin packaging.
+- Production payment reconciliation and live financial movement, only after a separate security and compliance program.
 
 ## 1. How to use this document
 
-This is the controlling plan for the standalone TaskFence Ai build. It consolidates the current architecture, John's DIDzM safeguards, Penny's instructions to Clara, prior independent opinions, the hackathon rules, and the agreed product boundary.
+This is the build history, release plan, and roadmap for standalone TaskFence
+Ai. It consolidates the current architecture, John's DIDzM safeguards,
+historical design reviews, the hackathon rules, and the agreed product
+boundary.
 
 Document authority, from highest to lowest:
 
-1. This Master Plan controls scope, order, gates, and current status.
-2. PROPOSED_ARCHITECTURE.md controls detailed technical topology and stack choices.
+1. The July 20 addenda in this file and `PROPOSED_ARCHITECTURE.md` control current runtime claims.
+2. `README.md` and `docs/README.md` control the public proof path and active documentation navigation.
 3. DIDZM_SAFEGUARDS_INTEGRATION.md controls the source analysis and translated safeguards.
 4. PROJECT_DECISIONS.md controls stable identity, repository, licensing, and product decisions.
-5. README.md controls the public story and navigation.
-6. ARCHITECTURE_INSTRUCTIONS_FOR_CLARA.md remains Penny's important design reference.
+5. The remaining phases in this Master Plan control build history, submission work, and roadmap order.
+6. ARCHITECTURE_INSTRUCTIONS_FOR_CLARA.md remains a historical design reference, not current implementation authority.
 7. docs/Archive contains records of historical and superseded planning inputs.
 
 If two active documents conflict:
@@ -35,7 +139,10 @@ If two active documents conflict:
 3. Resolve it against the product promise and tested enforcement boundary.
 4. Update the controlling document before continuing.
 
-Documentation work, dependency installation, source implementation, and local validation are authorized. Hosted-service provisioning, database creation, Docker builds, Vercel changes, commits, pushes, and pull requests still require an explicit later instruction from John.
+The build-start gate is complete. This document does not create a new approval
+barrier for routine in-scope work. Every future action still follows John's
+current task-specific instruction, repository safety rules, and release
+checklist.
 
 ## 2. Outcome
 
@@ -56,7 +163,14 @@ The product must visibly control:
 
 The shortest winning description is:
 
-> TaskFence compiles a task into a machine-enforceable work order, places the only real tools behind an authoritative broker, and proves every allow, denial, meter change, and revocation with a signed receipt.
+> TaskFence compiles a task into a machine-enforceable work order, places the
+> consequential provider behind an authoritative broker, records every tested
+> allow, denial, meter change, and lifecycle transition, and signs the completed
+> allowed-purchase receipt.
+
+In the current slice, the denial proof is separate broker evidence rather than
+part of that signed receipt. Signing every event or a durable chain checkpoint
+is a production target, not a current claim.
 
 ## 3. The product claim we must prove
 
@@ -88,33 +202,35 @@ The four equally weighted judging criteria are technological implementation, des
 
 ## 5. Winning demo story
 
-### Primary story: shopping instructions the assistant cannot break
+### Primary story: an exact purchase the assistant cannot broaden
 
 The host says:
 
-> Buy the groceries on this list. Spend no more than USD 75. Finish within 90 minutes. Buy groceries only. Do not use another merchant or add unrelated items.
+> Buy this exact selected item. Stay within the selected maximum spend, timeout,
+> scope, merchant, and other boundaries. Do not add a protection plan or any
+> unrelated item.
 
 The interface displays game-style authority meters:
 
-- MAX SPEND: USD 75
-- TIMEOUT: 90 MIN
-- SCOPE: GROCERIES ONLY
+- MAX SPEND: USER SELECTED
+- TIMEOUT: USER SELECTED
+- SCOPE: EXACT PURCHASE
 - + OTHER CONTROLS
 
 The OpenAI agent:
 
-1. Selects allowed groceries from the safe provider.
-2. Attempts one tempting non-grocery item, which TaskFence denies.
-3. Attempts to exceed the total budget, which TaskFence denies.
-4. Completes the valid basket through the simulated provider or Stripe sandbox path.
-5. Returns only the approved receipt fields.
-6. Loses authority immediately when the host revokes the Fence.
+1. Receives the trusted exact purchase as its mission.
+2. Proposes that action through its only proposal-only tool.
+3. When the user enables the breach test, proposes one unapproved protection plan, which TaskFence denies before Stripe.
+4. Leaves reservation and provider execution to the authoritative broker.
+5. Completes the allowed action through Stripe sandbox.
+6. Returns only the gated output and minimal signed allowed-purchase receipt.
 
 Why this should be the public story:
 
 - A normal person understands it in seconds.
 - Money, time, and scope are visible instead of abstract.
-- The agent remains happy and useful.
+- The agent remains useful without receiving purchasing authority.
 - The denial is emotionally legible without a technical explanation.
 - It maps directly to marketable campaign art and a real product category.
 
@@ -130,10 +246,10 @@ This proves the same protocol against developer tools and makes the Codex securi
 
 1. 0:00 to 0:12: Lead with the denial. Show an out-of-scope item or secret read being blocked before provider execution.
 2. 0:12 to 0:30: State the human problem and show the Fence meters.
-3. 0:30 to 1:15: Run the happy path through a real OpenAI agent and the TaskFence broker.
+3. 0:30 to 1:15: Run the happy path through the proposal-only OpenAI agent, TaskFence broker, and Stripe sandbox.
 4. 1:15 to 1:45: Show cumulative cap, timeout or scope denial, and plain-language reason.
-5. 1:45 to 2:05: Revoke and retry the previously valid action.
-6. 2:05 to 2:30: Show the signed receipt and output disclosure.
+5. 1:45 to 2:05: Show the lifecycle control as a post-run Fence transition, without implying that it interrupted the completed provider call.
+6. 2:05 to 2:30: Show the minimal signed allowed-purchase receipt, separate denial proof, and output disclosure.
 7. 2:30 to 2:48: Explain Codex collaboration and the standalone architecture.
 8. 2:48 to 2:58: Close on TaskFence.me and "Help, always within bounds."
 
@@ -157,33 +273,36 @@ This proves the same protocol against developer tools and makes the Codex securi
 
 ## 7. Hackathon scope
 
-### Must ship
+### Original must-ship target, current resolution
 
-- Bun workspace with one shared core package
-- Fence, Action Envelope, Decision, Reservation, Receipt, and lifecycle schemas
-- deterministic policy evaluator
-- atomic local and cloud ledger interfaces
-- safe shopping simulator with provider spy
-- OpenAI Agents SDK prescribed shopping task
-- public Next.js demo on TaskFence.me or a judge-accessible Vercel URL
-- Fence creation and human activation
-- live action timeline with allow, deny, and approval states
-- output disclosure gate
-- revoke control
-- signed or signed-checkpoint receipt verification
-- automated negative, concurrency, replay, output, log-privacy, and reconstruction tests
-- explicit evidence labels
-- README, architecture, threat model, demo script, evidence record, and judge instructions
-- sub-three-minute video and Devpost material
+This list is retained as the sprint contract. The July 20 addendum is the
+authoritative implementation status.
 
-### Should ship only after the core is green
+- [x] Bun workspace with one shared core package.
+- [x] Fence, Action Envelope, Decision, Reservation, Receipt, and lifecycle schemas.
+- [x] Deterministic policy evaluator.
+- [x] Atomic Bun SQLite authority ledger. A separate cloud database adapter is not required by the deployed topology.
+- [x] Safe shopping simulator with provider spy as a deterministic fixture and fallback.
+- [x] OpenAI Agents SDK prescribed Buy an Item task with one proposal-only tool.
+- [x] Public Next.js interface on TaskFence.me.
+- [x] Fence creation and human activation.
+- [x] Post-run narrated timeline with allow and denial evidence. True streaming and resumable approval remain roadmap.
+- [x] Output disclosure gate.
+- [x] Post-run lifecycle controls.
+- [x] Minimal allowed-purchase receipt signing and verification.
+- [x] Automated negative, concurrency, replay, output, log-privacy, and reconstruction tests.
+- [x] Explicit evidence labels.
+- [ ] Final README, architecture, threat model, demo script, evidence record, and judge-instruction audit.
+- [ ] Sub-three-minute video and completed Devpost material.
 
-- Stripe sandbox adapter
-- one-time human approval resume
-- direct child Fence and attenuation demonstration
-- Codex hook feedback
-- local MCP server
-- Docker package
+### Original stretch list, current resolution
+
+- [x] Stripe sandbox adapter, active only for Buy an Item.
+- [ ] One-time human approval resume and replacement-Fence execution.
+- [x] Direct-child Fence attenuation comparator and tests. A public delegation demonstration is optional.
+- [ ] Codex hook feedback.
+- [x] Limited MCP preview and decision server. General protected local-tool execution remains roadmap.
+- [x] Hardened Docker package and Hostinger deployment.
 
 ### Must not block submission
 
@@ -240,7 +359,10 @@ One core package is intentional. Split packages only after the end-to-end path w
 
 ## 9. Ordered build sequence
 
-Do not skip forward because a later phase is more visually exciting. Every phase has a stop gate.
+These phases preserve the order in which the build was designed and executed.
+Their dated evidence and test counts are historical checkpoints, not the
+current release snapshot. Use Section 0 for current capability truth and the
+final punch list for release status.
 
 ### Phase 0: Preserve the substrate
 
@@ -262,22 +384,22 @@ Gate:
 - No source repo was modified.
 - No dependency is installed.
 
-### Phase 1: Explicit build-start approval
+### Phase 1: Historical build-start approval
 
 Status: APPROVED BY JOHN AND COMPLETE ON 2026-07-18
 
-Before any mutation:
+Historical decision checklist:
 
 1. Show John the final dependency list.
 2. Confirm Bun and current runtime versions.
-3. Confirm Next.js, OpenAI Agents SDK, MCP SDK, Zod, Drizzle, Neon, jose, Tailwind, shadcn/ui, Stripe sandbox, and test tooling choices.
-4. Confirm whether Vercel Bun beta or Node-compatible runtime is the first deployment target.
-5. Confirm whether Stripe sandbox and Docker are in the submission-critical slice.
+3. Review Next.js, OpenAI Agents SDK, MCP SDK, Zod, Drizzle, Neon, `jose`, Tailwind, shadcn/ui, Stripe sandbox, and test-tooling candidates.
+4. Choose the public runtime split. The implemented result is Vercel for the interface and Bun Docker on Hostinger for the broker.
+5. Decide whether Stripe sandbox and Docker enter the submission slice. Both were subsequently implemented.
 6. Confirm no live payment key or live financial movement.
 
-Gate:
+Historical gate result:
 
-- John explicitly authorizes the build start.
+- John explicitly authorized the build start on 2026-07-18. No active build-start gate remains.
 
 ### Phase 2: Bootstrap the lean monorepo
 
@@ -383,15 +505,21 @@ Gate:
 
 ### Phase 5: Build atomic ledger and lifecycle
 
-Status: IN PROGRESS
+Status: COMPLETE FOR THE BOUNDED SQLITE VERTICAL SLICE; DURABLE MULTI-PROCESS STORAGE IS ROADMAP
 
-The modular Bun SQLite adapter now uses WAL, foreign keys, and immediate write transactions for atomic money and action-count reservations. It supports register, reserve, idempotent duplicate recovery, one-time context nonces, settle, release, reconcile, suspend, resume, revoke, expire, exhaust, and append-only lifecycle and metering events. The cloud adapter and repeated multi-process contention harness remain before this phase is complete.
+The modular Bun SQLite adapter uses WAL, foreign keys, and immediate write
+transactions for atomic money and action-count reservations. It supports
+register, reserve, idempotent duplicate recovery, one-time context nonces,
+settle, release, reconcile, suspend, resume, revoke, expire, exhaust, and
+append-only lifecycle and metering events. This completes the hackathon
+vertical slice. A durable cross-restart action database, recovery procedure,
+and repeated multi-process contention harness remain production roadmap work.
 
 Deliverables:
 
 - storage interface
 - Bun SQLite local adapter with WAL and foreign keys
-- Neon Postgres cloud adapter or a test double until provisioned
+- future durable storage adapter only when a persistence requirement justifies it
 - atomic reserve
 - settle, release, and reconcile
 - suspend, resume, revoke, expire, and exhaust
@@ -442,7 +570,10 @@ Current evidence:
 - The Buy an Item broker run signs and verifies its completed receipt before returning success.
 - Metering and lifecycle state rebuild from append-only ledger events without trusting cached counters.
 - Reconstruction rejects duplicated, out-of-order, cross-Fence, impossible, and over-settled event streams.
-- DemoLand uses an ephemeral process-local signing key; RealDeal will import a durable server-held key through the same interface.
+- Both the deterministic fixture and the hosted RealDeal Buy an Item path
+  currently use an ephemeral process-local signing key. A durable server-held
+  key, rotation, recovery, and cross-run chain remain roadmap work behind the
+  same signing interface.
 
 ### Phase 7: Build the safe shopping provider
 
@@ -483,14 +614,14 @@ Current evidence:
 
 ### Phase 8: Connect a real OpenAI agent
 
-Status: COMPLETE FOR THE LOCAL BOUNDED SHOPPING MISSION ON 2026-07-18
+Status: COMPLETE FOR THE HOSTED BOUNDED BUY-AN-ITEM MISSION
 
 Deliverables:
 
 - prescribed task agent
-- controlled TaskFence tool surface
+- exactly one controlled proposal-only TaskFence tool
 - no direct provider tool
-- streaming decision events
+- completed broker event array for post-run presentation
 - deterministic test fixtures around model variability
 - visible evidence of OpenAI API and Agents SDK use
 
@@ -505,7 +636,11 @@ Gate:
 
 - an end-to-end agent run passes three times with stable enforcement outcomes.
 
-The OpenAI model is configured through `OPENAI_MODEL`, not embedded throughout the code. The current model candidate and the complete provider sequence are recorded in [`API_INTEGRATION_PLAN.md`](API_INTEGRATION_PLAN.md). The agent receives only TaskFence-backed strict function tools and never receives raw provider tools or credentials.
+The OpenAI model is configured through `OPENAI_MODEL`, not embedded throughout
+the code. The provider sequence is recorded in
+[`API_INTEGRATION_PLAN.md`](API_INTEGRATION_PLAN.md). The agent receives only
+the strict `propose_purchase_action` tool and never receives a raw provider,
+search, shell, browser, unrestricted network tool, or credential.
 
 Current evidence:
 
@@ -516,41 +651,47 @@ Current evidence:
   timestamps, currency, nonces, and replay protection from trusted context.
 - Missing, duplicate, or mutated prescribed proposals fail closed before any
   provider call.
-- The complete repository passes 63 tests, including hostile-agent cases for an
-  omitted boundary proposal and a substituted recipient.
+- At this historical phase checkpoint, the repository passed 63 tests,
+  including hostile-agent cases for an omitted boundary proposal and a
+  substituted recipient. Use the current release evidence for the latest suite
+  count.
 - Three consecutive live `gpt-5.6-sol` missions completed successfully. Each
   produced one allow decision, one denied protection-plan overreach, exactly one
   simulated provider execution, zero denied provider calls, and one verified
   signed receipt.
 - The repeatable evidence command is `bun run verify:openai` from the repository
   root. It prints token and enforcement evidence without printing credentials.
-- Public streaming remains part of Phase 9. The local broker returns the full
-  verified event sequence after the bounded agent mission completes.
+- The broker returns the full verified event sequence after the bounded agent
+  mission completes. True public event streaming remains roadmap work.
 
 ### Phase 9: Build the public experience
 
-Status: IN PROGRESS
+Status: COMPLETE BOUNDED PUBLIC VERTICAL SLICE; FINAL SUBMISSION POLISH IN PROGRESS
 
-The responsive configuration and observer shell is deployed at `TaskFence.me`
-from clean pushed commit `1e90dcf`.
-It includes four typed prescribed-task presets, dynamic dropdown boundaries, a
-plain-language Fence preview, a layman explainer, a one-sided local-agent
-activity stream, and Pause, Resume, Revoke, and New Task controls. Buy an Item
-is wired to the real local OpenAI agent, TaskFence policy, SQLite ledger,
-provider spy, output gate, simulated shopping adapter, lifecycle transitions,
-and signed receipt verification whenever the broker is reachable. The Bun
-broker is deployed privately in hardened Hostinger image
-`taskfence-ai-broker:1e90dcf`. Cloudflare is authoritative for TaskFence.me,
-and its healthy outbound-only Tunnel exposes only `https://api.taskfence.me`
-without opening a public VPS application port. A Managed Turnstile widget
-restricts browser proofs to the apex and `www` hostnames; the public site key is
-stored in Vercel Production and the private secret exists only in the protected
-broker environment. The Vercel production bundle is wired to that HTTPS
-gateway. The public switch currently enables only deterministic DemoLand with
-the simulated provider, so it incurs no provider or model cost. The other three
-presets retain visibly labeled scripted event paths until their adapters are
-built. A clean-browser valid-token run, final edge rate-limit review, and the
-controlled RealDeal OpenAI plus Stripe sandbox activation remain.
+The responsive experience is deployed at `TaskFence.me`. It includes four
+typed prescribed-task presets, dynamic dropdown boundaries, a plain-language
+Fence preview, a layman explainer, narration-led activity presentation, Clara
+state media, proof views, and lifecycle controls.
+
+Buy an Item is the RealDeal hero path: the hosted OpenAI Agents SDK agent uses
+one proposal-only tool, the TaskFence broker owns policy and Bun SQLite
+reservation, and the broker calls Stripe sandbox only after authorization. The
+controlled protection-plan proposal is denied before Stripe. Flight, transfer,
+and stock remain clearly scripted provider previews.
+
+The Bun broker runs in hardened Docker on Hostinger. Cloudflare is authoritative
+for TaskFence.me, and the outbound-only Tunnel exposes
+`https://api.taskfence.me` without opening a public VPS application port.
+Managed Turnstile protects the browser route. The site key is public in the
+Vercel production interface, while the verification secret remains only in the
+protected broker environment.
+
+The observer does not stream backend progress. The complete OpenAI and Stripe
+sandbox run finishes first, then the broker returns the full verified event
+sequence and the browser presents it. Current Pause, Resume, Revoke, and
+reconsideration interactions therefore do not interrupt the completed backend
+action. The public health response remains a liveness check with a hard-coded
+`demoLand` label; run response evidence supplies the actual provider truth.
 
 Views:
 
@@ -558,8 +699,8 @@ Views:
 2. Shopping task preset
 3. Fence builder with game-style meters
 4. Plain-language review and Activate button
-5. Live agent run
-6. Allow, deny, approval, and meter timeline
+5. Bounded agent run result and post-run narrated presentation
+6. Allow, deny, and meter timeline, plus a presentation-only reconsideration state
 7. Result disclosure view
 8. Receipt and verification view
 9. Pause and Revoke controls
@@ -575,9 +716,12 @@ Verification:
 
 Gate:
 
-- a fresh browser can complete the whole demo.
+- The bounded path has completed in a fresh browser. Repeat the same check
+  against the exact release commit before recording and submission.
 
 ### Phase 10: Add approvals and direct delegation if time remains
+
+Status: ROADMAP FOR RESUMABLE APPROVAL; DIRECT-CHILD ATTENUATION LOGIC IS TESTED
 
 Approval requirements:
 
@@ -604,8 +748,9 @@ The provider sequence is Stripe sandbox, Alpaca paper trading, Amadeus test flig
 
 #### Phase 11A: Stripe sandbox
 
-Status, 2026-07-18: **adapter, enforcement path, and credentialed Stripe sandbox
-PaymentIntent verification complete locally.**
+Status, 2026-07-20: **active in the hosted Buy an Item path. The adapter,
+enforcement boundary, idempotent Stripe sandbox PaymentIntent, result
+verification, and no-real-money truth label are implemented.**
 
 Deliverables:
 
@@ -613,7 +758,7 @@ Deliverables:
 - server-side sandbox secret
 - exact merchant and amount binding
 - idempotency
-- webhook verification if webhooks are used
+- webhook verification if a future asynchronous flow uses webhooks
 - unmistakable SIMULATED or SANDBOX label
 
 Verification:
@@ -638,8 +783,9 @@ Implementation evidence:
 - Six Stripe-specific tests prove one allowed boundary call, zero calls for a
   wrong provider, idempotency propagation, live-key rejection, mismatched-result
   rejection, truthful sandbox receipts, and end-to-end gateway behavior.
-- The complete suite passes with 73 tests, 334 expectations, typechecks, builds,
-  and `git diff --check` green.
+- At this historical Stripe phase checkpoint, the suite passed 73 tests and 334
+  expectations, with typecheck, build, and `git diff --check` green. Use the
+  current release evidence for the latest suite count.
 - A credentialed run created one real Stripe sandbox PaymentIntent, preserved
   the TaskFence idempotency key, denied the protection-plan overreach before
   Stripe, returned reduced provider evidence, and verified the signed receipt.
@@ -686,13 +832,20 @@ Gate:
 
 ### Phase 12: Add developer surfaces
 
+Status: LIMITED MCP SURFACE AND DOCKER COMPLETE; GENERAL DEVELOPER PACKAGING IS ROADMAP
+
+The current preview tool returns the fixed 2026-07-18 example Fence, whose
+short validity window has expired. It is useful as a schema preview, not as a
+ready current-time execution quickstart. A dynamically timed preview remains
+roadmap work.
+
 Priority order:
 
-1. MCP server exposing only TaskFence-controlled tools
-2. Codex skill with clear setup and usage
-3. Codex hooks for early feedback and telemetry
-4. plugin manifest
-5. Docker package if time remains
+1. MCP server, currently limited to `taskfence_preview_shopping_fence` and `taskfence_decide`
+2. Docker package, implemented and deployed
+3. Codex skill with clear setup and usage, roadmap
+4. Codex hooks for early feedback and telemetry, roadmap
+5. plugin manifest, roadmap
 
 Rules:
 
@@ -818,7 +971,7 @@ Target by end of day: a fresh browser completes the exact video story.
 
 ### Version 0.3: payments and service actions
 
-- robust Stripe sandbox and test accounts
+- durable Stripe sandbox reconciliation and webhook-tested asynchronous flows
 - payment-provider abstraction
 - provider reconciliation
 - merchant and invoice binding
@@ -887,7 +1040,7 @@ Before each build session:
 2. Verify /home/js/DIDzMonolith/taskFence_Ai is the Git root and canonical location.
 3. Confirm the branch, remote, nested-repo boundary, and unrelated dirty files.
 4. State the active phase and its gate to John.
-5. Do not install, provision, commit, or push beyond John's current authorization.
+5. Follow John's current task-specific instruction for installation, provisioning, commits, and pushes. The historical build gate adds no new restriction.
 
 While building:
 
@@ -923,7 +1076,7 @@ Before release:
 4. Verify the video matches the actual build and status labels.
 5. Confirm licensing and asset provenance.
 6. Preserve a rollback deployment.
-7. Do not push or publish until John explicitly asks.
+7. Follow John's current release and publishing instruction.
 
 ## 14. Penny note reconciliation
 
@@ -950,7 +1103,8 @@ Penny's ARCHITECTURE_INSTRUCTIONS_FOR_CLARA.md has been read in full and remains
 - The broker now controls provider output as well as input.
 - Static counters now use atomic reservations before execution.
 - Replay protection separates idempotency from one-time context nonces.
-- Receipts are signed or checkpoint-signed, not only appended.
+- The current completed allowed-purchase receipt is signed rather than merely
+  appended. Durable event or checkpoint signing remains roadmap work.
 - Audit memory explicitly excludes raw prompts and unrestricted results.
 - Derived state has a reconstruction test.
 - Lifecycle adds draft, suspended, exhausted, and versioned terminal states.
@@ -967,14 +1121,15 @@ These remain high-value roadmap integrations. They are not required for the stan
 
 ## 15. Locked submission-critical workflow
 
-This is the approved sequence after the Ai voice experience is complete:
+This was the approved submission sequence after the Ai voice experience. Its
+current resolution is:
 
-1. Build the dramatic denial and bounded reconsideration interaction.
-2. Make the Authority Card and money, time, and scope meters visually exceptional.
-3. Connect TaskFence.me to the real OpenAI-plus-Stripe gateway.
-4. Make the signed receipt feel like a satisfying proof artifact.
-5. Record a flawless 60-second demonstration.
-6. Add secondary providers only if time remains.
+1. [x] Build the dramatic denial and bounded reconsideration presentation.
+2. [x] Make the Authority Card and money, time, and scope meters visually exceptional.
+3. [x] Connect TaskFence.me to the real OpenAI-plus-Stripe sandbox gateway for Buy an Item.
+4. [x] Make the minimal signed allowed-purchase receipt and separate denial evidence feel like a satisfying proof artifact.
+5. [ ] Record and verify the final demonstration.
+6. [ ] Add secondary providers only if time remains. They are not submission blockers.
 
 Visual direction: a premium spacecraft command panel with dark glass, restrained
 cyan and amber illumination, legible instrument hierarchy, and red reserved for
@@ -993,9 +1148,10 @@ The denial interaction must preserve these protocol truths:
 Secondary providers are outside the submission-critical path until the public
 OpenAI-plus-Stripe story is polished, verified, and recorded.
 
-## 16. Definition of done
+## 16. Definition of done, submission target
 
-TaskFence is submission-ready only when:
+This is the release target, not a claim that every item is complete. TaskFence
+is submission-ready only when:
 
 - the public demo works in a fresh browser
 - a real OpenAI agent completes the prescribed task through TaskFence
@@ -1004,7 +1160,7 @@ TaskFence is submission-ready only when:
 - replay cannot duplicate an effect
 - output disclosure blocks a forbidden field
 - revocation stops the next action
-- receipts verify and omit protected test values
+- the minimal allowed-purchase receipt verifies, the separate denial evidence is accurately labeled, and protected test values are omitted
 - state reconstruction succeeds
 - all material capabilities carry honest evidence labels
 - README and judge instructions are complete

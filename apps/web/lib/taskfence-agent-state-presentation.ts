@@ -42,7 +42,7 @@ const browserNarrationByStateIdentifier = {
   "original-fence-preserved":
     "Decision recorded. The extra remains denied, and the Ai continues only within your original Fence.",
   "proof-receipt-presented":
-    "TaskFence produced signed evidence of what was allowed, what was denied, and what actually executed.",
+    "TaskFence signed the allowed purchase receipt and paired it with separate broker evidence for the denied branch.",
   "replacement-fence-issued":
     "A replacement Fence is being reviewed separately. The original denial remains preserved and unchanged.",
   "replacement-action-approved":

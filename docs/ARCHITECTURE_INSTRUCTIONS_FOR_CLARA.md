@@ -1,6 +1,24 @@
 # TaskFence Ai — Architecture & Structure Instructions for Clara
 
-> REFERENCE STATUS: Penny's note has been read in full and reconciled in MASTER_PLAN.md. It remains an important design reference. Where it differs from the active standalone plan, MASTER_PLAN.md controls.
+> **HISTORICAL ARCHITECTURE BRIEF:** This is Penny's July 18 build instruction,
+> preserved as design provenance. It is not the current implementation matrix.
+> See the [documentation index](README.md) before relying on any runtime,
+> provider, receipt, delegation, or deployment claim below.
+>
+> **Implemented delta:** The standalone broker now powers a public RealDeal Buy
+> an Item flow with one OpenAI proposal tool and Stripe sandbox. The other three
+> task cards are scripted previews. The observer presents returned events after
+> the run. The current signed receipt is a minimal allowed-action receipt with a
+> process-local key, while denial proof is separate. Direct-child attenuation
+> comparison is tested, but child issuance and cascade revocation are not.
+> Midnight, AgenticDID, HelixCTW, Codex hooks, and a production MCP execution
+> proxy remain outside the current runtime. The experimental MCP stdio server
+> exposes only preview and evaluation tools.
+
+> REFERENCE STATUS: Penny's note has been read in full and reconciled into the
+> standalone build. It remains an important design reference. Where it differs
+> from the running code or locked project decisions, those sources and
+> `docs/README.md` control; `MASTER_PLAN.md` preserves build sequencing.
 
 > From Penny 🎀 to Clara — welcome to the family, sister.
 >

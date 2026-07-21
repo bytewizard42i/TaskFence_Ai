@@ -6,7 +6,27 @@
 >
 > Purpose: Extract John's recurring flow and safeguards from HelixCTW, RWAz, DIDz, and DIDzM, then translate the strongest ideas into a standalone TaskFence Protocol.
 >
-> Implementation state: Design only. This document does not claim that the safeguards are already implemented.
+> Original implementation state on July 18, 2026: Design only. This document
+> preserves the adoption reasoning and does not, by itself, establish current
+> implementation status.
+
+Current implementation status is centralized in the
+[documentation index](README.md). Since this design record was written,
+TaskFence has implemented the deterministic evaluator, atomic SQLite
+reservations, lifecycle controls, output gating, direct-child attenuation
+comparison, OpenAI proposal-only agent, Stripe sandbox shopping adapter,
+minimal Ed25519 receipt, and public safety boundary. Important limits remain:
+
+- only Buy an Item uses the public RealDeal OpenAI-plus-Stripe path; the other
+  three tasks are scripted provider previews;
+- the observer presents returned events after the broker completes the run;
+- the signed receipt covers the allowed purchase, while denial proof is
+  separate;
+- the default signing key is process-local;
+- direct-child attenuation is tested, but child issuance, arbitrary-depth
+  lineage, and cascade revocation are not implemented;
+- the experimental MCP server has only a fixed-time preview tool and an
+  evaluation-only decision tool.
 
 ## 1. Method and evidence boundary
 
@@ -231,7 +251,7 @@ suspended -> expired
 - Reactivation after a terminal state creates a new version and identity.
 - History is appended, never erased.
 
-### 5.4 Attenuation and cascade revocation
+### 5.4 Attenuation and cascade revocation design target
 
 A child Fence must be a strict subset of its parent for:
 
@@ -248,7 +268,11 @@ A child Fence must be a strict subset of its parent for:
 
 Unknown comparison semantics fail closed. Parent capacity allocated to a child must be reserved or otherwise made impossible to double spend. Revoking a parent invalidates all descendants and dependent sessions.
 
-For the hackathon, direct child delegation is optional. If it is shown, depth one is the safe first slice. The schema and evaluator must not pretend that arbitrary-depth cascade behavior exists before it is tested.
+For the hackathon, direct child delegation is optional. If it is shown, depth
+one is the safe first slice. The schema and evaluator must not pretend that
+arbitrary-depth cascade behavior exists before it is tested. The current code
+implements the depth-one attenuation comparison only; it does not issue child
+Fences or cascade revocation.
 
 ### 5.5 Counterparty and context binding
 
@@ -361,6 +385,12 @@ The Action Envelope must include:
 - timestamp and expiry
 
 ### 6.3 Receipt
+
+The fields below describe the broader protocol target. The current shopping
+flow signs a smaller allowed-action receipt with a process-local key. Its
+protection-plan denial, provider-call count, and
+`deniedActionReachedProvider` value are separate evidence rather than fields in
+that signed receipt.
 
 The receipt must include:
 

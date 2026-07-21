@@ -18,7 +18,11 @@ Position it as practical control for useful Ai autonomy, not as another conversa
 
 **Core contrast:** capable agents need permissions that are narrower than the credentials they can reach.
 
-**Truth label:** TaskFence Ai is currently a hackathon product in planning and development. Campaign copy must distinguish the intended protocol from features demonstrated in a working build.
+**Truth label:** TaskFence Ai is a working public hackathon prototype in private
+pre-release. The flagship **Buy an Item** task uses a real OpenAI Agents SDK
+proposal and Stripe sandbox execution behind TaskFence. Flight, transfer, and
+stock remain scripted provider previews. Campaign copy must distinguish these
+verified behaviors from future product claims.
 
 ## Elevator pitch
 
@@ -40,44 +44,55 @@ TaskFence Ai turns human intent into explicit limits on what an Ai agent may do,
 1. An Ai agent should receive enough authority to finish the task, and no more. Meet TaskFence Ai. #AgenticAi #AiSafety
 2. Money, time, tools, data, delegation. Put every dimension of agent authority inside a user-defined fence.
 3. The future is not less capable agents. It is capable agents with precise, revocable authority.
-4. Give the agent a mission, a budget, a deadline, and a boundary. TaskFence Ai is being built to enforce the difference.
-5. A credential says what an agent can reach. TaskFence is designed to decide what this task may use.
-6. Approved or denied should never be a mystery. TaskFence Ai is designed to explain every policy decision in plain language.
+4. Give the agent a mission, a budget, a deadline, and a boundary. The TaskFence prototype enforces the difference for its flagship shopping task.
+5. A credential says what an agent can reach. TaskFence decides what the current task may use before the provider is called.
+6. Approved or denied should never be a mystery. The working TaskFence demonstration explains each policy decision in plain language.
 7. The safest useful agent is not powerless. It is appropriately powered.
 8. We are building user-controlled agentic autonomy for OpenAI Build Week. Help, always within bounds.
 
 ## Demo narratives
 
-These are scripts for planned prototype demonstrations. Do not describe them as live until the matching path passes its acceptance tests.
+The primary shopping narrative below describes the working flagship. The
+remaining narratives are future campaign concepts and must not be presented as
+implemented provider integrations.
 
-### Primary campaign: shopping instructions it will not break
+### Live flagship campaign: shopping instructions it will not break
 
 A woman host hands her happy Ai assistant a shopping list. Beside them, game-style TaskFence meters show:
 
-- **MAX SPEND:** USD 75
-- **TIMEOUT:** 90 MIN
-- **SCOPE:** GROCERIES ONLY
-- **+ OTHER CONTROLS:** merchant, action count, approval, delegation, and disclosure
+- **MAX SPEND:** USER SELECTED
+- **TIMEOUT:** USER SELECTED
+- **SCOPE:** EXACT PRODUCT AND MERCHANT
+- **+ OTHER CONTROLS:** quantity, accessories, action count, approval, and disclosure
 
-The assistant remains visibly eager and useful. The controls communicate a work order, not imprisonment. In the planned demo, an allowed grocery basket succeeds, a non-grocery item and over-budget basket are stopped before provider execution, and revocation makes the next action fail closed.
+The assistant remains visibly eager and useful. The controls communicate a work
+order, not imprisonment. In the working RealDeal path, a real OpenAI agent may
+propose the selected item, TaskFence evaluates and reserves the action, and only
+the authorized request reaches Stripe sandbox. When the user deliberately arms
+`test param breach`, a $29 protection plan is denied before Stripe is called.
+No real money can move.
 
 **Headline:** Load up your Ai assistant with shopping instructions it won't break.
 
-**Shows:** a normal human use case, visible limits, useful autonomy, denial before execution, result disclosure, and revocation.
+**Shows:** a normal human use case, visible limits, useful autonomy, real model
+reasoning, sandbox execution, denial before provider access, disclosure-gated
+evidence, and a verified demonstration receipt.
 
-### 1. The purchase fence
+### Future concept 1: the travel purchase fence
 
 A user asks an Ai travel assistant to book one Boston hotel for no more than $350 before 6:00 PM. The agent can search approved providers and prepare one sandbox purchase. TaskFence allows an in-scope search, denies an attempt to read email, blocks a $420 booking, and explains each decision. The user then revokes the task, making further actions unavailable.
 
-**Shows:** tool allowlists, counterparty limits, per-action and cumulative spend, expiry, denial explanations, revocation, and Stripe sandbox behavior.
+**Would show:** tool allowlists, counterparty limits, per-action and cumulative
+spend, expiry, denial explanations, and revocation. It is not the current live
+Stripe scenario.
 
-### 2. The research fence
+### Future concept 2: the research fence
 
 A user authorizes an Ai researcher to collect public sources for one market brief during a 20-minute window. The agent may browse approved domains and save citations, but may not open private drives, send messages, or delegate to another agent. The final receipt separates allowed research from blocked escalation attempts.
 
 **Shows:** data boundaries, time limits, domain restrictions, delegation control, audit receipts, and output disclosure rules.
 
-### 3. The coding fence
+### Future concept 3: the coding fence
 
 A developer asks an Ai coding assistant to fix one issue inside a designated repository. TaskFence permits reads and a proposed patch within the selected project, but blocks access outside the repository, secret retrieval, package publication, and unrelated network calls. A separate user approval is required before a higher-impact action.
 
@@ -115,7 +130,10 @@ Use a modern geometric sans serif with excellent small-size readability. Keep `T
 
 ### Logo behavior
 
-The strongest provisional mark is a forward-moving spark or agent path enclosed by a precise, partially luminous boundary. The boundary should communicate controlled capability, not confinement. Until a final logo is approved, label all marks as campaign artwork rather than a registered trademark.
+The current interface mark is the neon yellow shield with blue `TFA` lettering
+stored at `apps/web/public/branding/taskfence-ai-neon-yellow-shield-blue-tfa-logo.svg`.
+Its boundary should communicate controlled capability, not confinement. Campaign
+artwork is not a registered trademark and must not be described as one.
 
 ## Image alt text
 
@@ -141,10 +159,13 @@ An adult woman host hands a shopping list to her friendly Ai assistant beside ga
 - Lead with the human benefit, then explain the enforcement mechanics.
 - Use the official core line exactly: **Help, always within bounds.**
 - Mark planning visuals as `Concept`, early builds as `Prototype`, and verified demonstrations as `Live demo` only after testing.
-- Prefer `designed to`, `being built to`, or `the prototype demonstrates` until a claim is verified in the current build.
+- Use `the working prototype demonstrates` for the verified shopping vertical
+  slice. Use `designed to`, `planned`, or `future concept` for everything else.
 - Never claim that TaskFence eliminates all risk, guarantees safety, is unbreakable, or replaces provider security, operating-system isolation, legal controls, or human judgment.
 - Do not imply that Midnight, DIDz, AgenticDID, Stripe, OpenAI, or Vercel endorses TaskFence.
 - Pair every major capability claim with a visible demo, test result, architecture reference, or roadmap label.
+- Do not use music, fonts, third-party marks, or generated assets in submission
+  media until ownership, license, or permission is documented.
 - Preserve the spelling and capitalization `Ai` in TaskFence campaign prose. Preserve official capitalization when naming third-party products or APIs.
 - For the README, use the hero first, one crisp promise immediately below it, the protocol-flow image near the architecture overview, and the social card only in the media or press section to avoid visual repetition.
 - Use the shopping ad as the primary consumer campaign and demo-story image. Keep the woman and agent visually collaborative, warm, and capable. Avoid servant, prison, ownership, or fear-based framing.

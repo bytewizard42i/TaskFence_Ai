@@ -2,7 +2,9 @@
 
 > Status: browser narration implemented; conversational microphone input deferred.
 >
-> Last verified: 2026-07-18.
+> Last verified: 2026-07-20.
+>
+> Current cross-document status: [TaskFence documentation index](README.md).
 
 ## Hackathon decision
 
@@ -18,18 +20,32 @@ proof.
 The first implementation adapts the proven AgenticDID pattern from
 `frontend/web/src/hooks/useSpeech.ts`:
 
-- speech is off until the user explicitly enables it;
-- the browser selects an `en-GB` voice, preferring familiar British voice names;
+- speech starts enabled for a first-time visitor and always offers a visible
+  `Ai Voice` mute control;
+- the implementation prefers an `en-GB` woman-presenting system voice when one
+  is available, but the public interface and product documentation call this
+  `Ai Voice`, not “British voice”;
 - task cards and boundary controls speak only after a short hover delay;
 - leaving a field cancels its pending narration;
-- run events are narrated as they become current;
-- when available, the real OpenAI agent's returned summary is the spoken text;
+- browsers that block automatic speech require the user to activate the welcome
+  presentation before narration begins;
+- run events are narrated from the same typed presentation state used by the
+  Agent Stage, and event progression waits for presentation completion;
+- the broker retains the real OpenAI agent's returned summary as agent
+  evidence, while public narration uses reviewed, state-bound explanatory copy
+  rather than speaking arbitrary model prose;
 - no microphone audio or transcript is captured;
 - no audio, prompt, secret, or browsing history is sent to a speech provider.
 
-Truth label: **British browser voice; agent content may be real or fixture-backed
-according to the run evidence.** Browser voice availability and exact timbre vary
-by operating system and browser.
+Truth label: **Ai browser narration generated locally by the browser; agent
+content may be real or fixture-backed according to the run evidence.** Browser
+voice availability, accent, gender presentation, and exact timbre vary by
+operating system and browser. The selected system voice is a presentation
+choice, not protocol evidence.
+
+The public observer narrates events after it receives the completed broker
+response. This produces an understandable post-run projection; it is not a
+claim that speech was streamed concurrently with each provider operation.
 
 ## Future conversational voice
 
@@ -50,5 +66,6 @@ Official OpenAI architecture:
 - [Realtime and audio](https://developers.openai.com/api/docs/guides/realtime)
 - [Realtime WebRTC](https://developers.openai.com/api/docs/guides/realtime-webrtc)
 
-The microphone path is compelling only after the public broker is stable. Voice
-input must never bypass the GUI's explicit Fence review and activation step.
+The microphone path is compelling only after its privacy, transcription, and
+authorization boundaries receive their own design review. Voice input must
+never bypass the GUI's explicit Fence review and activation step.

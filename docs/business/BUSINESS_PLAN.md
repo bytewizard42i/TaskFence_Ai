@@ -1,10 +1,14 @@
 # TaskFence Ai Business Plan
 
-> Status: ACTIVE DRAFT
+> Status: ACTIVE PRODUCT AND BUSINESS DRAFT
 >
-> Date: 2026-07-18
+> Last verified: 2026-07-20
 >
 > Company context: EnterpriseZK Labs product concept, private pre-release.
+>
+> Commercial truth: TaskFence has no confirmed customers, revenue, production
+> certification, or completed enterprise security audit. Pricing, buyer, and
+> fundraising statements in this document are planning hypotheses.
 
 ## One-line company description
 
@@ -37,13 +41,30 @@ The product enforces:
 - revocation
 - tamper-evident receipts
 
-## Product
+## Product and current proof
 
-The standalone product has three layers:
+The standalone product currently has four working layers:
 
 1. Core protocol: schemas, evaluator, reason codes, lifecycle, receipts, and tests.
-2. Local broker: Bun service, MCP entry point, provider adapters, and DemoLand simulator.
-3. Public demo: Next.js Fence builder, live agent run, decision timeline, revocation, and receipt viewer.
+2. Enforcement broker: Bun service, atomic SQLite authority ledger, MCP preview
+   surface, provider adapters, and a safe deterministic fallback.
+3. Public experience: a Next.js Fence builder, live agent run, decision timeline,
+   lifecycle controls, disclosure-gated evidence, and receipt viewer on
+   [TaskFence.me](https://taskfence.me).
+4. Protected delivery: Vercel, Cloudflare, a hardened Hostinger container,
+   Managed Turnstile, persistent abuse controls, and private signed n8n alerts.
+
+### Verified hackathon snapshot
+
+| Surface | Verified status |
+| --- | --- |
+| Flagship task | **Buy an Item** is publicly available through the RealDeal path |
+| Ai execution | OpenAI Agents SDK using a proposal-only tool |
+| Provider execution | Stripe sandbox PaymentIntent, test credentials only, no real money |
+| Controlled negative proof | An optional protection plan is denied before Stripe is called |
+| Other task tiles | Flight, transfer, and stock are clearly labeled scripted provider previews |
+| Quality baseline | 134 automated tests passing with 654 assertions |
+| Release posture | Private pre-release prototype, not a production security product |
 
 Future commercial layers:
 
@@ -51,13 +72,22 @@ Future commercial layers:
 - team dashboards
 - receipt search and retention
 - enterprise connectors
-- cloud deployment package
+- managed deployment and recovery tooling
 - compliance evidence exports
 - high-assurance cryptographic proof integrations
 
+The current receipt signature is real Ed25519 verification, but the public
+prototype uses an ephemeral process-local demonstration key. The action ledger
+is also process-local for the current hackathon run. Durable signing-key custody,
+durable action-ledger recovery, external security review, and production service
+assurances remain future work.
+
 ## Market
 
-The immediate market is agent governance and agent security. The broader market is safe agentic automation for consumers and businesses.
+The immediate market hypothesis is agent governance and agent security. The
+broader opportunity is safe agentic automation for consumers and businesses.
+Current supporting research and its limitations are recorded in
+[Market Fit and Buyer Research](MARKET_FIT_AND_BUYERS.md).
 
 ### Why now: the intent economy
 
@@ -94,7 +124,9 @@ The beachhead developer product is a Codex/MCP work-order Fence:
 
 ## Business model
 
-TaskFence can start open-source and sell hosted or enterprise capability.
+TaskFence can start with an open-source core and sell hosted or enterprise
+capability. This model is a hypothesis and has not yet been tested with paying
+customers.
 
 | Product | Buyer | Revenue model |
 | --- | --- | --- |
@@ -119,11 +151,11 @@ Potential durable advantages:
 
 | Milestone | Goal |
 | --- | --- |
-| Hackathon | Local broker, web demo, OpenAI agent path, receipts, README, video |
-| 30 days | Public package, examples, GitHub/Vercel/Stripe sandbox adapters, CI |
-| 60 days | Hosted beta, team dashboard, receipt storage, Playwright validation |
-| 90 days | Design partner pilots, enterprise threat model, SOC-ready logging plan |
-| 6 months | Paid beta, connector marketplace, compliance exports |
+| Hackathon | Complete the judge packet, public video, Devpost entry, repository access, and final browser proof |
+| First 30 days after submission | Public package, developer quickstart, CI evidence, durable signing-key design, and release review |
+| First 60 days after submission | Hosted beta, team dashboard, durable receipt storage, and browser-level validation |
+| First 90 days after submission | Design-partner discovery, enterprise threat model, external security review plan, and recovery drills |
+| Six months after submission | Evidence-backed paid-beta decision, connector strategy, and compliance-export prototype |
 
 ## Metrics
 
@@ -136,6 +168,10 @@ Product metrics:
 - average time to integrate a new provider
 - revocation latency
 - receipt verification success
+
+Production analytics are not yet claimed. Any hosted metrics must remain
+privacy-minimized and must not retain raw prompts, secrets, unrestricted provider
+responses, or raw client addresses merely to improve a dashboard.
 
 Business metrics:
 
@@ -162,11 +198,17 @@ Potential investors:
 - fintech/commerce automation investors
 - Web3 identity/privacy investors interested in agentic authority
 
-## Near-term build priorities
+## Near-term submission and release priorities
 
-1. Make DemoLand beautiful and unquestionably functional.
-2. Add one live OpenAI agent path with prescribed tasks.
-3. Implement local state, reservation, revocation, and receipts.
-4. Prove negative cases before provider execution.
-5. Add Stripe sandbox only after local proof is green.
-6. Keep README and Devpost brutally clear about what is simulated versus live.
+The earlier implementation priorities are now complete for the flagship vertical
+slice. The immediate sequence is:
+
+1. Complete a fresh-browser RealDeal acceptance run through TaskFence.me.
+2. Record a concise public demonstration with audio and visible truth labels.
+3. Finish judge instructions, Codex collaboration evidence, and the new-versus-existing disclosure.
+4. Share the private repository with the required judging addresses or complete
+   the planned public release after a final secret and licensing audit.
+5. Preserve the distinction between the RealDeal shopping task and the three
+   scripted provider previews everywhere the product is described.
+6. Do not add more providers until the flagship story, submission evidence, and
+   service availability are locked.

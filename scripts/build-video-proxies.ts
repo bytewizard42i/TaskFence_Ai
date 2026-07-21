@@ -636,9 +636,20 @@ function createHumanReadableProxyCatalog(
 
   return `# TaskFence Ai Video Proxy Catalog
 
+> **GENERATED FILE. DO NOT EDIT BY HAND.**<br />
+> Source of truth: \`scripts/build-video-proxies.ts\`<br />
+> Catalog: 31 logical states, each with MP4, WebM, and WebP poster output
+
 This tracked folder contains browser-ready derivatives of the ignored generation
 masters in \`media/videos/\`. The original master is the archival source. These
 proxies are runtime presentation assets and are not protocol evidence.
+
+The presence of a visual state does not prove that the matching protocol feature
+is implemented or active. Replacement-Fence issuance, single-use approvals,
+tamper presentation, and other future-facing clips may remain unused until their
+authoritative runtime events exist. See the
+[Agent State Video Specification](../../../../docs/AGENT_STATE_VIDEO_SPEC.md) and
+[machine-readable catalog](taskfence-ai-video-proxy-catalog.json).
 
 Each state has:
 
@@ -660,6 +671,10 @@ ${catalogRows}
 
 Use \`bun run media:build-video-proxies --force\` only when every proxy should
 be regenerated even though its source master has not changed.
+
+## Validation
+
+\`bun test tests/web/agent-state-presentation.test.ts\`
 `;
 }
 

@@ -16,9 +16,11 @@ export function SignedReceiptProofCard({
 }: SignedReceiptProofCardProps) {
   const [copyState, setCopyState] = useState<CopyState>("idle");
 
-  async function copySanitizedReceipt(): Promise<void> {
+  async function copyReducedEvidenceBundle(): Promise<void> {
     try {
-      await navigator.clipboard.writeText(proofModel.sanitizedReceiptJson);
+      await navigator.clipboard.writeText(
+        proofModel.sanitizedEvidenceBundleJson,
+      );
       setCopyState("copied");
     } catch {
       setCopyState("failed");
@@ -35,14 +37,19 @@ export function SignedReceiptProofCard({
       <div className="receipt-proof-heading">
         <div className="receipt-proof-seal" aria-hidden="true">
           <span>{receiptWasVerified ? "✓" : "!"}</span>
-          <small>{receiptWasVerified ? "VERIFIED" : "FAILED"}</small>
+          <small>
+            {receiptWasVerified ? "RECEIPT VERIFIED" : "RECEIPT FAILED"}
+          </small>
         </div>
         <div>
-          <p className="step-label">CRYPTOGRAPHIC EVIDENCE, NOT PRESENTATION VIDEO</p>
-          <h2 id="signed-receipt-proof-title">Signed TaskFence proof receipt</h2>
+          <p className="step-label">
+            SIGNED RECEIPT + SEPARATE BROKER EVIDENCE
+          </p>
+          <h2 id="signed-receipt-proof-title">TaskFence evidence bundle</h2>
           <p>
-            This artifact records what TaskFence authorized, what actually ran,
-            what was blocked, and which signature verified the claim.
+            A signed minimal receipt records the allowed purchase. Separate
+            broker evidence records the denied branch and confirms that branch
+            did not reach the provider.
           </p>
         </div>
         <span className="receipt-verification-chip">
@@ -78,40 +85,42 @@ export function SignedReceiptProofCard({
           <strong>{proofModel.remainingAuthorityLabel}</strong>
         </div>
         <div className="receipt-denial-proof">
-          <span>Denied-action proof</span>
+          <span>Separate broker denial evidence</span>
           <strong>{proofModel.denialProofLabel}</strong>
           <p>{proofModel.denialProofDetail}</p>
         </div>
         <div>
-          <span>Public signature</span>
+          <span>Allowed-purchase receipt signature</span>
           <strong>{proofModel.signatureLabel}</strong>
+          <p>{proofModel.signatureCoverageLabel}</p>
         </div>
       </div>
 
       <div className="receipt-hash-band">
-        <span>CANONICAL SHA-256 RECEIPT HASH</span>
+        <span>CANONICAL SHA-256 HASH OF THE SIGNED RECEIPT</span>
         <code title={proofModel.receiptHash}>
           {proofModel.shortenedReceiptHash}
         </code>
       </div>
 
       <details className="safe-receipt-evidence-view">
-        <summary>Expand safe evidence view</summary>
+        <summary>Expand reduced evidence bundle</summary>
         <p>
-          This view contains the signed receipt, public signature, and reduced
-          denial proof. It contains no credential or raw provider result.
+          The receipt JWS covers only the allowed-purchase receipt. The reduced
+          denial record is separate broker evidence. This bundle contains no
+          credential or raw provider result.
         </p>
-        <pre>{proofModel.sanitizedReceiptJson}</pre>
+        <pre>{proofModel.sanitizedEvidenceBundleJson}</pre>
       </details>
 
       <div className="receipt-proof-actions">
-        <span>Receipt ID: {proofModel.receiptIdentifier}</span>
-        <button type="button" onClick={copySanitizedReceipt}>
+        <span>Signed receipt ID: {proofModel.receiptIdentifier}</span>
+        <button type="button" onClick={copyReducedEvidenceBundle}>
           {copyState === "copied"
-            ? "Sanitized receipt copied"
+            ? "Reduced evidence bundle copied"
             : copyState === "failed"
               ? "Copy failed, use evidence view"
-              : "Copy sanitized receipt"}
+              : "Copy reduced evidence bundle"}
         </button>
       </div>
     </section>

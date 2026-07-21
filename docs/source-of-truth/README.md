@@ -1,6 +1,6 @@
 # TaskFence Source-of-Truth Registry
 
-Last verified: 2026-07-18
+Last verified: 2026-07-20
 
 This registry prevents architecture-by-memory. TaskFence implementation decisions must be checked against the original project documents, the exact installed dependency versions, and the upstream maintainers' official documentation.
 
@@ -9,10 +9,13 @@ This registry prevents architecture-by-memory. TaskFence implementation decision
 When sources disagree, use this order:
 
 1. Security invariant and schema tests in the current TaskFence codebase.
-2. Active TaskFence decisions in `docs/PROJECT_DECISIONS.md` and `docs/MASTER_PLAN.md`.
-3. The protocol-specific canonical document listed below, at the recorded Git commit.
-4. Official upstream documentation for the exact dependency major version.
-5. Secondary commentary, archived planning packets, and old examples.
+2. The current implementation matrix in `docs/README.md` and locked decisions
+   in `docs/PROJECT_DECISIONS.md`.
+3. Build sequencing and historical implementation rationale in
+   `docs/MASTER_PLAN.md`.
+4. The protocol-specific canonical document listed below, at the recorded Git commit.
+5. Official upstream documentation for the exact dependency major version.
+6. Secondary commentary, archived planning packets, and old examples.
 
 An archived file is evidence of project history, not current implementation authority. An implementation must never silently weaken a current fail-closed invariant just because an older example behaved differently.
 
@@ -20,14 +23,16 @@ An archived file is evidence of project history, not current implementation auth
 
 | Document | Authority |
 |---|---|
+| `docs/README.md` | Central current-status matrix and documentation navigation |
 | `docs/PROJECT_DECISIONS.md` | Locked product, repository, licensing, and scope decisions |
-| `docs/MASTER_PLAN.md` | Current build sequence, gates, risks, and definition of done |
-| `docs/ARCHITECTURE_INSTRUCTIONS_FOR_CLARA.md` | Lean enforcement spine and John's `demoLand` / `realDeal` provider paradigm |
-| `docs/DIDZM_SAFEGUARDS_INTEGRATION.md` | DIDzM safeguards intentionally carried into standalone TaskFence |
+| `docs/MASTER_PLAN.md` | Build sequence, gates, risks, and historical definition of done; use `docs/README.md` for current status |
+| `docs/ARCHITECTURE_INSTRUCTIONS_FOR_CLARA.md` | Historical architecture brief and John's `demoLand` / `realDeal` provider paradigm |
+| `docs/DIDZM_SAFEGUARDS_INTEGRATION.md` | Design provenance for safeguards carried into standalone TaskFence; implementation status is separately labeled |
 | `docs/PROPOSED_ARCHITECTURE.md` | Approved system topology and integration choices |
 | `docs/API_INTEGRATION_PLAN.md` | OpenAI and provider-sandbox sequence, credential boundaries, truth labels, and acceptance gates |
-| `docs/PENNY_REVIEW_2026-07-18.md` | Founder-level review and scope corrections |
-| `docs/MCP_CAPABILITY_AUDIT.md` | MCP server choices, safety notes, and build order |
+| `docs/PENNY_REVIEW_2026-07-18.md` | Preserved founder-level review snapshot and scope corrections |
+| `docs/MCP_CAPABILITY_AUDIT.md` | Experimental two-tool MCP status plus the original capability research |
+| `docs/MASUMI_POTENTIAL_INTEGRATION.md` | Ideation only; overlap and novelty remain unverified |
 | `docs/business/MARKET_FIT_AND_BUYERS.md` | Market evidence, target buyers, and GTM estimates |
 | `docs/business/BUSINESS_PLAN.md` | Business model, milestones, metrics, and fundraising story |
 | `docs/investor/README.md` | Investor packet index and diligence materials |
@@ -62,19 +67,19 @@ Direct dependency versions are exact in `package.json`; the complete resolved gr
 | React | 19.2.7 | [React documentation](https://react.dev/) | Web user interface |
 | OpenAI Agents SDK | 0.13.5 | [Official SDK guide](https://openai.github.io/openai-agents-js/), [runtime support](https://openai.github.io/openai-agents-js/guides/troubleshooting/) | `realDeal` agent adapter behind broker-controlled tools |
 | Stripe Node.js SDK | 20.4.0 | [Stripe Node.js SDK](https://github.com/stripe/stripe-node), [Payment Intents](https://docs.stripe.com/payments/payment-intents) | Server-only Stripe sandbox gateway; no browser or agent credential access |
-| Model Context Protocol TypeScript SDK | 1.29.0 | [MCP specification](https://modelcontextprotocol.io/specification/latest), [v1 SDK source at commit `69749aa`](https://github.com/modelcontextprotocol/typescript-sdk/tree/69749aa5081ddfe675d36da8d96c7e27d83742b8) | Supported v1 local MCP server; v2 beta is intentionally excluded from the sprint |
+| Model Context Protocol TypeScript SDK | 1.29.0 | [MCP specification](https://modelcontextprotocol.io/specification/latest), [v1 SDK source at commit `69749aa`](https://github.com/modelcontextprotocol/typescript-sdk/tree/69749aa5081ddfe675d36da8d96c7e27d83742b8) | Pinned dependency for the experimental two-tool stdio server; v2 beta is intentionally excluded from the sprint |
 | Zod | 4.4.3 | [Zod documentation](https://zod.dev/) | Runtime validation at every untrusted boundary |
-| jose | 6.2.3 | [jose documentation and source](https://github.com/panva/jose) | Receipt signing and verification in the later receipt phase |
+| jose | 6.2.3 | [jose documentation and source](https://github.com/panva/jose) | Active Ed25519 receipt signing and verification; the current default key is process-local |
 | TypeScript | 6.0.3 | [TypeScript documentation](https://www.typescriptlang.org/docs/) | Newest release compatible with Next.js 16.2's expected compiler package layout; TypeScript 7.0.2 was tested and rejected |
 
 ## MCP and integration documentation
 
 | Component | Official source of truth | TaskFence decision |
 |---|---|---|
-| MCP introduction | [Model Context Protocol docs](https://modelcontextprotocol.io/docs/getting-started/intro) | Protocol context for TaskFence's local MCP server |
+| MCP introduction | [Model Context Protocol docs](https://modelcontextprotocol.io/docs/getting-started/intro) | Protocol context for TaskFence's experimental two-tool local stdio server |
 | GitHub MCP | [GitHub official MCP server](https://github.com/github/github-mcp-server) | Defer because Codex already has GitHub plugin tools and `gh` locally |
-| Stripe MCP | [Stripe MCP docs](https://docs.stripe.com/mcp) | Candidate helper for the Stripe sandbox phase |
-| Vercel MCP | [Vercel MCP docs](https://vercel.com/docs/agent-resources/vercel-mcp) | Candidate helper after John links or provisions Vercel |
+| Stripe MCP | [Stripe MCP docs](https://docs.stripe.com/mcp) | Research candidate only; the active Stripe sandbox path uses the server-side Stripe SDK, not Stripe MCP |
+| Vercel MCP | [Vercel MCP docs](https://vercel.com/docs/agent-resources/vercel-mcp) | Optional deployment-inspection helper; Vercel is already the active web host |
 | Neon MCP | [Neon MCP docs](https://neon.com/docs/ai/neon-mcp-server) | Defer; dev/test only and not for production or PII |
 | Playwright MCP | [Microsoft Playwright MCP](https://github.com/microsoft/playwright-mcp) | Candidate helper for browser demo verification |
 | Docker MCP Gateway | [Docker MCP Gateway docs](https://docs.docker.com/ai/mcp-catalog-and-toolkit/mcp-gateway/) | Defer until Docker Desktop WSL integration is active |
@@ -108,4 +113,8 @@ Do not paste secrets, access tokens, customer data, or proprietary provider payl
 
 ## OpenAI documentation connector
 
-The official read-only OpenAI developer documentation MCP is registered globally as `openaiDeveloperDocs` at `https://developers.openai.com/mcp`. The current Codex task may require a restart before that newly registered connector is callable, so only official OpenAI documentation is accepted as the fallback source in this build session.
+The official read-only OpenAI developer documentation connector was registered
+globally as `openaiDeveloperDocs` at `https://developers.openai.com/mcp` during
+the original build session. Connector availability is task-specific and must be
+checked rather than assumed. Official OpenAI documentation remains the
+authoritative fallback.

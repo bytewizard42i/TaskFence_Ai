@@ -2,9 +2,11 @@
 
 > Status: ACTIVE RESEARCH
 >
-> Date: 2026-07-18
+> Last verified: 2026-07-20
 >
-> Truth label: market facts are sourced; buyer fit and wedge choices are TaskFence estimates.
+> Truth label: market facts are sourced; buyer fit, pricing, market entry, and
+> willingness-to-pay choices are TaskFence hypotheses. No customers, revenue,
+> design partners, or validated total addressable market are claimed.
 
 ## Market thesis
 
@@ -23,16 +25,16 @@ TaskFence fits best where agent actions can cause money movement, data disclosur
 | Source | Relevant signal | Why it matters |
 | --- | --- | --- |
 | Gartner, May 2026 | Gartner predicts that by 2027, 40% of enterprises will demote or decommission autonomous Ai agents because governance gaps are found after production incidents. | Buyers will need controls that classify and enforce authority by autonomy level and scope. |
-| Deloitte, April 2026 | Deloitte reports only 21% of surveyed enterprises have mature governance for agentic Ai, while 74% expect at least moderate agent use by 2027. | The governance gap is widespread and immediate. |
-| Cloud Security Alliance, April 2026 | CSA reports 92% of organizations are concerned about Ai agent security implications and highlights identity and authorization gaps. | CISOs and platform teams need operational controls now, before standards settle. |
-| Grand View Research, 2026 | AI governance market estimated at USD 417.8M in 2026, projected to USD 3.59B by 2033. | Governance is already a budget category, though TaskFence is a specialized runtime wedge. |
+| Deloitte, April 2026 | In Deloitte's survey of 3,235 business and technology leaders, 21% of respondents reported mature agentic Ai governance and 74% expected at least moderate agent use by 2027. | The surveyed adoption and governance maturity figures support the timing hypothesis without implying that every enterprise has the same posture. |
+| Cloud Security Alliance, April 2026 | A CSA research note cites a survey in which 92% of organizations expressed concern about Ai agent security implications and highlights identity and authorization gaps. | CISOs and platform teams are plausible buyers, but the underlying study and buyer urgency still require direct validation. |
+| Grand View Research, 2026 | The adjacent Ai governance market is estimated at USD 417.8 million in 2026 and projected to USD 3.59 billion by 2033. | Governance is an existing budget category, but this broad external estimate is **not** TaskFence's total addressable market. |
 
-Sources:
+Sources, checked July 20, 2026:
 
-- Gartner: https://www.gartner.com/en/newsroom/press-releases/2026-05-26-gartner-says-applying-uniform-governance-across-ai-agents-will-lead-to-enterprise-ai-agent-failure
-- Deloitte: https://www.deloitte.com/us/en/insights/topics/emerging-technologies/ai-agents-scaling-faster.html
-- Cloud Security Alliance: https://labs.cloudsecurityalliance.org/research/csa-research-note-ai-agent-governance-framework-gap-20260403/
-- Grand View Research: https://www.grandviewresearch.com/industry-analysis/ai-governance-market-report
+- [Gartner: Applying Uniform Governance Across AI Agents Will Lead to Enterprise AI Agent Failure](https://www.gartner.com/en/newsroom/press-releases/2026-05-26-gartner-says-applying-uniform-governance-across-ai-agents-will-lead-to-enterprise-ai-agent-failure)
+- [Deloitte: Agentic AI Is Scaling Faster Than Guardrails](https://www.deloitte.com/us/en/insights/topics/emerging-technologies/ai-agents-scaling-faster.html)
+- [Cloud Security Alliance: The AI Agent Governance Gap](https://labs.cloudsecurityalliance.org/research/csa-research-note-ai-agent-governance-framework-gap-20260403/)
+- [Grand View Research: AI Governance Market](https://www.grandviewresearch.com/industry-analysis/ai-governance-market-report)
 
 ## Target buyers
 
@@ -59,6 +61,12 @@ Why this wedge works:
 - Judges can test it in under three minutes.
 - It avoids claiming to solve every Ai safety problem.
 
+The working proof now matches this wedge. The public **Buy an Item** task uses a
+real OpenAI Agents SDK proposal and a Stripe sandbox provider behind TaskFence.
+The three additional task tiles are scripted provider previews, not additional
+live integrations. The repository currently passes 134 automated tests with 654
+assertions.
+
 ## Competitive landscape
 
 TaskFence should expect overlap with:
@@ -77,6 +85,13 @@ TaskFence differentiation:
 4. It keeps identity separate from permission.
 5. It can be exposed as MCP so different agent hosts can use the same authority boundary.
 6. It is legible to consumers while still useful to developers.
+
+This is a design-level differentiation thesis, not a completed prior-art or
+competitive-product audit. Before investor outreach, the team should compare
+named products using reproducible criteria such as pre-execution enforcement,
+cumulative budgets, revocation, delegation attenuation, output disclosure,
+portable provider contracts, and receipt evidence. TaskFence should not claim to
+be the first or only product in the category without that work.
 
 ## Potential early customers
 
@@ -104,12 +119,28 @@ These numbers are planning estimates only.
 
 ## Go-to-market
 
-1. Win attention with the shopping demo: "load your Ai assistant with instructions it cannot break."
-2. Convert builders with the MCP server and local Bun broker.
+1. Win attention with the working shopping demonstration: "give your Ai
+   assistant useful authority, but only inside the Fence you approved."
+2. Convert builders with the Bun broker, deterministic evaluator, tests, and
+   narrowly scoped MCP preview surface.
 3. Publish a developer quickstart that wraps one consequential tool behind TaskFence.
-4. Add Stripe sandbox and GitHub/Vercel developer work-order demos.
-5. Use receipts as the proof artifact for security and compliance conversations.
-6. Keep DIDzM/Midnight as future high-assurance expansion, not as a requirement for the standalone product.
+4. Turn the deployed OpenAI plus Stripe sandbox vertical slice into a repeatable
+   integration example, then add a developer work-order demonstration.
+5. Use verifiable receipts as a proof artifact while clearly disclosing that the
+   prototype signing key is process-local rather than a production trust anchor.
+6. Keep DIDzM, Midnight, Cardano, Masumi, and other ecosystem adapters as
+   optional future integrations, not requirements for the standalone product.
+
+## Validation still required
+
+- Interview at least five agent-platform or developer-tool builders.
+- Interview security, platform, compliance, and FinOps buyers separately instead
+  of assuming one buyer owns the entire problem.
+- Identify one workflow with a measurable cost of over-broad agent authority.
+- Test whether buyers prefer an SDK, proxy, sidecar, hosted control plane, or
+  provider-native integration.
+- Validate willingness to pay before treating the pricing table as a forecast.
+- Complete a named competitive audit before making novelty or category-leadership claims.
 
 ## Risks
 

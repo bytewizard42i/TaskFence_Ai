@@ -1,5 +1,9 @@
 # TaskFence Ai broker container
 
+> **Status:** Docker package implemented and deployed for the public hackathon
+> gateway. Local defaults remain deterministic; the reviewed hosted environment
+> selects OpenAI plus Stripe sandbox through protected server-only settings.
+
 This package runs only the TaskFence enforcement broker. The public Next.js
 interface remains on Vercel, while the broker can run beside a local agent or
 on the private Hostinger launchpad.
@@ -12,9 +16,11 @@ on the private Hostinger launchpad.
 - Privilege escalation is disabled.
 - The published port binds only to `127.0.0.1` on the host.
 - No Docker socket, home directory, repository, or secret file is mounted.
-- The first deployment uses the simulated provider and requires no credentials.
-- A dedicated named volume stores only the persistent public-demo daily budget,
-  so restarting the container cannot replenish that safety ceiling.
+- A clean local start uses the simulated provider and requires no credentials.
+- The reviewed production environment explicitly selects Stripe sandbox and
+  supplies OpenAI and Stripe test credentials outside the image.
+- A dedicated named volume stores persistent public-demo budget, circuit, and
+  alert-outbox state, so restarting the container cannot erase those controls.
 
 ## Local start
 
@@ -62,19 +68,26 @@ host mapping on `127.0.0.1`; Cloudflare reaches it by Docker service name.
 ## Stop
 
 ```bash
-docker compose --file docker/compose.yaml down
+docker compose \
+  --file docker/compose.yaml \
+  --file docker/compose.alerting.yaml \
+  --file docker/compose.tunnel.yaml \
+  down
 ```
 
-The action ledger remains in memory for the current hackathon demonstration.
-Only the abuse-control budget is durable. Durable action-ledger storage must be
-added explicitly with a migration and recovery test before TaskFence makes
-broader persistence claims.
+The purchase authority ledger uses SQLite with a process-local in-memory
+database for the current hackathon run service. The separately configured
+public safety database is durable across restarts. Durable cross-run purchase
+authority and receipt-key storage require explicit migrations and recovery
+tests before TaskFence makes broader persistence claims.
 
 ## Private n8n safety-alert subscriber
 
-The optional alerting extension runs n8n on the same private Docker network as
-the broker. Its editor binds only to VPS localhost, and the broker reaches the
-production webhook through the private hostname `n8n`.
+The alerting extension runs n8n on the same private Docker network as the
+broker in the reviewed production deployment. Its tracked template remains
+inactive until deliberately imported and configured. The editor binds only to
+VPS localhost, and the broker reaches the production webhook through the
+private hostname `n8n`.
 
 Prepare the ignored host-only environment file, then start both compose files:
 
@@ -87,7 +100,7 @@ docker compose \
   up --detach --build
 ```
 
-Import
+For a new environment, import
 `docker/n8n/taskfence-security-alert-workflow.json`, attach John's approved
 Gmail OAuth credential to the Gmail node, and activate the workflow only after
 the invalid-signature and valid-signature tests pass. The broker's atomic
@@ -120,7 +133,7 @@ count. The drill never enables the public-demo route or changes circuit state.
 Reach the private n8n editor from John's workstation with an SSH tunnel:
 
 ```bash
-ssh -L 5678:127.0.0.1:5678 root@launchpad-01.taskfence.me
+ssh -L 5678:127.0.0.1:5678 root@<TASKFENCE_VPS_HOST>
 ```
 
 Then open `http://127.0.0.1:5678`. The localhost binding must remain in place

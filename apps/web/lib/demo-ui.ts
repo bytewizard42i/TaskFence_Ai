@@ -108,7 +108,8 @@ export function createSimulatedRunEvents(
       eventId: "provider-executed",
       protocolLabel: "SIMULATED PROVIDER",
       title: "Approved action executed",
-      agentActivity: "The minimized approved request reached the DemoLand provider.",
+      agentActivity:
+        "The minimized approved request reached the scripted provider preview.",
       plainLanguageExplanation:
         "Only the allowed action reached the simulated provider. No real purchase, booking, transfer, or trade occurred.",
       tone: "allow",
@@ -128,7 +129,7 @@ export function createSimulatedRunEvents(
       title: "Run completed",
       agentActivity: taskPreset.completionNarrative,
       plainLanguageExplanation:
-        "The reservation was settled and the run produced demonstration evidence. Signed receipts are the next protocol build phase.",
+        "The reservation was settled and the run produced clearly labeled demonstration evidence. No real transaction occurred.",
       tone: "evidence",
     },
   ];

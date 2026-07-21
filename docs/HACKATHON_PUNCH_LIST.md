@@ -2,11 +2,12 @@
 
 > Internal execution checklist and current single-page status report.
 >
-> Audit snapshot refreshed: July 19, 2026 at approximately 2:45 PM Eastern
+> Audit snapshot refreshed: July 20, 2026
 >
 > Submission deadline: July 21, 2026 at 5:00 PM Pacific / 8:00 PM Eastern
 >
-> Time remaining at refreshed audit: approximately 53 hours
+> The official rules page is the authority for the live countdown. This file
+> deliberately avoids a drifting hours-remaining estimate.
 
 ## July 19 interaction milestone
 
@@ -15,11 +16,12 @@
 - [x] Clara's welcome presentation and Ai narration now complete together
   without overlapping the execution timeline narration.
 - [x] The **New task** control at the bottom of the completed run now resets the
-  expired authority, restores the configuration screen, and smoothly returns
-  the user to Step 01 so another task can be selected.
+  browser presentation, restores the configuration screen, and smoothly
+  returns the user to Step 01. A new submission receives a fresh Fence; the
+  button does not claim to revoke the prior Fence at the broker.
 - [x] The public frontend is connected to `https://api.taskfence.me` through
-  Cloudflare, while the broker remains truthfully labeled `demoLand` until the
-  hosted OpenAI and Stripe sandbox adapters are deliberately activated.
+  Cloudflare. Buy an Item selects the hosted OpenAI Agents SDK and Stripe
+  sandbox composition. The other three tasks remain scripted provider previews.
 
 In plain English: a user can complete a run, understand the result, press
 **New task**, and immediately arrive back at the task choices without manually
@@ -28,21 +30,21 @@ scrolling through the page.
 ## Executive verdict
 
 TaskFence Ai is no longer an idea or a cosmetic prototype. The repository now
-contains a working enforcement kernel, atomic local authority ledger, signed
-receipts, output filtering, replay resistance, a real OpenAI Agents SDK adapter,
+contains a working enforcement kernel, atomic SQLite authority ledger, a signed
+minimal purchase receipt, output filtering, replay resistance, a real OpenAI Agents SDK adapter,
 a Stripe sandbox adapter, a Bun broker, an MCP entry point, a cinematic Next.js
-interface, a secured private Hostinger runtime, and 128 passing tests.
+interface, a secured private Hostinger runtime, and 134 passing tests with 654
+assertions.
 
 The project is technically strong enough to compete for the **Developer Tools**
 track. The winning story is clear: an agent may reason freely, but it cannot
 create authority, exceed the user's Fence, or call a provider after TaskFence
 denies the action.
 
-The project is **not submission-ready yet**. The public website and secured
-TaskFence broker are connected through Cloudflare, but the hosted broker still
-runs the deliberately safe DemoLand composition. The most important remaining
-gap is activating and proving the real OpenAI-plus-Stripe sandbox path for the
-flagship shopping task.
+The technical flagship is deployed, but the entry is **not submission-ready
+yet**. The remaining critical work is a fresh clean-browser proof, final
+documentation and rights audit, demonstration video, `/feedback` result,
+repository access, and Devpost submission review.
 
 My candid status rating:
 
@@ -50,10 +52,10 @@ My candid status rating:
 | --- | --- | --- |
 | Product idea and differentiation | Strong | A clear, memorable capability-control layer for consequential Ai actions |
 | Protocol and enforcement kernel | Strong | Real deterministic evaluation, atomic reservations, lifecycle controls, receipts, attenuation, output gating, and reconstruction |
-| Local end-to-end proof | Strong | Fresh deterministic HTTP smoke test passed; prior OpenAI and Stripe sandbox live proofs are documented |
+| Local end-to-end proof | Strong | Deterministic suite and isolated credentialed OpenAI-plus-Stripe proof are documented |
 | Product design | Strong but unfinished | The interface is distinctive, the welcome and timeline narration are synchronized, and every run ends with an unmistakable outcome; the final demonstration recording still needs polish |
-| Public judge experience | DemoLand live | TaskFence.me reaches the secured Hostinger broker through Cloudflare; real OpenAI and Stripe sandbox provider evidence remains the final activation step |
-| Submission package | Incomplete | Video, final judge instructions, evidence record, access sharing, and final form review remain |
+| Public judge experience | RealDeal shopping live | TaskFence.me reaches the secured Hostinger broker through Cloudflare; three non-shopping tasks remain scripted previews |
+| Submission package | In progress | Judge instructions, evidence, threat model, and notices exist; video, `/feedback`, access sharing, final audit, and form review remain |
 
 The correct strategy is to finish one flawless flagship shopping story. Do not
 spend the remaining time adding more providers unless every P0 item below is
@@ -72,7 +74,7 @@ green.
 - [x] `bun install --frozen-lockfile` succeeds.
 - [x] TypeScript checks succeed for core, broker, and web workspaces.
 - [x] Production builds succeed for core, broker, and web workspaces.
-- [x] All 128 tests pass with 614 assertions.
+- [x] All 134 tests pass with 654 assertions across 23 test files.
 - [x] No live credentials are tracked; local environment files remain ignored.
 
 ### Protocol and broker
@@ -86,14 +88,16 @@ green.
   tested.
 - [x] Direct child authority can narrow but cannot broaden its parent.
 - [x] Provider output passes a disclosure gate before returning to the agent.
-- [x] Ed25519 receipts sign and verify, chain correctly, and expose tampering.
+- [x] The minimal allowed-purchase receipt signs and verifies with Ed25519 and
+  exposes tampering. Library tests cover ordered chains, while the hosted demo
+  does not claim durable cross-run linkage.
 - [x] Ledger state can be reconstructed from authoritative events.
 - [x] The agent receives proposal-only tools and no provider credential.
 - [x] The Stripe adapter rejects live keys and accepts only explicit sandbox
   configuration.
 - [x] The denied test action is proved not to have reached the provider.
 
-### Local smoke evidence from this audit
+### Historical credential-free smoke evidence
 
 The production builds were started locally with credentials disabled, the
 deterministic agent selected, and the simulated shopping provider selected.
@@ -111,10 +115,10 @@ deterministic agent selected, and the simulated shopping provider selected.
 | Signed receipt verified | `true` |
 | Public run events returned | `9` |
 
-The OpenAI and Stripe sandbox live verification scripts were not rerun during
-this audit because they create external sandbox/API activity and consume account
-resources. The repository documents prior successful live verification. A final
-credentialed proof must be run once after the public gateway is connected.
+This smoke snapshot remains useful as deterministic fallback evidence. Separate
+credentialed checks have since proved the OpenAI adapter, Stripe sandbox
+adapter, and combined hosted composition. One fresh-browser run remains before
+the final recording because it creates external sandbox and API activity.
 
 ### Public deployment
 
@@ -145,9 +149,10 @@ credentialed proof must be run once after the public gateway is connected.
 - [x] Privacy-preserving audience milestones for 20, 100, 500, and 1,000
   Turnstile-verified client buckets are deployed and verified through the live
   n8n email path without retaining raw client addresses.
-- [ ] A public run shows `REAL OPENAI AGENT` and `REAL SANDBOX API` evidence.
+- [x] A hosted isolated run records real OpenAI and Stripe sandbox provenance.
+- [ ] A fresh public browser run is captured against the final release commit.
 
-Production deployment `dpl_6nF4vgPsYtQJhGabnaJsoUKyDBpa` was built from clean
+Historical production deployment `dpl_6nF4vgPsYtQJhGabnaJsoUKyDBpa` was built from clean
 pushed commit `1e90dcf` and aliased to `https://taskfence.me`. Both the apex and
 `www` sites return HTTP 200, and their production bundles contain the hosted
 broker URL, Turnstile loader, and exact `taskfence-demo-run` action. The private
@@ -159,7 +164,7 @@ counter unchanged and the circuit breaker closed. Server-only OpenAI and Stripe
 sandbox credentials are now installed in the protected runtime. A hosted
 isolated RealDeal audit proved the real GPT-5.6 proposal, one Stripe sandbox
 execution, the controlled overreach denial before provider access, and the
-verified signed receipt. A final fresh-browser public RealDeal run remains the
+verified signed minimal purchase receipt and separate denial proof. A final fresh-browser public RealDeal run remains the
 acceptance gate below.
 
 ## Primary Codex build evidence
@@ -184,10 +189,10 @@ item.
 ### P0.1 Lock the category and one-sentence claim
 
 - [x] Recommended category: **Developer Tools**.
-- [ ] Lock the submission sentence:
+- [x] Lock the submission sentence:
   **TaskFence is a capability gateway that lets Ai agents act, but only inside
   user-approved limits for money, time, scope, recipients, tools, and data.**
-- [ ] Keep the consumer shopping story as the demonstration, while presenting
+- [x] Keep the consumer shopping story as the demonstration, while presenting
   the product itself as reusable agent-security infrastructure.
 - [ ] Decide whether John enters as an individual or as the authorized
   representative of EnterpriseZK Labs.
@@ -269,14 +274,15 @@ money movement and no client-visible secret.
 - [x] Browser narration exists and visible controls say `Ai Voice`.
 - [x] The execution timeline ends with an unmistakable success or halted panel,
   a verified reason, visible Ai commentary, and queued spoken commentary.
-- [ ] Increase only the words `Choose a task below`; keep the rest of that
+- [x] Increase only the words `Choose a task below`; keep the rest of that
   instruction at its current size.
-- [ ] Make event progression wait until narration finishes, while retaining a
+- [x] Make event progression wait until narration finishes, while retaining a
   minimum visual presentation time for each event.
-- [ ] Hold the completed video state until its narration finishes.
+- [x] Hold the completed video state until its narration finishes.
 - [ ] Test voice-disabled, voice-enabled, unavailable-voice, rapid-click, and
   browser-autoplay behavior.
-- [ ] Verify that the breach is impossible when the toggle is off.
+- [x] Verify through automated integration tests that the breach is not
+  submitted when the toggle is off.
 - [ ] Verify approve, decline, pause, resume, revoke, reset, and narrow-screen
   behavior in a clean browser.
 
@@ -287,7 +293,7 @@ finishes, and a first-time user understands where to click without coaching.
 
 - [x] Replace the small receipt status row with a satisfying signed proof card.
 - [x] Show the Fence ID, decision, provider truth label, amount consumed,
-  authority remaining, denial proof, receipt hash, signature verification, and
+  authority remaining, separate denial proof, receipt hash, signature verification, and
   timestamp without exposing secrets or raw provider data.
 - [x] Add a clear `Verified` moment after the receipt signature check.
 - [x] Allow a judge to expand a safe evidence view or copy a sanitized receipt.
@@ -303,27 +309,41 @@ what ran, what was blocked, and why the claim is verifiable.
 - [x] Apache-2.0 license is present.
 - [x] New-versus-existing work is described in the README.
 - [x] Primary Codex task identifier is recorded.
-- [ ] Expand the README collaboration section with:
+- [x] Expand the README collaboration section with:
   - where Codex accelerated research, architecture, implementation, testing,
     media integration, and debugging;
   - the product, engineering, safety, and design decisions John made;
   - how GPT-5.6 is used in the running product;
   - the exact evidence that the core work occurred during the submission period.
-- [ ] Create `docs/dear-judges/TESTING_INSTRUCTIONS.md`.
-- [ ] Create `docs/dear-judges/HACKATHON_EVIDENCE.md`.
-- [ ] Create a concise threat model and link the existing control explainer.
-- [ ] Add third-party dependency and media notices.
-- [ ] Update stale README statements, including the 76-test count.
-- [ ] Remove future-tense claims for completed work and clearly label remaining
+- [x] Create `docs/dear-judges/TESTING_INSTRUCTIONS.md`.
+- [x] Create `docs/dear-judges/HACKATHON_EVIDENCE.md`.
+- [x] Create a concise threat model and link the existing control explainer.
+- [x] Add third-party dependency and media notices.
+- [x] Update stale README statements and centralize the current test snapshot.
+- [x] Remove future-tense claims for completed work and clearly label remaining
   simulations.
-- [ ] Ensure every judge-facing link works from the repository root.
+- [ ] Ensure every judge-facing link works from the repository root after the
+  final documentation commit.
+
+Known technical truth items:
+
+- [x] State that the observer narrates a completed backend event array rather
+  than claiming live streaming.
+- [x] State that the signed JWS covers the allowed-purchase receipt and the
+  denial proof remains separate structured broker evidence.
+- [x] State that the demo signing key is process-local and not a durable
+  production identity.
+- [ ] Correct the legacy `demoLand` metadata in `/health`, or keep the endpoint
+  explicitly limited to liveness evidence in every submission surface.
+- [ ] Replace the MCP preview's fixed July 18 timestamp before advertising it as
+  an installable quickstart. Until then it remains an experimental fixture.
 
 Acceptance gate: a judge can understand, install, test, and verify TaskFence
 without asking John a question.
 
 ### P0.6 Record and publish the demonstration video
 
-- [ ] Write a 60-to-90-second primary script, leaving room below the official
+- [x] Write a 60-to-90-second primary script, leaving room below the official
   three-minute limit.
 - [ ] Include audio and explicitly show how Codex and GPT-5.6 contributed.
 - [ ] Record one uninterrupted flagship flow:
@@ -432,8 +452,8 @@ These items require John or an account-owner action:
 - [ ] Confirm the Developer Tools category.
 - [ ] Keep OpenAI API billing available for final verification and the public
   demo budget.
-- [ ] Approve or provide access to the selected hosted Bun runtime.
-- [ ] Enter encrypted OpenAI and Stripe sandbox credentials in the hosting
+- [x] Approve and provision the selected hosted Bun runtime.
+- [x] Enter encrypted OpenAI and Stripe sandbox credentials in the hosting
   provider, never in source control or chat.
 - [ ] Run `/feedback` in the primary Codex task if Clara cannot invoke the UI
   command directly.
@@ -442,9 +462,9 @@ These items require John or an account-owner action:
 - [ ] Upload the final video to YouTube and confirm public visibility.
 - [ ] Submit the final Devpost form and save its confirmation.
 
-## Recommended 59-hour schedule
+## Final submission countdown
 
-### Sunday, July 19
+### Completed foundation, July 19
 
 - Finish narration pacing and the small instruction-font correction.
 - Lock the hosted broker architecture.
@@ -452,11 +472,12 @@ These items require John or an account-owner action:
 - Deploy the latest clean web commit.
 - Verify one complete public flagship flow.
 
-### Monday, July 20
+### Monday, July 20, current focus
 
-- Build the exceptional signed receipt artifact.
-- Run adversarial, narrow-screen, voice, and clean-browser checks.
-- Finish judge instructions, evidence record, threat model, and README.
+- Finish the documentation consistency pass and automated validation.
+- Run adversarial, narrow-screen, voice, and clean-browser checks against the
+  final release commit.
+- Confirm judge instructions, evidence record, threat model, rights notice, and README.
 - Rehearse and record the final video.
 - Upload a first public YouTube version and verify it while signed out.
 
@@ -485,7 +506,7 @@ project:
   audio, the working project, and Codex/GPT-5.6 use.
 - [ ] The code repository is public with licensing or privately shared with the
   two official judging addresses.
-- [ ] The README contains a complete Codex collaboration account.
+- [x] The README contains a complete Codex collaboration account.
 - [ ] The submission includes the required `/feedback` Codex Session ID.
 - [ ] Judges can access a free functioning demo through the judging period.
 - [ ] Third-party APIs, SDKs, music, trademarks, and media comply with their
@@ -496,7 +517,8 @@ project:
 TaskFence is ready only when a signed-out judge can open TaskFence.me, configure
 one Fence, run a real GPT-5.6 agent through the hosted TaskFence broker and Stripe
 sandbox, witness a controlled out-of-bounds proposal denied before the provider,
-make the human reconsideration decision, and finish on a verified signed receipt.
+make the human reconsideration decision, and finish on a verified signed minimal
+purchase receipt beside separate denial proof.
 
 The video, README, judge packet, repository access, and Devpost entry must tell
 that same story with no unsupported claim and no hidden local dependency.

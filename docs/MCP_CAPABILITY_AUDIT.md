@@ -1,12 +1,35 @@
 # TaskFence Ai MCP Capability Audit
 
-> Status: ACTIVE RESEARCH
+> Status: RESEARCH RECORD WITH AN EXPERIMENTAL TWO-TOOL IMPLEMENTATION
 >
-> Date: 2026-07-18
+> Original research date: 2026-07-18
+>
+> Implementation truth refreshed: 2026-07-20
 >
 > Scope: useful MCP servers and connector patterns for building, testing, and demonstrating TaskFence Ai.
 
-## Executive recommendation
+Current cross-document status is centralized in the
+[documentation index](README.md). Recommendations below preserve the original
+research context; they are not all installed or implemented capabilities.
+
+## Current TaskFence MCP truth
+
+The repository contains one experimental stdio MCP server at
+[`apps/broker/src/mcp.ts`](../apps/broker/src/mcp.ts). It exposes exactly two
+tools:
+
+| Implemented tool | Current behavior | Important limitation |
+| --- | --- | --- |
+| `taskfence_preview_shopping_fence` | Returns a deterministic DemoLand shopping Fence and creates no external effect | Uses a fixed July 18, 2026 clock fixture, so the returned Fence is an illustrative expired preview rather than reusable live authority |
+| `taskfence_decide` | Validates and evaluates a supplied Fence and Action Envelope through the deterministic core | Evaluation only; it does not reserve authority, execute a provider, persist a session, revoke a Fence, or issue a receipt |
+
+This MCP surface is not the provider path used by the public website. The live
+shopping experience calls the protected HTTP broker, where one OpenAI proposal
+tool feeds the full validation, reservation, Stripe sandbox, output-gating, and
+receipt sequence. No installable Codex hook or production MCP execution proxy
+is claimed yet.
+
+## Original executive recommendation
 
 TaskFence should use MCP in two ways:
 
@@ -27,7 +50,7 @@ The safest near-term bundle is:
 | 3 | Neon MCP | Helpful for demo database setup, but Neon warns to use it only for dev/test and not with production data. | Defer until cloud persistence |
 | 3 | Sentry MCP | Useful once the public demo has error monitoring and release tracking. | Defer until observability |
 
-## Current local state
+## 2026-07-18 local tooling snapshot
 
 `codex mcp list` shows:
 
@@ -39,17 +62,17 @@ The safest near-term bundle is:
 
 Local MCP-relevant material also exists under DIDzM, including `MCP_TOOLBOX.md`, Midnight MCP tooling, and AgenticDID MCP client patterns. Docker MCP files exist on the Windows side, but native WSL currently cannot use Docker Desktop until its WSL integration is running.
 
-## Product MCP shape
+## Product MCP shape: implemented versus proposed
 
 The TaskFence server should stay small and opinionated:
 
 | Tool | Purpose | Required behavior |
 | --- | --- | --- |
-| `taskfence_preview_shopping_fence` | Creates a visible DemoLand Fence for the shopping demo. | No external effects |
-| `taskfence_decide` | Evaluates a candidate action envelope against an active Fence. | Fail closed on malformed input |
-| `taskfence_revoke` | Revokes a Fence and causes the next action to deny. | Add after local state exists |
-| `taskfence_receipt_verify` | Verifies receipt hash/signature/checkpoint. | Add after receipt signing |
-| `taskfence_create_child_fence` | Demonstrates attenuated delegation. | Add after parent/child state exists |
+| `taskfence_preview_shopping_fence` | Creates a fixed-time DemoLand Fence preview. | **Experimental implementation; no external effects** |
+| `taskfence_decide` | Evaluates a candidate action envelope against a supplied Fence. | **Experimental implementation; evaluation only** |
+| `taskfence_revoke` | Would revoke a persisted Fence and cause the next action to deny. | **Proposed, not implemented** |
+| `taskfence_receipt_verify` | Would verify a receipt hash and signature. | **Proposed, not implemented** |
+| `taskfence_create_child_fence` | Would expose the tested direct-child attenuation rule. | **Proposed, not implemented; arbitrary-depth delegation is out of scope** |
 
 MCP is a transport, not the authority itself. The broker and core evaluator remain the enforcement boundary.
 
@@ -73,7 +96,7 @@ MCP is a transport, not the authority itself. The broker and core evaluator rema
 6. Keep DemoLand providers simulated and visibly labeled.
 7. Record which MCPs were used in the README before public release.
 
-## Recommended build order
+## Original recommended build order
 
 1. Keep the existing TaskFence MCP stdio server green with tests and examples.
 2. Add Playwright verification for the web demo once the UI becomes interactive.

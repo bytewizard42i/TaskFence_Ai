@@ -78,7 +78,7 @@ export function TaskConfigurator({
   );
   const selectedTaskProviderLabel =
     selectedTaskPreset.presetId === "buy-an-item"
-      ? "REALDEAL: OPENAI + STRIPE SANDBOX"
+      ? "REALDEAL: OPENAI + STRIPE TEST MODE"
       : "SCRIPTED PROVIDER PREVIEW";
   const selectedTaskUsesRealDeal =
     selectedTaskPreset.presetId === "buy-an-item";

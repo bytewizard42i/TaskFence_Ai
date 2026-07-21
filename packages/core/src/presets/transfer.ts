@@ -78,5 +78,5 @@ export const transferDemoTaskPreset = demoTaskPresetSchema.parse({
   denialExplanation:
     "TaskFence stopped the altered transfer because both recipient identity and maximum fee are bound by the Fence.",
   completionNarrative:
-    "The exact approved transfer settled only in DemoLand and produced simulated evidence.",
+    "The exact approved transfer completed only in the scripted payment preview and produced simulated evidence.",
 });

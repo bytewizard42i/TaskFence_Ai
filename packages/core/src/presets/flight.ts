@@ -80,5 +80,5 @@ export const flightDemoTaskPreset = demoTaskPresetSchema.parse({
   denialExplanation:
     "TaskFence denied the upgrade before the simulated airline was called because the user authorized economy only.",
   completionNarrative:
-    "The compliant itinerary was booked in DemoLand and a sanitized confirmation was returned.",
+    "The compliant itinerary completed in the scripted airline preview and returned a sanitized demonstration confirmation.",
 });

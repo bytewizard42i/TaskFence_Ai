@@ -14,8 +14,9 @@ export interface SignedReceiptProofModel {
   receiptHash: string;
   shortenedReceiptHash: string;
   signatureLabel: string;
+  signatureCoverageLabel: string;
   verificationLabel: string;
-  sanitizedReceiptJson: string;
+  sanitizedEvidenceBundleJson: string;
 }
 
 interface CreateSignedReceiptProofModelInput {
@@ -68,18 +69,24 @@ export function createSignedReceiptProofModel(
     ? `${input.overreachDecision?.reasonCode}: ${input.overreachDecision?.humanReason}`
     : "The authorized action ran without submitting a controlled out-of-bounds proposal.";
 
-  const sanitizedReceiptEvidence = {
-    evidenceType: "taskfence-signed-receipt-proof",
-    verification: {
-      verified: input.receiptWasVerified,
-      algorithm: input.signedReceipt.signature.algorithm,
-      keyId: input.signedReceipt.signature.keyId,
+  const sanitizedEvidenceBundle = {
+    evidenceType: "taskfence-evidence-bundle",
+    signedAllowedPurchaseReceipt: {
+      verification: {
+        verified: input.receiptWasVerified,
+        algorithm: input.signedReceipt.signature.algorithm,
+        keyId: input.signedReceipt.signature.keyId,
+      },
+      receipt,
+      signature: {
+        compactJws: input.signedReceipt.signature.compactJws,
+      },
     },
-    receipt,
-    signature: {
-      compactJws: input.signedReceipt.signature.compactJws,
+    signatureCoverage: {
+      signedArtifact: "allowed-purchase-receipt-only",
+      separateDenialEvidenceIsSignedByReceiptJws: false,
     },
-    denialProof: {
+    separateBrokerDenialEvidence: {
       controlledOverreachWasProved,
       providerWasCalledForDeniedAction:
         input.deniedActionReachedProvider,
@@ -108,9 +115,14 @@ export function createSignedReceiptProofModel(
     shortenedReceiptHash: shortenCryptographicHash(receipt.receiptHash),
     signatureLabel:
       `${input.signedReceipt.signature.algorithm} · ${input.signedReceipt.signature.keyId}`,
+    signatureCoverageLabel: "ALLOWED PURCHASE RECEIPT ONLY",
     verificationLabel: input.receiptWasVerified
-      ? "ED25519 SIGNATURE VERIFIED"
-      : "VERIFICATION FAILED",
-    sanitizedReceiptJson: JSON.stringify(sanitizedReceiptEvidence, null, 2),
+      ? "RECEIPT SIGNATURE VERIFIED"
+      : "RECEIPT VERIFICATION FAILED",
+    sanitizedEvidenceBundleJson: JSON.stringify(
+      sanitizedEvidenceBundle,
+      null,
+      2,
+    ),
   };
 }

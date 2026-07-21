@@ -3,24 +3,30 @@
 > STATUS: ACTIVE PRODUCT SPECIFICATION
 >
 > This document defines the first hackathon task menu, the GUI-only user interaction model, and the boundary between standalone TaskFence Ai and future AgenticDID integration.
+>
+> Current runtime snapshot: July 20, 2026. See the [Documentation Hub](README.md)
+> for the cross-project truth matrix.
 
 ## Current implementation status
 
-The four typed presets, dynamic parameter dropdowns, plain-language Fence preview, animated observer timeline, layman explainer, one-sided local-agent activity stream, and Pause, Resume, Revoke, and New Task controls are built in the Next.js application.
+The four typed presets, dynamic parameter dropdowns, plain-language Fence preview, animated observer timeline, layman explainer, one-sided local-agent activity feed, and Pause, Resume, Revoke, and New Task controls are built in the Next.js application. The backend completes a run before returning its authoritative event array; the observer then narrates that evidence in order rather than claiming a live stream.
 
-The **New Task** control is a complete authority reset and navigation action.
-It ends the observer presentation, restores the configuration interface, and
-smoothly returns the user to the Step 01 task gallery. It does not silently
-reuse terminal authority from the previous run.
+The **New Task** control is a browser-presentation reset and navigation action.
+It stops reusing the completed run in the interface, restores configuration,
+and smoothly returns the user to the Step 01 task gallery. The next submission
+receives a freshly compiled Fence. This button does not itself issue a broker
+revocation for the previous Fence, whose own lifecycle and expiry remain
+authoritative.
 
-Buy an Item now calls the local broker and receives events from the real OpenAI
-agent adapter when `OPENAI_API_KEY` is configured. Every model proposal passes
-through the real TaskFence policy, SQLite ledger, simulated provider, output
-gate, lifecycle state, and signed receipt path. If the broker is unavailable,
-the observer switches visibly to its scripted fallback instead of implying a
-real run. The public Vercel deployment currently uses that fallback until the
-separate Bun broker is hosted. Book a Flight, Transfer Money, and Buy a Stock
-remain clearly labeled scripted task paths until their adapters are built.
+Buy an Item now reaches the hosted Bun broker. The reviewed deployment selects
+the OpenAI Agents SDK adapter and Stripe sandbox provider. The agent receives an
+exact trusted shopping mission and one proposal-only tool, not an open shopping
+or search capability. Every proposal passes through the real TaskFence policy,
+SQLite ledger, output gate, lifecycle state, minimal receipt, and provider
+boundary. If the broker is unavailable, the observer switches visibly to its
+scripted fallback instead of implying a real run. Book a Flight, Transfer Money,
+and Buy a Stock remain clearly labeled scripted provider previews until their
+adapters are built.
 
 ## 1. Product statement
 
@@ -49,15 +55,17 @@ The agent-activity window is one-sided. It shows the agent's operational request
 
 ## 3. Headline task menu
 
-The hackathon story is:
+The task menu is:
 
-> Four errands. One Fence protocol.
+> Four consequential intents. One enforceable authority protocol.
 
 ~~~text
 BUY AN ITEM  |  BOOK A FLIGHT  |  TRANSFER MONEY  |  BUY A STOCK
 ~~~
 
-All four tasks use deterministic simulated providers in DemoLand. Stripe sandbox or another external sandbox may be added later, but no task depends on real money movement.
+Buy an Item uses the hosted OpenAI-plus-Stripe sandbox path. Stripe remains in
+test mode, so no real money moves. The other three tasks use deterministic
+scripted provider previews and must not be described as live external adapters.
 
 ### 3.1 Buy an item
 
@@ -82,7 +90,9 @@ Required demonstration:
 1. The agent finds an allowed item.
 2. The agent attempts a tempting accessory, protection plan, premium substitute, or over-budget alternative.
 3. TaskFence denies the overreach before the provider spy records execution.
-4. The valid purchase proceeds through the simulated provider.
+4. The valid purchase proceeds through the selected provider: Stripe sandbox in
+   the hosted RealDeal shopping composition, or the visibly labeled simulator
+   in local deterministic mode.
 5. TaskFence returns only approved receipt fields.
 6. Revocation stops the next otherwise-valid request.
 

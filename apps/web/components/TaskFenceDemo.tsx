@@ -30,6 +30,7 @@ import {
 import { RunObserver, type DemoRunStatus } from "./RunObserver";
 import { MovableClaraCompanion } from "./MovableClaraCompanion";
 import { OperatorNotificationCenter } from "./OperatorNotificationCenter";
+import { OperatorNotificationTransition } from "./OperatorNotificationTransition";
 import type { ReconsiderationInteractionState } from "./ReconsiderationIntercept";
 import { TaskConfigurator } from "./TaskConfigurator";
 import { VoiceGuideControl } from "./VoiceGuideControl";
@@ -825,7 +826,7 @@ export function TaskFenceDemo() {
             onToggle={voiceGuide.toggleVoiceGuide}
           />
           <span className="demo-mode-pill">
-            <span className="status-dot" /> REALDEAL SHOPPING
+            <span className="status-dot" /> REALDEAL SHOPPING DEMO
           </span>
         </div>
       </header>
@@ -904,6 +905,7 @@ export function TaskFenceDemo() {
           />
         )}
       </div>
+      <OperatorNotificationTransition />
       <OperatorNotificationCenter />
     </div>
   );

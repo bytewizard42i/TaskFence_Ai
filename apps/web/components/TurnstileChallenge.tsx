@@ -82,7 +82,7 @@ export function TurnstileChallenge({
   if (siteKey === null) {
     return (
       <div className="turnstile-development-note" role="note">
-        BOT CHECK: LOCAL DEMOLAND BYPASS, HOSTED DEMO WILL REQUIRE CLOUDFLARE
+        BOT CHECK: LOCAL DEVELOPMENT BYPASS, HOSTED DEMO REQUIRES CLOUDFLARE
       </div>
     );
   }

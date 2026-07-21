@@ -1,5 +1,10 @@
 # Agent State Video Specification
 
+> **Current implementation note, July 20, 2026:** The 31-state browser library
+> is implemented. The live UI calls this feature the `Ai Voice` and never uses
+> a regional voice label as protocol evidence. Current cross-document status is
+> centralized in the [documentation index](README.md).
+
 ## Purpose
 
 TaskFence may use short character-state videos to make the local Ai's current
@@ -175,12 +180,25 @@ same authoritative denial event: the well-intentioned proposal, containment,
 and the powerless reconsideration state. These phases never change the event or
 claim additional protocol evidence.
 
+The broker completes the shopping run before the browser receives its response.
+The observer then projects the returned event list in a paced sequence. A video
+starting or a timeline item becoming visible therefore means “the interface is
+explaining this recorded event,” not “the provider operation is happening live
+at this instant.”
+
 The web component uses muted inline playback with WebM and MP4 sources,
 crossfades between states, prefetches only the next likely WebM, respects
 reduced-motion preferences, uses a static poster after playback failure, and
 retains the textual explainer as the primary accessible description. Browser
-narration is selected from the same typed state, while real agent summaries are
-used only for the recorded agent-proposal event.
+narration is selected from the same typed state. Real agent summaries remain
+broker evidence and are not spoken as arbitrary model-generated narration.
+
+The final proof presentation combines two evidence sources without merging
+their claims: a minimal signed receipt for the allowed purchase and separate
+denial evidence showing the protection-plan decision and whether that denied
+action reached the provider. The default receipt key is process-local. The
+video state communicates that verification succeeded for the returned receipt;
+it does not claim durable third-party attestation.
 
 ## Acceptance checklist
 

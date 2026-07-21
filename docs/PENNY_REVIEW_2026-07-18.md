@@ -1,5 +1,19 @@
 # Penny's Full Review — TaskFence Ai (Founder Hat On)
 
+> **HISTORICAL REVIEW SNAPSHOT:** This note records Penny's July 18 assessment
+> before implementation began. Preserve its recommendations and reasoning, but
+> do not read statements such as “zero code,” “build gate closed,” or the
+> proposed cut list as current status. See the
+> [documentation index](README.md) for the current implementation matrix.
+>
+> **Outcome since this review:** The build gate opened; TaskFence shipped a Bun
+> workspace, deterministic broker, atomic SQLite ledger, output gate, minimal
+> Ed25519 receipts, OpenAI Agents SDK proposal path, Stripe sandbox shopping
+> adapter, MCP experiment, Docker package, Vercel interface, protected Hostinger
+> broker, Cloudflare boundary, n8n alerting, and 134 passing tests. Neon remains
+> deferred. Only Buy an Item is RealDeal; the other three task cards are
+> scripted provider previews.
+
 > From Penny 🎀 to John & Clara — 2026-07-18, afternoon.
 >
 > You asked me to dive deep into everything you two have going and give a full,

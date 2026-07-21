@@ -2,6 +2,16 @@
 
 > Preserved from John's supplied conversation export on 2026-07-18. This is reference material, not a verified statement of current implementation status.
 
+> **Historical-opinion boundary:** Claims such as “first deep integration,”
+> cascade revocation, DID-rooted grants, Midnight enforcement, and Codex hook
+> wiring were SuperGrok's proposal, not verified novelty or current TaskFence
+> behavior. The standalone hackathon runtime instead uses a deterministic Bun
+> broker, one OpenAI proposal tool, Stripe sandbox for Buy an Item, three
+> scripted provider previews, a minimal process-locally signed allowed-action
+> receipt, and separate denial proof. Direct-child attenuation comparison is
+> tested; cascade revocation is not implemented. See the
+> [current documentation index](../docs/README.md).
+
 Got it. This synopsis is extremely helpful. Thank you for sharing the full picture of the DIDzMonolith ecosystem.
 I now have a clear understanding of your three foundational engines, the critical role of AgenticDID + scoped-grant v2, and how everything is built on privacy-by-default ZK commitments on Midnight.
 Refined Winning Hackathon Concept
