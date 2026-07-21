@@ -1,9 +1,9 @@
 import {
   createShoppingFence,
   evaluateUntrustedAction,
-  modeTruthLabel,
 } from "@taskfence/core";
 import { PurchaseDemoRunService } from "./demo/purchase-run-service";
+import { createBrokerHealthPayload } from "./health/create-broker-health-payload";
 import { createCorsHeaders, readAllowedWebOrigins } from "./http/cors";
 import { handlePurchaseDemoRunRequest } from "./http/purchase-demo-route";
 import { handlePurchaseDemoControlRequest } from "./http/purchase-demo-control-route";
@@ -78,16 +78,11 @@ const safeStructuredLogger = new TaskFenceSafeStructuredLogger();
 
 function createBrokerHealthResponse(): Response {
   try {
-    return Response.json({
-      service: "taskfence-broker",
-      status: "ok",
-      mode: "demoLand",
-      truthLabel: modeTruthLabel("demoLand"),
+    return Response.json(createBrokerHealthPayload({
       publicDemoEnabled:
         publicDemoProtectionConfiguration.publicDemoEnabled,
       publicDemoCircuitBreakerOpen: publicDemoSecurityStore.isOpen(),
-      persistentSafetyStore: "available",
-    });
+    }));
   } catch {
     return Response.json(
       {
