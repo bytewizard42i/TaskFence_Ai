@@ -136,8 +136,8 @@ mode label is not provider provenance.
 | Edge | Cloudflare DNS, proxy, TLS, Tunnel, and Managed Turnstile |
 | Operator path | Durable broker outbox, HMAC-signed private n8n webhook, Gmail delivery to the approved operator recipient |
 | Repository base before documentation refresh | `31195e8` on `main` |
-| Documentation and UI refresh commit | `cea4918c55f11cceaa6f689308427a0b5c731c68` |
-| Production deployment for this refresh | Vercel `dpl_3uMZuYScUUHzc7nkA9Go3WLGudZi`, READY at [TaskFence.me](https://taskfence.me) |
+| Current production UI commit | `e83d844ab321e24963cfb89271051dc6b2ed2ded` |
+| Current production UI deployment | Vercel `dpl_Ci9FyvJDTrd7L3HjAY22sDVXX5sn`, READY at [TaskFence.me](https://taskfence.me) |
 
 ## Honest limitations
 
