@@ -54,6 +54,7 @@ export function TaskFenceDemo() {
   const welcomeNarrationRequestHasBeenHandledReference = useRef(false);
   const narratedTerminalOutcomeReference = useRef<string | null>(null);
   const shouldReturnToTaskPickerAfterResetReference = useRef(false);
+  const shouldScrollToExecutionTimelineAfterStartReference = useRef(false);
   const agentStagePresentationCompletionHandlerReference = useRef<
     (completedStateIdentifier: TaskFenceAgentVideoStateIdentifier) => void
   >(() => undefined);
@@ -247,6 +248,33 @@ export function TaskFenceDemo() {
       document.getElementById("task-picker")?.scrollIntoView({
         behavior: "smooth",
         block: "start",
+      });
+    });
+
+    return () => window.cancelAnimationFrame(scrollAnimationFrameIdentifier);
+  }, [activeScreen]);
+
+  useEffect(() => {
+    if (
+      activeScreen !== "observe" ||
+      !shouldScrollToExecutionTimelineAfterStartReference.current
+    ) {
+      return;
+    }
+
+    shouldScrollToExecutionTimelineAfterStartReference.current = false;
+
+    /*
+     * The Execution Timeline does not exist until React replaces the task
+     * configurator with the observer. Waiting one animation frame guarantees
+     * that the user's Execute action has a mounted destination before the
+     * smooth scroll begins.
+     */
+    const scrollAnimationFrameIdentifier = window.requestAnimationFrame(() => {
+      document.getElementById("execution-timeline")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+        inline: "nearest",
       });
     });
 
@@ -550,6 +578,7 @@ export function TaskFenceDemo() {
       return;
     }
 
+    shouldScrollToExecutionTimelineAfterStartReference.current = true;
     setIsStarting(true);
     narratedTerminalOutcomeReference.current = null;
     setClaraCompanionIsVisible(true);

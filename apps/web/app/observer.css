@@ -181,6 +181,10 @@
   margin-top: 34px;
 }
 
+.timeline-panel {
+  scroll-margin-top: 24px;
+}
+
 .reconsideration-intercept,
 .reconsideration-resolved {
   position: relative;

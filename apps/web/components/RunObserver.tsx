@@ -166,13 +166,17 @@ export function RunObserver({
       ) : null}
 
       <section className="observer-grid">
-        <article className="observer-panel timeline-panel">
+        <article
+          className="observer-panel timeline-panel"
+          id="execution-timeline"
+          aria-labelledby="execution-timeline-heading"
+        >
           <div className="panel-heading">
             <div>
               <p className="step-label">
                 {isRealLocalBrokerRun ? "BROKER RUN EVENTS" : "SCRIPTED RUN EVENTS"}
               </p>
-              <h2>Execution timeline</h2>
+              <h2 id="execution-timeline-heading">Execution timeline</h2>
             </div>
             <span className="event-counter">
               {Math.min(currentEventIndex + 1, events.length)}/{events.length}
