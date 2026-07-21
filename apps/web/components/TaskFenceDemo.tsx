@@ -31,6 +31,7 @@ import { RunObserver, type DemoRunStatus } from "./RunObserver";
 import { MovableClaraCompanion } from "./MovableClaraCompanion";
 import { OperatorNotificationCenter } from "./OperatorNotificationCenter";
 import { OperatorNotificationTransition } from "./OperatorNotificationTransition";
+import { TaskFenceConnectionOverview } from "./TaskFenceConnectionOverview";
 import type { ReconsiderationInteractionState } from "./ReconsiderationIntercept";
 import { TaskConfigurator } from "./TaskConfigurator";
 import { VoiceGuideControl } from "./VoiceGuideControl";
@@ -935,6 +936,7 @@ export function TaskFenceDemo() {
         )}
       </div>
       <OperatorNotificationTransition />
+      <TaskFenceConnectionOverview />
       <OperatorNotificationCenter />
     </div>
   );

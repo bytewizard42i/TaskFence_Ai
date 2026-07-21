@@ -5,6 +5,7 @@ import "./configurator.css";
 import "./authority-card.css";
 import "./agent-stage.css";
 import "./observer.css";
+import "./taskfence-connection-overview.css";
 import "./operator-notification-center.css";
 
 export const metadata: Metadata = {
