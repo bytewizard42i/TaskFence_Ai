@@ -825,7 +825,7 @@ export function TaskFenceDemo() {
             onToggle={voiceGuide.toggleVoiceGuide}
           />
           <span className="demo-mode-pill">
-            <span className="status-dot" /> DEMOLAND
+            <span className="status-dot" /> REALDEAL SHOPPING
           </span>
         </div>
       </header>

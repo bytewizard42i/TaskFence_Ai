@@ -76,6 +76,12 @@ export function TaskConfigurator({
     selectedTaskPreset,
     parameterSelections,
   );
+  const selectedTaskProviderLabel =
+    selectedTaskPreset.presetId === "buy-an-item"
+      ? "REALDEAL: OPENAI + STRIPE SANDBOX"
+      : "SCRIPTED PROVIDER PREVIEW";
+  const selectedTaskUsesRealDeal =
+    selectedTaskPreset.presetId === "buy-an-item";
 
   function scrollToActivationControl(): void {
     const activationControl = document.getElementById("activate-and-go");
@@ -134,7 +140,11 @@ export function TaskConfigurator({
             <div>
               <h2 id="task-picker-heading">Choose a task</h2>
             </div>
-            <span className="truth-chip simulated">SIMULATED PROVIDERS</span>
+            <span
+              className={`truth-chip ${selectedTaskUsesRealDeal ? "real" : "simulated"}`}
+            >
+              {selectedTaskProviderLabel}
+            </span>
           </div>
 
           <div
