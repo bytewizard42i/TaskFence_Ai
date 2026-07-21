@@ -63,7 +63,7 @@ The standalone product currently has four working layers:
 | Provider execution | Stripe sandbox PaymentIntent, test credentials only, no real money |
 | Controlled negative proof | An optional protection plan is denied before Stripe is called |
 | Other task tiles | Flight, transfer, and stock are clearly labeled scripted provider previews |
-| Quality baseline | 134 automated tests passing with 654 assertions |
+| Quality baseline | 135 automated tests passing with 658 assertions |
 | Release posture | Private pre-release prototype, not a production security product |
 
 Future commercial layers:

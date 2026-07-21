@@ -99,10 +99,10 @@ proposal before any provider request.
 The July 20 documentation pass ran the repository-wide suite:
 
 ```text
-134 pass
+135 pass
 0 fail
-654 expect() calls
-23 test files
+658 expect() calls
+24 test files
 ```
 
 The suite covers enforcement, lifecycle, direct-child attenuation, privacy,
@@ -122,8 +122,10 @@ credential. Credentialed external checks remain deliberately separate.
 - The hosted configuration selects `gpt-5.6-sol` and `stripe-sandbox` without exposing either credential to the browser or model.
 - A final fresh-browser success and breach walkthrough is still required before recording the submission video.
 
-The public `/health` endpoint proves service liveness only. Its legacy coarse
-mode label is not provider provenance.
+The public `/health` endpoint proves service liveness and public safety state.
+It is intentionally provider-neutral and reports `providerProvenance` as
+`reported-per-run`; the response and signed receipt identify the adapter used
+for a particular execution.
 
 ## Delivery evidence
 
@@ -135,9 +137,9 @@ mode label is not provider provenance.
 | Broker | Non-root read-only Docker service on Hostinger VPS |
 | Edge | Cloudflare DNS, proxy, TLS, Tunnel, and Managed Turnstile |
 | Operator path | Durable broker outbox, HMAC-signed private n8n webhook, Gmail delivery to the approved operator recipient |
-| Repository base before documentation refresh | `31195e8` on `main` |
-| Current production UI commit | `e83d844ab321e24963cfb89271051dc6b2ed2ded` |
-| Current production UI deployment | Vercel `dpl_Ci9FyvJDTrd7L3HjAY22sDVXX5sn`, READY at [TaskFence.me](https://taskfence.me) |
+| Provider-neutral broker release | Git commit `fd6a2c7`, Docker image `taskfence-ai-broker:fd6a2c7` |
+| Current production UI commit | `b033d9f17e288a0af116649cd128954ed956c140` |
+| Current production UI deployment | Vercel `dpl_AZUCMF1NhCAbNgedLE9PTgyPrWNU`, READY at [TaskFence.me](https://taskfence.me) |
 
 ## Honest limitations
 

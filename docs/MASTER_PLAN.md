@@ -79,10 +79,12 @@ VPS does not expose the application port publicly.
 | Signing identity | Ephemeral process-local Ed25519 key | No durable cross-restart key identity, rotation, or cross-run chain yet |
 | MCP | Limited developer surface | `taskfence_preview_shopping_fence` and `taskfence_decide` only |
 
-The public `GET /health` route is a liveness and safety-state check. Its current
-`demoLand` mode value is hard-coded, so it must not be used to infer whether a
-particular run used OpenAI or Stripe. Run response evidence is authoritative
-for that claim.
+The public `GET /health` route is a provider-neutral liveness and safety-state
+check. It reports the enforcement-gateway service profile and explicitly says
+that provider provenance is reported per run. The response deliberately has no
+global `mode` field because one broker can expose previews and a credentialed
+sandbox composition at the same time. Run response evidence and the signed
+receipt are authoritative for a particular execution.
 
 ### Active broker API
 
@@ -690,8 +692,9 @@ The observer does not stream backend progress. The complete OpenAI and Stripe
 sandbox run finishes first, then the broker returns the full verified event
 sequence and the browser presents it. Current Pause, Resume, Revoke, and
 reconsideration interactions therefore do not interrupt the completed backend
-action. The public health response remains a liveness check with a hard-coded
-`demoLand` label; run response evidence supplies the actual provider truth.
+action. The public health response is provider-neutral and explicitly directs
+provider-provenance questions to each run; the run response and signed receipt
+supply the actual provider truth.
 
 Views:
 

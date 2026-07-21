@@ -13,7 +13,7 @@ proof from commercial hypotheses and production work still required.
   PaymentIntent behind the deterministic TaskFence broker.
 - A controlled optional protection plan is denied before the provider is called.
 - Flight, transfer, and stock remain explicitly labeled scripted provider previews.
-- The repository passes 134 automated tests with 654 assertions.
+- The repository passes 135 automated tests with 658 assertions.
 
 ## Prototype boundary
 

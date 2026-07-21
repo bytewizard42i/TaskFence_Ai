@@ -113,14 +113,14 @@ trigger stronger containment and recommended operator actions.
 - **Identity is optional and separate.** AgenticDID is a future adapter, not a
   current dependency or identity guarantee.
 
-## Known observability limitation
+## Health and provenance boundary
 
-The current `/health` endpoint is a liveness check only. Its coarse `mode` field
-is still hardcoded to the legacy DemoLand label and does not identify the
-configured shopping provider. RealDeal evidence must come from the selected
-runtime configuration, provider provenance in the run, and verified receipt,
-not from that health field. Correcting the endpoint is tracked separately so a
-documentation rewrite does not silently change runtime behavior.
+The `/health` endpoint reports provider-neutral liveness and public safety
+state. It deliberately omits a global execution `mode` and states that provider
+provenance is reported per run. RealDeal evidence still comes from the selected
+runtime configuration, provider provenance in the run, and verified receipt.
+This prevents a process-wide health label from being mistaken for evidence
+about one consequential action.
 
 ## Release review
 

@@ -70,7 +70,7 @@ cross-run receipt chain. Those are roadmap requirements.
 
 | Method and path | Current behavior |
 |---|---|
-| `GET /health` | Liveness and public-safety state only. Its `demoLand` mode label is currently hard-coded and must not be used as provider-mode evidence. |
+| `GET /health` | Provider-neutral liveness and public-safety state. It declares that provider provenance is reported per run and does not claim a global execution mode. |
 | `GET /v1/demo/fence` | Returns a fixed historical example Fence. It is not the current Buy an Item creation path. |
 | `POST /v1/decide` | Validates and evaluates a supplied Fence and action without calling a provider. |
 | `POST /v1/demo/runs/purchase` | Runs the prescribed Buy an Item mission and returns the completed event sequence and evidence in one response. |
@@ -371,7 +371,7 @@ Active endpoints:
 
 | Method and endpoint | Purpose |
 |---|---|
-| `GET /health` | Return liveness and public-safety state. Do not treat its hard-coded mode label as run evidence. |
+| `GET /health` | Return provider-neutral liveness and public-safety state while directing provider-provenance questions to run evidence. |
 | `GET /v1/demo/fence` | Return the fixed historical Fence example used by the preview surface. |
 | `POST /v1/decide` | Evaluate supplied Fence and action records without provider execution. |
 | `POST /v1/demo/runs/purchase` | Compile and execute the prescribed Buy an Item run, then return its complete event and evidence payload. |

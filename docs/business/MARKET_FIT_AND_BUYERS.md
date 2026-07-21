@@ -64,7 +64,7 @@ Why this wedge works:
 The working proof now matches this wedge. The public **Buy an Item** task uses a
 real OpenAI Agents SDK proposal and a Stripe sandbox provider behind TaskFence.
 The three additional task tiles are scripted provider previews, not additional
-live integrations. The repository currently passes 134 automated tests with 654
+live integrations. The repository currently passes 135 automated tests with 658
 assertions.
 
 ## Competitive landscape

@@ -42,7 +42,7 @@ TaskFence is a runtime broker and protocol:
 - The optional parameter-breach scenario proves that a denied protection plan
   produces no provider call while the authorized purchase can still complete.
 - Flight, transfer, and stock are clearly labeled scripted provider previews.
-- 134 automated tests pass with 654 assertions.
+- 135 automated tests pass with 658 assertions.
 
 ## Wedge
 

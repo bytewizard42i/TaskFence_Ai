@@ -131,7 +131,7 @@ bun run build
 
 The current baseline includes versioned Fence and Action schemas, a deterministic evaluator, atomic SQLite ledger, reconstructible event projection, Ed25519 receipt signing and verification, Bun broker, MCP stdio entry point, Next.js interface, OpenAI agent adapter, and Stripe sandbox adapter. Buy an Item traverses the policy, reservation, controlled overreach denial, provider, output gate, settlement, signing, and verification path. The isolated OpenAI adapter and combined OpenAI-plus-Stripe sandbox path have both produced credentialed evidence. No OpenAI, Stripe, cloud, or deployment credential is required for the deterministic test suite.
 
-Current deterministic verification snapshot: **134 passing tests, 0 failures, and 654 assertions across 23 test files**.
+Current deterministic verification snapshot: **135 passing tests, 0 failures, and 658 assertions across 24 test files**.
 
 ### Run the local deterministic experience
 
@@ -381,7 +381,7 @@ The [Master Plan](docs/MASTER_PLAN.md) governs the build. When another planning 
 | --- | --- | --- |
 | **0. Substrate** | Consolidate prior research, architecture, safeguards, decisions, and hackathon boundary | **Complete baseline** |
 | **1. Protocol kernel** | Fence schema, compiler, deterministic evaluator, lifecycle, direct-child attenuation, revocation, output policy, and receipts | **Flagship enforcement slice implemented and tested** |
-| **2. Local enforcement** | Bun broker, SQLite state, swappable providers, race-safe accounting, signed receipts, reconstruction, Agent Stage, and test harness | **Implemented, 134 tests and 654 assertions green** |
+| **2. Local enforcement** | Bun broker, SQLite state, swappable providers, race-safe accounting, signed receipts, reconstruction, Agent Stage, and test harness | **Implemented, 135 tests and 658 assertions green** |
 | **3. Live Ai agent** | OpenAI agent with proposal-only tools routed through the broker | **Hosted shopping path active; isolated credentialed checks documented** |
 | **4. Public experience** | Vercel demo, Fence builder, decision timeline, receipt viewer, and Stripe sandbox | **Live on TaskFence.me through the protected Cloudflare gateway** |
 | **5. Developer package** | MCP server, Docker Compose, adapters, examples, and quickstart | **Functional baseline; install polish and broader adapters remain** |

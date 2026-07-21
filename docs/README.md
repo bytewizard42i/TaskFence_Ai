@@ -138,8 +138,8 @@ bun test
 bun run build
 ```
 
-The July 20 documentation pass observed **134 passing tests, 0 failures, and
-654 assertions across 23 test files**. A release claim is current only when
+The July 20 documentation pass observed **135 passing tests, 0 failures, and
+658 assertions across 24 test files**. A release claim is current only when
 these checks, the public walkthrough, and the external sandbox evidence all
 match the commit being submitted.
 

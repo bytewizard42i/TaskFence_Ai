@@ -18,7 +18,7 @@ prototype-only, `[ ]` not yet validated.
 - [x] Revocation stops the next otherwise valid action in the authoritative ledger tests and interface flow.
 - [x] Real OpenAI, Stripe sandbox, scripted preview, and presentation-only behaviors are labeled.
 - [~] The Ed25519 demo receipt verifies and detects tampering, but its current signing identity is process-local rather than a durable production trust anchor.
-- [x] The quality baseline is 134 passing tests with 654 assertions.
+- [x] The quality baseline is 135 passing tests with 658 assertions.
 
 ## Technical diligence
 

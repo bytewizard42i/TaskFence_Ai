@@ -33,7 +33,7 @@ TaskFence Ai is no longer an idea or a cosmetic prototype. The repository now
 contains a working enforcement kernel, atomic SQLite authority ledger, a signed
 minimal purchase receipt, output filtering, replay resistance, a real OpenAI Agents SDK adapter,
 a Stripe sandbox adapter, a Bun broker, an MCP entry point, a cinematic Next.js
-interface, a secured private Hostinger runtime, and 134 passing tests with 654
+interface, a secured private Hostinger runtime, and 135 passing tests with 658
 assertions.
 
 The project is technically strong enough to compete for the **Developer Tools**
@@ -74,7 +74,7 @@ green.
 - [x] `bun install --frozen-lockfile` succeeds.
 - [x] TypeScript checks succeed for core, broker, and web workspaces.
 - [x] Production builds succeed for core, broker, and web workspaces.
-- [x] All 134 tests pass with 654 assertions across 23 test files.
+- [x] All 135 tests pass with 658 assertions across 24 test files.
 - [x] No live credentials are tracked; local environment files remain ignored.
 
 ### Protocol and broker
@@ -333,8 +333,9 @@ Known technical truth items:
   denial proof remains separate structured broker evidence.
 - [x] State that the demo signing key is process-local and not a durable
   production identity.
-- [ ] Correct the legacy `demoLand` metadata in `/health`, or keep the endpoint
-  explicitly limited to liveness evidence in every submission surface.
+- [x] Replace the legacy global `demoLand` metadata in `/health` with a
+  provider-neutral service profile that directs provenance questions to each
+  run and signed receipt. Deployed as broker image `taskfence-ai-broker:fd6a2c7`.
 - [ ] Replace the MCP preview's fixed July 18 timestamp before advertising it as
   an installable quickstart. Until then it remains an experimental fixture.
 

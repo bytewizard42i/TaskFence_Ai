@@ -10,7 +10,7 @@
 > workspace, deterministic broker, atomic SQLite ledger, output gate, minimal
 > Ed25519 receipts, OpenAI Agents SDK proposal path, Stripe sandbox shopping
 > adapter, MCP experiment, Docker package, Vercel interface, protected Hostinger
-> broker, Cloudflare boundary, n8n alerting, and 134 passing tests. Neon remains
+> broker, Cloudflare boundary, n8n alerting, and 135 passing tests. Neon remains
 > deferred. Only Buy an Item is RealDeal; the other three task cards are
 > scripted provider previews.
 

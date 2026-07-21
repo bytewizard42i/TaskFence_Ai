@@ -72,9 +72,10 @@ truth label and time, then use the deterministic verification below. A provider
 or network outage is not authorization to widen the Fence.
 
 The endpoint [https://api.taskfence.me/health](https://api.taskfence.me/health)
-is a liveness check only. Its current coarse mode label is legacy metadata and
-must not be used to determine which shopping provider executed. Provider
-provenance belongs to the run evidence and receipt view.
+is a provider-neutral liveness and public-safety check. Its
+`providerProvenance: "reported-per-run"` field makes the evidence boundary
+explicit. Determine which shopping provider executed from the run evidence and
+receipt view.
 
 ## Local deterministic verification
 
@@ -92,10 +93,10 @@ bun run build
 Expected test snapshot for this documentation revision:
 
 ```text
-134 pass
+135 pass
 0 fail
-654 expect() calls
-23 test files
+658 expect() calls
+24 test files
 ```
 
 No OpenAI, Stripe, Vercel, Cloudflare, Hostinger, n8n, Gmail, or other secret is

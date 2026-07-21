@@ -43,8 +43,8 @@ Full steps: [Judge Testing Instructions](TESTING_INSTRUCTIONS.md).
 | Flight, transfer, and stock | Scripted provider previews |
 | Operator notification panel | Illustrative public explanation of a real private alert path |
 
-The current deterministic baseline is **134 passing tests, 0 failures, and 654
-assertions across 23 test files**.
+The current deterministic baseline is **135 passing tests, 0 failures, and 658
+assertions across 24 test files**.
 
 ## Primary Codex build task
 
