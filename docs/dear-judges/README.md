@@ -3,6 +3,7 @@
 Welcome to the TaskFence Ai judge packet.
 
 <p align="center">
+  <a href="../../output/pdf/TASKFENCE_AI_JUDGE_PACKET.pdf"><img alt="Download judge packet PDF" src="https://img.shields.io/badge/DOWNLOAD-JUDGE_PACKET_PDF-a78bfa?style=for-the-badge" /></a>
   <a href="https://taskfence.me"><img alt="Run live demo" src="https://img.shields.io/badge/RUN-LIVE_DEMO-6ef3aa?style=for-the-badge" /></a>
   <a href="TESTING_INSTRUCTIONS.md"><img alt="Testing instructions" src="https://img.shields.io/badge/READ-TEST_GUIDE-56e6ff?style=for-the-badge" /></a>
   <a href="HACKATHON_EVIDENCE.md"><img alt="Hackathon evidence" src="https://img.shields.io/badge/VERIFY-EVIDENCE-ffd86b?style=for-the-badge" /></a>
@@ -15,6 +16,11 @@ provider receives the request.
 
 This folder is the judge-facing index. The live walkthrough, implementation
 evidence, limitations, and threat model are linked below.
+
+For a polished standalone overview, download the four-page
+[TaskFence Ai Judge Packet PDF](../../output/pdf/TASKFENCE_AI_JUDGE_PACKET.pdf).
+Its repeatable source is
+[`scripts/generate-judge-packet-pdf.py`](../../scripts/generate-judge-packet-pdf.py).
 
 ## The fastest proof
 
