@@ -75,6 +75,8 @@ will use the value required by the official rules.
 - [Judge Testing Instructions](TESTING_INSTRUCTIONS.md)
 - [Hackathon Evidence](HACKATHON_EVIDENCE.md)
 - [Demonstration Script](DEMO_SCRIPT.md)
+- [Judge Video Script](TASKFENCE_JUDGE_VIDEO_SCRIPT.md)
+- [Narrated Authority Slide Deck](../../media/TaskFence_AI_Authority_Judge_Video.pptx)
 - [Threat Model](../THREAT_MODEL.md)
 - [Hackathon Punch List](../HACKATHON_PUNCH_LIST.md)
 - [Master Plan](../MASTER_PLAN.md)
