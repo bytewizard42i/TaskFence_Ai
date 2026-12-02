@@ -10,6 +10,118 @@
 > preserves the adoption reasoning and does not, by itself, establish current
 > implementation status.
 
+## Ledger 9 era update (December 2026)
+
+> Added 2026-12-01. Ground truth: `DIDzMonolith-docs/LEDGER9_FACT_SHEET_2026-12-01.md`.
+> This section annotates the July 2026 design record for the Midnight ledger-9
+> era. The original text below is preserved; inline dated notes appear only
+> where the ledger transition changes a factual assumption.
+
+**Network reality.** Midnight Mainnet is live on ledger 9.1.0.1 (in-place
+upgrade from ledger 8 on 6 November 2026). Preview was relaunched as a
+brand-new chain on 7 November 2026 — everything deployed on the old Preview
+chain is gone. Preprod carried its state over in an in-place upgrade. The old
+mid-2026 guidance to "stay on compactc 0.31.x for Mainnet" is obsolete: ledger
+8 transactions do not decode on any public network anymore.
+
+**Toolchain reality.** The DIDzM-side contracts this document references
+(DIDz, AgenticDID, scoped-grant modules) were validated on compactc 0.31.1
+(language 0.23.0). The current compiler is compactc 0.36.1 (language 0.28.0,
+runtime 0.21.0). Consequences for any future compilation of scoped-grant style
+modules:
+
+- Recompilation with 0.36.1 is required for any contract that participates in
+  cross-contract interactions — the 0.36.x security fix binds a cross-contract
+  call's proof to the callee circuit named at the call site, so callers MUST be
+  recompiled and old keys removed, not just supplemented.
+- Recompiling ANY pre-upgrade contract changes its verifier keys even if the
+  source is unchanged (ZKIR v2 → v3). Deployed contracts keep working only with
+  their original artifacts/keys unless the contract's maintenance authority
+  inserts the new keys.
+- A contract deployed WITHOUT a maintenance authority can never be migrated —
+  it can only be redeployed. Any future on-chain grant/receipt contract must
+  therefore be designed with a maintenance authority from day one.
+- Contracts compiled with 0.31.1 keep working post-upgrade (with
+  `verify: 'require-if-present'` in the ZK config provider); contracts compiled
+  with 0.30.0 are refused outright by Midnight.js 5. New deployments must use
+  0.36.1 artifacts.
+
+**New capabilities relevant to the grant/receipt model:**
+
+- **Contract-to-contract calls** (first phase: unshielded data only) and
+  **event emission** (first phase: unshielded events only, indexer ≥ 4.4.101).
+  Cascade revocation across contracts is now composable on-chain — a parent
+  grant contract can call a child grant contract's revoke operation in one
+  transaction — but only in the unshielded domain for now. Shielded
+  cross-contract composition is still NOT available.
+- **Native signature verification in Compact circuits**: `ed25519Verify` /
+  `Ed25519Signature` (toolchain 0.35.0), plus Jubjub-Schnorr verification
+  (0.34.0). TaskFence-style Ed25519 receipts (§6.3) can now be verified
+  natively inside Midnight circuits — this was NOT possible in the ledger-8
+  era and removes the largest cryptographic impedance mismatch between the
+  TaskFence receipt format and a future on-chain proof provider.
+- **Native `keccak256` and `sha512`**, plus secp256k1/secp256r1 ECDSA
+  verification — receipt hash chains and cross-chain signed artifacts are now
+  cheap to verify in-circuit.
+- **`kernel.caller()`** (0.35.0): a circuit can read its caller as a contract
+  or user address — directly relevant to caller-authenticated revocation and
+  grant-presentation patterns. Caveat: top-level user calls fail on-chain in
+  some configurations; read the 0.35.0 release notes before designing with it.
+
+**What ledger 9 does NOT provide:**
+
+- No contract-visible timestamp/block-time primitive is confirmed — the fact
+  sheet marks this **UNVERIFIED**. This matters directly: Fence expiry
+  semantics (§4.2, §5.3) assume time-bounded authority. If expiry is ever
+  enforced on-chain, it cannot rely on reading chain time inside a contract
+  until this is verified; expiry-by-chain-time remains an open verification
+  item (see below).
+- No delegation or covenant primitive appears in any ledger-9 release note.
+  Attenuation-only delegation (§5.4) remains an application-level design rule,
+  not a ledger feature.
+- The cNIGHT → mNIGHT bridge ships inside ledger 9 but is NOT turned on — any
+  pathway depending on bridged NIGHT is dependent on a future governance
+  action.
+
+**Client stack for any future receipt-audit listener or on-chain adapter:**
+Midnight.js 5.0.1 and Wallet SDK 2.0.1 are required (Wallet SDK 1.x cannot
+transact on any network anymore; Midnight.js 5 is ESM-only, Node 22.12+).
+Breaking change relevant to receipt auditing: indexer/contract-action
+subscriptions without an explicit offset deliver only NEW actions — pass
+offset `0` to replay history. A receipt-audit listener built naively on the
+default subscription behavior would silently miss all historical receipts.
+
+**Effect on the P3 "optional future proof and authority providers" path (§9):**
+
+- *Easier:* native Ed25519 verification means TaskFence receipts can be
+  consumed by Midnight contracts without wrapping them in a foreign signature
+  scheme; cross-contract calls make AgenticDID-style grant presentation and
+  cascade revocation composable (unshielded); events give the indexer a
+  native revocation/audit signal; `kernel.caller()` enables
+  caller-authenticated grant verification; Mainnet being live means the path
+  no longer depends on testnet-only infrastructure.
+- *Harder / unchanged:* the DIDzM-side contracts must be recompiled to 0.36.1
+  to participate in any cross-contract interaction, with verifier-key rotation
+  as a hard prerequisite (and redeployment as the only option where no
+  maintenance authority exists); shielded cross-contract composition — the
+  privacy-preserving version of the grant cascade — is still unavailable; and
+  no on-chain timestamp primitive is confirmed, so on-chain expiry enforcement
+  cannot be assumed.
+
+### Open verification items (as of 2026-12-01)
+
+Flagged UNVERIFIED in the fact sheet and material to this design:
+
+1. **Contract-visible timestamps** — unconfirmed. Fence expiry-by-chain-time
+   is an assumption of this design, not a verified ledger capability. Verify
+   before committing any on-chain expiry enforcement.
+2. **Delegation primitives** — no shielded or native delegation primitive is
+   documented. Attenuation/cascade semantics must continue to be enforced in
+   application logic (as they are today).
+3. **Multi-party transaction merging / intent composition** — no changes
+   documented; do not assume atomic multi-party grant+action composition
+   on-chain.
+
 Current implementation status is centralized in the
 [documentation index](README.md). Since this design record was written,
 TaskFence has implemented the deterministic evaluator, atomic SQLite
@@ -98,6 +210,8 @@ John's dynamic intent model is almost the TaskFence product in protocol form:
 
 The important safeguard is that the model does not receive broad credentials and promise to behave. Authority is narrowed before execution.
 
+> Ledger 9 note (2026-12-01): if this flow is ever instantiated on-chain, the scoped-grant contracts involved must be recompiled with compactc 0.36.1 and their verifier keys rotated (ZKIR v3) before they can participate in cross-contract interactions — see the Ledger 9 era update at the top of this document.
+
 ### 3.3 RWAz stable-object flow
 
 RWAz separates permanent object identity from mutable ownership and status:
@@ -176,7 +290,7 @@ Activation binds:
 - stable resource references
 - allowed counterparties and providers
 - per-action and cumulative limits
-- time window and expiry
+- time window and expiry (Ledger 9 note, 2026-12-01: expiry enforcement off-chain is unaffected, but no contract-visible timestamp primitive is confirmed in ledger 9 — expiry-by-chain-time is an open verification item; see the Ledger 9 era update)
 - maximum action count
 - delegation policy
 - approval policy
@@ -267,6 +381,8 @@ A child Fence must be a strict subset of its parent for:
 - custom critical constraints
 
 Unknown comparison semantics fail closed. Parent capacity allocated to a child must be reserved or otherwise made impossible to double spend. Revoking a parent invalidates all descendants and dependent sessions.
+
+> Ledger 9 note (2026-12-01): on-chain, this cascade is now composable — ledger 9 contract-to-contract calls let a parent grant contract invoke a child's revocation within one transaction. First phase is unshielded-only, so a privacy-preserving (shielded) cascade is still not available. No native delegation primitive exists in any ledger 9 release note; attenuation-only delegation remains an application-level rule either way.
 
 For the hackathon, direct child delegation is optional. If it is shown, depth
 one is the safe first slice. The schema and evaluator must not pretend that
@@ -409,6 +525,8 @@ The receipt must include:
 
 Sensitive input and output values stay outside the receipt unless a narrow retention policy explicitly requires them.
 
+> Ledger 9 note (2026-12-01): the choice of Ed25519 for receipt signing now pays off on-chain. Since toolchain 0.35.0, Compact contracts can natively verify Ed25519 signatures (`ed25519Verify`) — in the ledger-8 era this was impossible, so a Midnight proof provider would have required a foreign signature scheme or an off-chain verification step. A receipt-audit listener should also note the Midnight.js 5 / indexer breaking change: subscriptions without an explicit offset deliver only new actions; pass offset `0` to replay history.
+
 ## 7. Logical data separation
 
 The hackathon may deploy one service, but its internal boundaries must be explicit.
@@ -492,11 +610,13 @@ Longer term, these logical planes may become separate services or roles. For v1,
 - RWAz resource and provenance adapter
 - Privacy-preserving status and selective-disclosure proofs
 
+> Ledger 9 note (2026-12-01): this path is now materially easier in some respects and constrained in others — Mainnet is live on ledger 9 (so it no longer depends on testnet-only infrastructure), Ed25519 receipts verify natively in-circuit, cross-contract calls and events enable composable unshielded grant/revocation flows, and `kernel.caller()` supports caller-authenticated verification. Constraints: the DIDzM-side contracts must first be recompiled with compactc 0.36.1 with verifier-key rotation (contracts lacking a maintenance authority can only be redeployed), shielded cross-contract composition is still unavailable (so the "privacy-preserving status and selective-disclosure proofs" item cannot yet use cross-contract composition), and no contract-visible timestamp primitive is confirmed — on-chain expiry enforcement cannot be assumed. Midnight.js 5.0.1 / Wallet SDK 2.0.1 are required for any client-side adapter. See the Ledger 9 era update at the top of this document.
+
 ## 10. Deliberately deferred or rejected
 
 | Item | Decision | Reason |
 | --- | --- | --- |
-| Midnight on the public-demo critical path | DEFERRED | The standalone value and broker proof must work without chain availability |
+| Midnight on the public-demo critical path | DEFERRED | The standalone value and broker proof must work without chain availability. (Ledger 9 note, 2026-12-01: this decision is unchanged. The chain picture has improved — Mainnet is live since 6 Nov 2026 — but note that anything deployed on the old Preview chain was destroyed in the 7 Nov 2026 relaunch, so no prior testnet artifacts survive.) |
 | HelixCTW runtime dependency | NOT ADOPTED for v1 | Keep a provider interface and avoid repo coupling |
 | Filecoin, CockroachDB, TEE compute | NOT ADOPTED for v1 | They solve broader HelixCTW concerns, not the first TaskFence claim |
 | Broad SQL or shell exposed to the public agent | REJECTED | Read-only does not prevent disclosure or overreach |

@@ -2,7 +2,7 @@
 
 **Status:** Ideation only  
 **Implementation status:** Not started  
-**Last reviewed:** July 20, 2026  
+**Last reviewed:** July 20, 2026 (ledger-9-era annotations added December 1, 2026 — see "Ledger 9 era update" below)  
 **Working feature name:** Fenced Agent Commerce
 
 Current TaskFence implementation status is centralized in the
@@ -12,6 +12,66 @@ This document records a potential integration between TaskFence Ai and the
 Masumi ecosystem. It is not an approved build specification, dependency
 decision, deployment plan, or claim that the two protocols are currently
 connected.
+
+## Ledger 9 era update (December 2026)
+
+This section annotates the July 2026 ideation record against the Midnight
+ledger 9 era. Facts below are drawn from the ground-truth fact sheet at
+`DIDzMonolith-docs/LEDGER9_FACT_SHEET_2026-12-01.md` (compiled 2026-12-01);
+bracketed citations (`S1`–`S7`) refer to that sheet's source list. Adding this
+section does not change the document's status: still ideation only, not an
+approved build specification, and nothing described here is implemented.
+
+What changes for this integration design:
+
+1. **Midnight mainnet is live on ledger 9.1.0.1** — upgraded in-place on
+   November 6, 2026 [S2, S3]. When this document was written, any Midnight-side
+   verification or receipt contract was a "someday" assumption. The rail now
+   exists: future design work can target a live network rather than a
+   hypothetical one.
+2. **The cNIGHT → mNIGHT bridge ships inside ledger 9 but is OFF pending a
+   separate governance action** [S2, S3, S7]. Midnight↔Cardano value transfer
+   is designed but not yet active. Direct consequence: Masumi's Cardano escrow
+   remains the only live cross-chain payment rail for agent commerce. Any
+   design element that assumes bridged NIGHT or x402-style payment bridging on
+   Midnight must be labeled **dependent on a future governance action**; no
+   activation timeline is verified.
+3. **Preview was relaunched as a brand-new chain on November 7, 2026** — all
+   old contracts, balances, and history are gone [S2]. Any Midnight-side test
+   wiring must target the new chain from scratch. Note: this concerns
+   *Midnight* Preview; Masumi's own Cardano Preprod environment is a separate
+   network and is unaffected by Midnight's relaunch.
+4. **Contract-to-contract calls and events now exist, but are UNSHIELDED-only
+   in this first phase** [S2, S3]. A future Masumi-facing verification contract
+   on Midnight (for example, one that checks receipt evidence) could be
+   composed from multiple contracts and emit indexer-observable events — but
+   only for unshielded data. Shielded cross-contract composition is NOT
+   available; do not design around it.
+5. **Cross-chain receipt verification is now natively possible in-circuit**:
+   ledger-9-era Compact (toolchain 0.36.x, language 0.28) adds ed25519 /
+   Curve25519 verification, ECDSA over secp256k1 and secp256r1, plus `keccak256`
+   and `sha512` [S2, S3, S4, S5]. ed25519 is Cardano's signature scheme, so
+   Masumi/Cardano-signed receipts could in principle be verified inside a
+   Midnight circuit rather than only off-chain. (The primitives are documented;
+   using them for receipt verification remains our inference, not a shipped
+   capability.)
+6. **Verifier-key churn on recompile matters for any long-lived on-chain
+   component**: contracts compiled before the upgrade keep working with ZK
+   artifact verification mode `require-if-present`, but recompiling anything
+   under toolchain 0.36.x changes its verifier keys even if the source is
+   unchanged (ZKIR v2 → v3) [S2, S3, S5-0.36]. A contract deployed without a
+   **maintenance authority** can never be migrated — it must be redeployed.
+   Any future on-chain registry mirror or receipt verifier for this integration
+   should carry a maintenance authority from day one.
+7. **Toolchain floor**: anything built now requires compactc 0.36.1 (language
+   0.28), Midnight.js 5.0.1, and Wallet SDK 2.0.1 — nothing from the 0.31.x /
+   Midnight.js 4.x / Wallet SDK 1.x era can transact on any network anymore
+   [S1].
+8. **No contract-visible wall-clock or block-time primitive is confirmed in
+   ledger 9** (marked UNVERIFIED in the fact sheet, §2.4). This matters for
+   dispute-window deadlines and payment timing below: time-based enforcement
+   must remain off-chain infrastructure. This happens to match the document's
+   existing architecture, since TaskFence enforcement is off-chain by design.
 
 ## Research confidence and novelty boundary
 
@@ -133,7 +193,10 @@ A future Masumi-specific Fence profile could constrain:
 - Exact permitted `agentIdentifier` values or approved identity criteria
 - Exact seller verification key when required
 - Permitted registry and service endpoints
-- Preprod or Mainnet network
+- Preprod or Mainnet network (note added December 2026: these are Masumi's
+  Cardano environment names. Midnight also has networks named Preview, Preprod,
+  and Mainnet; a combined deployment must keep the two ecosystems' network
+  identifiers unambiguous in configuration and receipts)
 - Permitted payment asset
 - Maximum price per job
 - Maximum cumulative escrow commitment
@@ -327,6 +390,16 @@ The combined evidence would make two distinct claims:
    applied, what data was permitted, and which proposed provider calls were
    denied before execution.
 
+*(December 2026 ledger 9 note: the receipt profile above is strengthened by
+new Midnight primitives. ed25519 — Cardano's signature scheme — is now
+verifiable natively inside Compact circuits (toolchain 0.36.x), along with
+`keccak256`/`sha512`, so Masumi-signed evidence could be checked in-circuit on
+Midnight rather than only off-chain. Caveat: contract-to-contract calls and
+events in ledger 9's first phase are unshielded-only, so any on-chain receipt
+verification exposes whatever it checks. The off-chain signed-receipt design
+above therefore remains the correct starting point; any on-chain component is a
+later, deliberate disclosure trade-off.)*
+
 ## Potential product surface
 
 Possible names include:
@@ -401,6 +474,42 @@ Before approving implementation, the project should answer:
 - What security review is required before wallet credentials are introduced?
 - Should a future integration target Masumi Payment Service directly, Sokosumi,
   x402 Cardano, or a deliberately narrow combination?
+
+### Open questions refreshed (December 2026, ledger 9 era)
+
+Several questions above are answered or sharpened by ledger-9 facts (per
+`DIDzMonolith-docs/LEDGER9_FACT_SHEET_2026-12-01.md`):
+
+- **The x402 / payment-rail question is partially answered.** The cNIGHT →
+  mNIGHT bridge ships in ledger 9 but is OFF pending a separate governance
+  action, with no verified activation timeline. Midnight↔Cardano value transfer
+  is designed but not live. Until that governance action lands, Masumi's
+  Cardano escrow is the only live cross-chain payment option, so the payment
+  rail for this integration stays Cardano-side regardless of any future
+  Midnight components. Any x402-on-Midnight idea must be labeled dependent on
+  that future governance action.
+- **Receipt verification is sharpened.** ed25519 verification is native in
+  ledger-9-era Compact, so the proposed "receipt verifier that checks both
+  TaskFence signatures and Masumi hashes" could gain an on-chain component.
+  New open question: should it? First-phase cross-contract calls and events are
+  unshielded-only, so on-chain verification discloses whatever it checks —
+  this is a deliberate privacy trade-off, not a free upgrade.
+- **Deadline monitoring remains open and is sharpened.** No contract-visible
+  wall-clock/block-time primitive is confirmed in ledger 9, so dispute-window
+  deadline monitoring must remain off-chain infrastructure even if receipt or
+  registry components later move on-chain. This reinforces rather than changes
+  the existing question.
+- **New open question: maintenance authority.** If any long-lived Midnight
+  contract is ever deployed for this integration (registry mirror, receipt
+  verifier), recompiling under toolchain 0.36.x changes its verifier keys
+  (ZKIR v3), and a contract deployed without a maintenance authority can never
+  be migrated — only redeployed. The maintenance-authority decision must be
+  made at first deployment, not retrofitted.
+- **New open question: network targeting for tests.** Midnight Preview was
+  relaunched as a brand-new chain on November 7, 2026 (nothing survived).
+  Any future Midnight-side test wiring targets the new Preview chain from
+  scratch; Masumi's Cardano Preprod environment is unaffected and remains the
+  correct payment-side test target.
 
 ## Decision criteria
 
